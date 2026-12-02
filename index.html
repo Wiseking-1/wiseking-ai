@@ -3527,11 +3527,21 @@ function renderMessages(){
   const area = $('messagesArea'); if (!area) return;
   area.innerHTML = '';
   const chat = window.chats.find(c => c.id === window.activeChatId);
-  if (!chat){ $('welcomeScreen').style.display = 'flex'; $('chatTitle').textContent = 'New chat'; return; }
+  
+  if (!chat){ 
+    $('welcomeScreen').style.display = 'flex'; 
+    $('chatTitle').textContent = 'New chat'; 
+    return; 
+  }
+  
   const hasMsgs = chat.messages.length > 0;
+  
+  // This hides the welcome screen ONLY if there are messages
   $('welcomeScreen').style.display = hasMsgs ? 'none' : 'flex';
   $('chatTitle').textContent = chat.title;
+  
   chat.messages.forEach((msg, idx) => area.appendChild(buildMessageEl(msg, idx, chat.id)));
+  
   const cs = $('chatScroll');
   setTimeout(() => { cs.scrollTop = cs.scrollHeight; }, 50);
   highlightCodeBlocks();
@@ -3926,23 +3936,39 @@ async function triggerResponse(chat, userMsg){
   isSending = true;
   const btn = $('sendBtn');
   if (btn){ btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
+  
   currentAbortController = new AbortController();
   const aiMsg = {role:'ai', content:'', createdAt: Date.now(), streaming: true};
-  chat.messages.push(aiMsg); renderMessages();
+  chat.messages.push(aiMsg); 
+  renderMessages();
+  
   try {
     const history = chat.messages.filter(m => m !== aiMsg);
     const result = await sendMessageWithFallback(userMsg.content, history, currentAbortController.signal);
-    if (result.success) aiMsg.content = result.reply;
-    else { aiMsg.error = true; aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response'); }
+    
+    if (result.success) {
+      aiMsg.content = result.reply;
+    } else { 
+      aiMsg.error = true; 
+      aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response. Please check your API key.'); 
+    }
   } catch(err){
-    if (err.name !== 'AbortError'){ aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); }
+    if (err.name !== 'AbortError'){ 
+      aiMsg.error = true; 
+      aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); 
+    }
   } finally {
-    aiMsg.streaming = false; isSending = false; currentAbortController = null;
+    // THIS IS THE MAGIC FIX: It ALWAYS removes the thinking bubble
+    aiMsg.streaming = false; 
+    isSending = false; 
+    currentAbortController = null;
     if (btn){ btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
-    handleInputChange(); saveChats(); renderMessages();
+    handleInputChange(); 
+    saveChats(); 
+    renderMessages();
   }
 }
-
+  
 // Export Chat to PDF
 function downloadChatAsPDF() {
   const chat = window.chats.find(c => c.id === window.activeChatId);
