@@ -2745,6 +2745,7 @@ function unlockApp(name, email, photoURL){
   const savedAvatar = localStorage.getItem('wk_user_avatar') || photoURL;
   if (savedAvatar) applyAvatar(savedAvatar); else applyAvatar(name || 'WK');
   if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
+  // Force welcome screen on login
   window.activeChatId = null;
   if ($('welcomeScreen')) $('welcomeScreen').style.display = 'flex';
   if ($('messagesArea')) $('messagesArea').innerHTML = '';
@@ -2888,9 +2889,8 @@ let _saveTimer = null;
 function loadChatsFromLocalStorage(){
   try { const s = localStorage.getItem('wk_chats'); if (s) window.chats = JSON.parse(s); } catch(e){ window.chats = []; }
   if (!Array.isArray(window.chats) || !window.chats.length) window.chats = [{id:'chat-'+Date.now(),title:'New chat',messages:[],createdAt:Date.now()}];
-  const savedActive = localStorage.getItem('wk_active_chat');
-  if (savedActive && window.chats.find(c => c.id === savedActive)) window.activeChatId = savedActive;
-  else window.activeChatId = window.chats[0]?.id || null;
+  // Force welcome screen on load, do not auto-open last chat
+  window.activeChatId = null;
   renderChats(); renderMessages();
 }
 window.loadChatsFromLocalStorage = loadChatsFromLocalStorage;
@@ -3936,39 +3936,23 @@ async function triggerResponse(chat, userMsg){
   isSending = true;
   const btn = $('sendBtn');
   if (btn){ btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
-  
   currentAbortController = new AbortController();
   const aiMsg = {role:'ai', content:'', createdAt: Date.now(), streaming: true};
-  chat.messages.push(aiMsg); 
-  renderMessages();
-  
+  chat.messages.push(aiMsg); renderMessages();
   try {
     const history = chat.messages.filter(m => m !== aiMsg);
     const result = await sendMessageWithFallback(userMsg.content, history, currentAbortController.signal);
-    
-    if (result.success) {
-      aiMsg.content = result.reply;
-    } else { 
-      aiMsg.error = true; 
-      aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response. Please check your API key.'); 
-    }
+    if (result.success) aiMsg.content = result.reply;
+    else { aiMsg.error = true; aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response'); }
   } catch(err){
-    if (err.name !== 'AbortError'){ 
-      aiMsg.error = true; 
-      aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); 
-    }
+    if (err.name !== 'AbortError'){ aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); }
   } finally {
-    // THIS IS THE MAGIC FIX: It ALWAYS removes the thinking bubble
-    aiMsg.streaming = false; 
-    isSending = false; 
-    currentAbortController = null;
+    aiMsg.streaming = false; isSending = false; currentAbortController = null;
     if (btn){ btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
-    handleInputChange(); 
-    saveChats(); 
-    renderMessages();
+    handleInputChange(); saveChats(); renderMessages();
   }
 }
-  
+
 // Export Chat to PDF
 function downloadChatAsPDF() {
   const chat = window.chats.find(c => c.id === window.activeChatId);
@@ -4283,3 +4267,4 @@ if (document.readyState === 'loading'){
 </body>
 </html>
   
+
