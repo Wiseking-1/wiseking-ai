@@ -2745,6 +2745,7 @@ function unlockApp(name, email, photoURL){
   const savedAvatar = localStorage.getItem('wk_user_avatar') || photoURL;
   if (savedAvatar) applyAvatar(savedAvatar); else applyAvatar(name || 'WK');
   if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
+  
   // Force welcome screen on login
   window.activeChatId = null;
   if ($('welcomeScreen')) $('welcomeScreen').style.display = 'flex';
@@ -2759,7 +2760,11 @@ function forceShowLoginScreen(){
   ['signInEmail','signInPassword','signUpName','signUpEmail','signUpPassword','resetEmail'].forEach(id => { const el = $(id); if (el) el.value = ''; });
   $('authError')?.classList.remove('show');
   $('authSuccess')?.classList.remove('show');
-  window.chats = []; window.activeChatId = null;
+  
+  // DO NOT CLEAR CHATS HERE
+  window.activeChatId = null; 
+  saveChats(); // Ensure everything is saved before logout
+
   renderChats(); renderMessages();
   switchAuthTab('signin');
 }
@@ -2889,22 +2894,27 @@ let _saveTimer = null;
 function loadChatsFromLocalStorage(){
   try { const s = localStorage.getItem('wk_chats'); if (s) window.chats = JSON.parse(s); } catch(e){ window.chats = []; }
   if (!Array.isArray(window.chats) || !window.chats.length) window.chats = [{id:'chat-'+Date.now(),title:'New chat',messages:[],createdAt:Date.now()}];
+  
   // Force welcome screen on load, do not auto-open last chat
   window.activeChatId = null;
-  renderChats(); renderMessages();
+  
+  renderChats(); 
+  renderMessages();
 }
 window.loadChatsFromLocalStorage = loadChatsFromLocalStorage;
 
 function saveChats(){
-  localStorage.setItem('wk_chats', JSON.stringify(window.chats));
-  localStorage.setItem('wk_active_chat', window.activeChatId || '');
-  renderChats();
-  if (window.WK_CLOUD && localStorage.getItem('wk_user_uid') && !localStorage.getItem('wk_guest_mode')){
-    clearTimeout(_saveTimer);
-    _saveTimer = setTimeout(() => {
-      window.WK_CLOUD.saveUserData(localStorage.getItem('wk_user_uid'), { chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary });
-    }, 900);
-  }
+  try {
+    localStorage.setItem('wk_chats', JSON.stringify(window.chats));
+    localStorage.setItem('wk_active_chat', window.activeChatId || '');
+    renderChats();
+    if (window.WK_CLOUD && localStorage.getItem('wk_user_uid') && !localStorage.getItem('wk_guest_mode')){
+      clearTimeout(_saveTimer);
+      _saveTimer = setTimeout(() => {
+        window.WK_CLOUD.saveUserData(localStorage.getItem('wk_user_uid'), { chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary });
+      }, 900);
+    }
+  } catch(e) { console.error("Save failed", e); }
 }
 window.saveChats = saveChats;
 
@@ -2927,7 +2937,8 @@ function createNewChat(){
   const id = 'chat-' + Date.now();
   window.chats.unshift({ id, title:'New chat', messages:[], createdAt:Date.now() });
   window.activeChatId = id;
-  saveChats(); renderMessages(); closeSidebar();
+  saveChats(); 
+  renderMessages(); closeSidebar();
   $('messageInput')?.focus();
 }
 window.createNewChat = createNewChat;
@@ -3527,21 +3538,11 @@ function renderMessages(){
   const area = $('messagesArea'); if (!area) return;
   area.innerHTML = '';
   const chat = window.chats.find(c => c.id === window.activeChatId);
-  
-  if (!chat){ 
-    $('welcomeScreen').style.display = 'flex'; 
-    $('chatTitle').textContent = 'New chat'; 
-    return; 
-  }
-  
+  if (!chat){ $('welcomeScreen').style.display = 'flex'; $('chatTitle').textContent = 'New chat'; return; }
   const hasMsgs = chat.messages.length > 0;
-  
-  // This hides the welcome screen ONLY if there are messages
   $('welcomeScreen').style.display = hasMsgs ? 'none' : 'flex';
   $('chatTitle').textContent = chat.title;
-  
   chat.messages.forEach((msg, idx) => area.appendChild(buildMessageEl(msg, idx, chat.id)));
-  
   const cs = $('chatScroll');
   setTimeout(() => { cs.scrollTop = cs.scrollHeight; }, 50);
   highlightCodeBlocks();
@@ -3650,7 +3651,6 @@ window.handleShareMessage = handleShareMessage;
 window.handleEditMessage = handleEditMessage;
 window.handleDeleteMessage = handleDeleteMessage;
 window.saveEditedMessage = saveEditedMessage;
-window.confirmDeleteMessage = confirmDeleteMessage;
 
 // ---- API ----
 function parseDataUrl(dataUrl){
@@ -4034,11 +4034,14 @@ window.promptInstallApp = promptInstallApp;
 
 // ---- Save on close ----
 window.addEventListener('beforeunload', () => {
-  try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); localStorage.setItem('wk_active_chat', window.activeChatId || ''); } catch(e){}
+  try { 
+    localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); 
+    // Do not save activeChatId as null on close if we want to remember it, but we are forcing welcome screen anyway.
+  } catch(e){}
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
-    try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); localStorage.setItem('wk_active_chat', window.activeChatId || ''); } catch(e){}
+    try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){}
   }
 });
 
@@ -4266,5 +4269,4 @@ if (document.readyState === 'loading'){
 </script>
 </body>
 </html>
-  
-
+                                                                                                       
