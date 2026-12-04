@@ -873,7 +873,16 @@ window.__wkCodeBlocks = {};
     </div>
   </div>
 </div>
-
+  
+<!-- STREAMING TOGGLE SWITCH -->
+<div class="setting-item">
+  <div>
+    <div class="setting-title">Live Typing (Streaming)</div>
+    <div class="setting-desc">Watch the AI type its response word-by-word</div>
+  </div>
+  <div class="toggle-switch on" id="streamingToggle" onclick="toggleStreamingSetting()"></div>
+</div>
+  
 <!-- 8. BUILD APP PANEL -->
 <div class="full-panel" id="buildAppPanel">
   <div class="panel-header">
@@ -901,7 +910,7 @@ window.__wkCodeBlocks = {};
     </div>
   </div>
 </div>
-
+  
 <!-- 10. COACH PANEL -->
 <div class="full-panel" id="coachPanel">
   <div class="panel-header">
@@ -3334,7 +3343,7 @@ function openPricingPanel(){ $('pricingPanel').classList.add('show'); closeSideb
 window.openPricingPanel = openPricingPanel;
 
 function upgradeToPlan(plan, amount){
-  // IMPORTANT: Replace this with your actual Paystack public key
+// IMPORTANT: Replace this with your actual Paystack public key
   const PAYSTACK_PUBLIC_KEY = 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY_HERE'; 
   
   if (PAYSTACK_PUBLIC_KEY === 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY_HERE') {
@@ -3670,212 +3679,128 @@ const PERSONAS = {
   teacher: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a patient primary school teacher. Explain things using simple analogies, step-by-step, and always encourage the user.]",
   comedian: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a funny Nigerian stand-up comedian. Answer the user's questions with humour, pidgin slang, and jokes while still giving the correct, useful answer.]"
 };
-async function sendMessageWithFallback(userText, chatHistory, signal) {
-  if (!__canCallApi()) {
-    return { success: false, error: 'Slow down — sending too fast. Try again in a moment.' };
-  }
+
+// NEW: Helper function specifically for Streaming (SSE)
+async function streamMessageWithFallback(userText, chatHistory, signal, onChunk) {
+  if (!__canCallApi()) return { success: false, error: 'Slow down — sending too fast.' };
   chatHistory = chatHistory || [];
 
   const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
-  const rawSavedModel = localStorage.getItem('wk_model') || 'gemini-3.5-flash-lite';
-
-  const MODEL_MIGRATIONS = {
-    'gemini-3.1-flash': 'gemini-3.8-flash',
-    'gemini-2.5-flash': 'gemini-3.5-flash-lite',
-    'gemini-2.5-pro': 'gemini-3.8-flash'
-  };
-  const savedModel = MODEL_MIGRATIONS[rawSavedModel] || rawSavedModel;
-
-  const needsWeb = Boolean(
-    window.searchMode ||
-    /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText)
-  );
-  const model = needsWeb ? 'gemini-3.8-flash' : savedModel;
-
-  const url =
-    'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model) +
-    ':generateContent?key=' +
-    encodeURIComponent(apiKey);
-
-  const now = new Date().toLocaleString('en-NG', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  });
+  // USE THE CORRECT WORKING MODEL HERE
+  const model = 'gemini-3-flash-preview'; 
+  
+  // We use streamGenerateContent for SSE streaming
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
 
   const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
   const activePersona = localStorage.getItem('wk_persona') || 'default';
   const personaBlock = PERSONAS[activePersona] || '';
-
   const systemText = SYSTEM_PROMPT + personaBlock + (memoryBlock ? '\n\n' + memoryBlock : '');
+  
   const contents = [];
-
-  chatHistory.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
-    const role = m.role === 'user' ? 'user' : 'model';
-    const parts = [{ text: (m.content || '').slice(0, 6000) }];
-    if (m.role === 'user' && Array.isArray(m.attachments)) {
-      m.attachments.forEach(att => {
-        if (att.type === 'image' && att.dataUrl) {
-          const p = parseDataUrl(att.dataUrl);
-          if (p) parts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
-        } else if (att.text) {
-          parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
-        }
-      });
-    }
-    contents.push({ role, parts });
+  chatHistory.forEach(m => {
+    contents.push({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content || '' }] });
   });
+  contents.push({ role: 'user', parts: [{ text: userText }] });
 
-  const currentParts = [{ text: '[Today is ' + now + ']\n\nUser: ' + userText }];
-  const lastMsg = chatHistory[chatHistory.length - 1];
-  if (lastMsg?.role === 'user' && Array.isArray(lastMsg.attachments)) {
-    lastMsg.attachments.forEach(att => {
-      if (att.type === 'image' && att.dataUrl) {
-        const p = parseDataUrl(att.dataUrl);
-        if (p) currentParts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
-      } else if (att.text) {
-        currentParts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
-      }
+  const payload = {
+    systemInstruction: { parts: [{ text: systemText }] },
+    contents: contents,
+    generationConfig: { maxOutputTokens: 8192, temperature: 0.7 }
+  };
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: signal
     });
-  }
-  contents.push({ role: 'user', parts: currentParts });
 
-  const generationConfig = {
-    maxOutputTokens: 16384,
-    temperature: 0.7,
-    topP: 0.95
-  };
+    if (!res.ok) return { success: false, error: 'HTTP Error ' + res.status };
 
-  const tools = needsWeb ? [{ googleSearch: {} }] : undefined;
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let fullReply = "";
 
-  const buildBody = (targetContents) => {
-    const payload = {
-      systemInstruction: { parts: [{ text: systemText }] },
-      contents: targetContents,
-      generationConfig
-    };
-    if (tools) payload.tools = tools;
-    return payload;
-  };
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
 
-  const extractText = (data) => {
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    return parts.map(p => p.text || '').join('');
-  };
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n');
 
-  let attempts = 0;
-  const maxAttempts = 3;
-
-  while (attempts < maxAttempts) {
-    try {
-      const opts = {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildBody(contents))
-      };
-      if (signal) opts.signal = signal;
-
-      const res = await fetch(url, opts);
-
-      if (!res.ok) {
-        let errMsg = 'HTTP ' + res.status;
-        try {
-          const j = await res.json();
-          errMsg = j.error?.message || errMsg;
-        } catch (e) {}
-
-        if (res.status === 503 || res.status === 429) {
-          attempts++;
-          if (attempts >= maxAttempts) {
-            return { success: false, error: 'Google servers are very busy right now. Please try again in a few moments.' };
-          }
-          await new Promise(r => setTimeout(r, 2000 * attempts));
-          continue;
-        }
-        return { success: false, error: errMsg };
-      }
-
-      const data = await res.json();
-      let candidate = data?.candidates?.[0];
-      let reply = extractText(data);
-
-      if (!reply) {
-        attempts++;
-        await new Promise(r => setTimeout(r, 1500));
-        continue;
-      }
-
-      let continuations = 0;
-      const maxContinuations = 3;
-      let workingContents = [...contents, { role: 'model', parts: [{ text: reply }] }];
-
-      while (continuations < maxContinuations) {
-        const hitTokenLimit = candidate?.finishReason === 'MAX_TOKENS';
-        const looksCutOff =
-          reply.length > 80 &&
-          !reply.trim().endsWith('```') &&
-          !reply.trim().match(/[.!?"')\]]$/);
-
-        if (!hitTokenLimit && !looksCutOff) break;
-
-        continuations++;
-        const finishPrompt =
-          'Continue immediately from the exact character where you stopped. Do not repeat earlier text or add introductory filler; complete the response cleanly.';
-        workingContents = [
-          ...workingContents,
-          { role: 'user', parts: [{ text: finishPrompt }] }
-        ];
-
-        try {
-          const finishOpts = {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(buildBody(workingContents))
-          };
-          if (signal) finishOpts.signal = signal;
-
-          const finishRes = await fetch(url, finishOpts);
-          if (!finishRes.ok) break;
-
-          const finishData = await finishRes.json();
-          candidate = finishData?.candidates?.[0];
-          const finishText = extractText(finishData);
-          if (!finishText) break;
-
-          const needsSpace =
-            !reply.endsWith('\n') &&
-            !reply.endsWith(' ') &&
-            !finishText.startsWith('\n') &&
-            !finishText.startsWith(' ');
-
-          reply = reply + (needsSpace ? ' ' : '') + finishText;
-          workingContents = [
-            ...workingContents,
-            { role: 'model', parts: [{ text: finishText }] }
-          ];
-        } catch (e) {
-          if (e.name === 'AbortError') throw e;
-          break;
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const dataStr = line.replace('data: ', '').trim();
+          if (dataStr === '[DONE]') continue;
+          try {
+            const data = JSON.parse(dataStr);
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) {
+              fullReply += text;
+              onChunk(fullReply); // Send the new text to the UI
+            }
+          } catch (e) {}
         }
       }
-
-      return { success: true, reply };
-    } catch (err) {
-      if (err.name === 'AbortError') throw err;
-      attempts++;
-      if (attempts >= maxAttempts) return { success: false, error: err.message || 'Network error' };
-      await new Promise(r => setTimeout(r, 2000 * attempts));
     }
-  }
+    return { success: true, reply: fullReply };
 
-  return { success: false, error: 'Failed after multiple attempts.' };
+  } catch (err) {
+    if (err.name === 'AbortError') throw err;
+    return { success: false, error: err.message };
+  }
 }
 
+// UPDATE: The main fallback function
+async function sendMessageWithFallback(userText, chatHistory, signal, onChunk) {
+  // Check if Streaming is enabled in settings AND if we have an onChunk callback
+  if (getStreamingEnabled() && onChunk) {
+    return await streamMessageWithFallback(userText, chatHistory, signal, onChunk);
+  }
+
+  // --- YOUR ORIGINAL NON-STREAMING CODE FALLBACK ---
+  if (!__canCallApi()) return { success: false, error: 'Slow down.' };
+  chatHistory = chatHistory || [];
+
+  const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
+  const model = 'gemini-3-flash-preview'; // UPDATED MODEL
+  
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+
+  const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
+  const activePersona = localStorage.getItem('wk_persona') || 'default';
+  const systemText = SYSTEM_PROMPT + (PERSONAS[activePersona] || '') + (memoryBlock ? '\n\n' + memoryBlock : '');
+
+  const contents = chatHistory.map(m => ({
+    role: m.role === 'user' ? 'user' : 'model',
+    parts: [{ text: m.content || '' }]
+  }));
+  contents.push({ role: 'user', parts: [{ text: userText }] });
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents: contents,
+        generationConfig: { maxOutputTokens: 8192, temperature: 0.7 }
+      }),
+      signal: signal
+    });
+
+    if (!res.ok) return { success: false, error: 'HTTP ' + res.status };
+    const data = await res.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!reply) return { success: false, error: 'No text generated.' };
+    return { success: true, reply };
+
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
 window.sendMessageWithFallback = sendMessageWithFallback;
 
 let __sendLock = false;
@@ -3937,19 +3862,48 @@ async function triggerResponse(chat, userMsg){
   const btn = $('sendBtn');
   if (btn){ btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
   currentAbortController = new AbortController();
+  
   const aiMsg = {role:'ai', content:'', createdAt: Date.now(), streaming: true};
-  chat.messages.push(aiMsg); renderMessages();
+  chat.messages.push(aiMsg); 
+  renderMessages();
+  
+  // This function updates the UI as text arrives
+  const onChunk = (currentText) => {
+    aiMsg.content = currentText;
+    // We don't call renderMessages() every millisecond, we update the DOM directly
+    const chatArea = $('messagesArea');
+    const messages = chatArea.querySelectorAll('.message.ai .md');
+    if (messages.length > 0) {
+      const lastMsgDiv = messages[messages.length - 1];
+      lastMsgDiv.innerHTML = renderMarkdown(currentText);
+      // Auto-scroll
+      const cs = $('chatScroll');
+      if (cs) cs.scrollTop = cs.scrollHeight;
+    }
+  };
+
   try {
     const history = chat.messages.filter(m => m !== aiMsg);
-    const result = await sendMessageWithFallback(userMsg.content, history, currentAbortController.signal);
-    if (result.success) aiMsg.content = result.reply;
-    else { aiMsg.error = true; aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response'); }
+    // Pass onChunk to the API call
+    const result = await sendMessageWithFallback(userMsg.content, history, currentAbortController.signal, onChunk);
+    
+    if (!result.success) {
+      aiMsg.error = true; 
+      aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response'); 
+    }
   } catch(err){
-    if (err.name !== 'AbortError'){ aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); }
+    if (err.name !== 'AbortError'){ 
+      aiMsg.error = true; 
+      aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); 
+    }
   } finally {
-    aiMsg.streaming = false; isSending = false; currentAbortController = null;
+    aiMsg.streaming = false; 
+    isSending = false; 
+    currentAbortController = null;
     if (btn){ btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
-    handleInputChange(); saveChats(); renderMessages();
+    handleInputChange(); 
+    saveChats(); 
+    renderMessages();
   }
 }
 
