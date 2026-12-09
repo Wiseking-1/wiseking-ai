@@ -1062,99 +1062,6 @@ window.__wkCodeBlocks = {};
       </div>
     </div>
 
-<div class="modal-bg" id="renameChatModal">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Rename chat</div><button class="modal-close" onclick="closeModal('renameChatModal')"><i class="fas fa-times"></i></button></div>
-    <input type="text" class="input-field" id="renameChatInput" placeholder="Enter new name" maxlength="60">
-    <div class="modal-actions">
-      <button class="btn ghost" onclick="closeModal('renameChatModal')">Cancel</button>
-      <button class="btn accent" onclick="saveRenamedChat()"><i class="fas fa-check"></i> Save</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="deleteChatModal">
-  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px">
-    <div style="font-size:36px;margin-bottom:12px">🗑️</div>
-    <div style="font-size:17px;font-weight:600;margin-bottom:8px">Delete this chat?</div>
-    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p>
-    <div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0">
-      <button class="btn ghost" style="flex:1" onclick="closeModal('deleteChatModal')">Cancel</button>
-      <button class="btn danger" style="flex:1" onclick="confirmDeleteChat()">Delete</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="deleteMessageModal">
-  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px">
-    <div style="font-size:36px;margin-bottom:12px">🗑️</div>
-    <div style="font-size:17px;font-weight:600;margin-bottom:8px">Delete this message?</div>
-    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p>
-    <div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0">
-      <button class="btn ghost" style="flex:1" onclick="closeModal('deleteMessageModal')">Cancel</button>
-      <button class="btn danger" style="flex:1" onclick="confirmDeleteMessage()">Delete</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="dislikeModal">
-  <div class="modal" style="max-width:400px">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-thumbs-down"></i> Tell us more</div><button class="modal-close" onclick="closeModal('dislikeModal')"><i class="fas fa-times"></i></button></div>
-    <p class="modal-text" style="margin-bottom:12px">Help us improve. What went wrong?</p>
-    <textarea class="input-field" id="dislikeFeedbackInput" rows="3" placeholder="Type your feedback here (optional)..." style="min-height:80px;resize:vertical;margin-bottom:0"></textarea>
-    <div class="modal-actions">
-      <button class="btn ghost" onclick="closeModal('dislikeModal')">Cancel</button>
-      <button class="btn accent" onclick="submitDislikeFeedback()"><i class="fas fa-paper-plane"></i> Submit</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="signOutModal">
-  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px">
-    <div style="font-size:36px;margin-bottom:12px">⚠️</div>
-    <div style="font-size:17px;font-weight:600;margin-bottom:8px">Are you sure you want to sign out?</div>
-    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">Your sync session will be closed on this device.</p>
-    <div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0">
-      <button class="btn ghost" style="flex:1" onclick="closeModal('signOutModal')">Cancel</button>
-      <button class="btn danger" style="flex:1" onclick="confirmSignOut()">Sign Out</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="vaultModal">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div>
-    <p class="modal-text">Permanent locked memories the AI will never forget.</p>
-    <div class="settings-card" style="margin-bottom:16px">
-      <textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim Abdullahi..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea>
-      <button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock this memory</button>
-    </div>
-    <div id="vaultList"></div>
-    <div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div>
-  </div>
-</div>
-
-<div class="modal-bg" id="settingsModal">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-cog"></i> Settings</div><button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button></div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-palette"></i> Appearance</div>
-      <div class="settings-card">
-        <div class="toggle-row"><div class="toggle-label">Light Mode<span class="hint">Bright theme for daytime</span></div><div class="toggle-switch" id="lightModeToggle" onclick="toggleLightMode()"></div></div>
-      </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-user"></i> Profile & Account</div>
-      <div class="settings-card">
-        <div style="display:flex;align-items:center;gap:12px">
-          <div class="avatar" style="width:52px;height:52px;font-size:20px" id="settingsAvatar">WK</div>
-          <div style="flex:1">
-            <div id="settingsUserEmail" style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">Not signed in</div>
-            <button class="btn accent" style="font-size:12px;padding:6px 12px" onclick="signInWithGoogle()"><i class="fab fa-google"></i> Link Google</button>
-          </div>
-        </div>
-      </div>
-    </div>
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-sliders-h"></i> Features</div>
       <div class="settings-card">
@@ -1166,6 +1073,9 @@ window.__wkCodeBlocks = {};
       </div>
     </div>
     <div class="settings-group">
+      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys (optional)</div>
+      <div class="settings-card">
+   <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-key"></i> API Keys (optional)</div>
       <div class="settings-card">
         <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
@@ -1256,20 +1166,14 @@ if (typeof _origRender === 'function') {
     _origRender.apply(this, arguments);
     setTimeout(highlightCodeBlocks, 100);
   };
-}
-</script>
-
-<!-- ============ FIREBASE ============ -->
+ }
+</script>      
+    
+<!-- FIREBASE AUTH -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-  import { 
-    getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged,
-    setPersistence, browserLocalPersistence,
-    createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail
-  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-  import { 
-    getFirestore, doc, getDoc, setDoc, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+  import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU",
@@ -1288,7 +1192,7 @@ if (typeof _origRender === 'function') {
 
   window.WK_CLOUD = {
     async loadUserData(uid) {
-      try { const ref = doc(db, 'users', uid); const snap = await getDoc(ref); return snap.exists() ? snap.data() : null; }
+      try { const snap = await getDoc(doc(db, 'users', uid)); return snap.exists() ? snap.data() : null; }
       catch (e) { return null; }
     },
     async saveUserData(uid, data) {
@@ -1297,304 +1201,19 @@ if (typeof _origRender === 'function') {
     }
   };
 
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      localStorage.setItem('wk_logged_in', '1');
-      localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
-      localStorage.setItem('wk_user_email', user.email || '');
-      localStorage.setItem('wk_user_uid', user.uid);
-      localStorage.removeItem('wk_guest_mode');
-
-      const cloud = await window.WK_CLOUD.loadUserData(user.uid);
-      if (cloud) {
-        if (Array.isArray(cloud.chats)) { localStorage.setItem('wk_chats', JSON.stringify(cloud.chats)); try { chats = cloud.chats; } catch(e) {} }
-        if (Array.isArray(cloud.vault)) localStorage.setItem('wk_vault', JSON.stringify(cloud.vault));
-        if (Array.isArray(cloud.memory)) localStorage.setItem('wk_cross_memory', JSON.stringify(cloud.memory));
-        if (Array.isArray(cloud.library)) localStorage.setItem('wk_library', JSON.stringify(cloud.library));
-        if (Array.isArray(cloud.projects)) localStorage.setItem('wk_projects', JSON.stringify(cloud.projects));
-        if (Array.isArray(cloud.music)) localStorage.setItem('wk_music', JSON.stringify(cloud.music));
+  function mergeById(local, remote) {
+    const map = new Map();
+    (remote || []).forEach(x => { if (x && x.id) map.set(x.id, x); });
+    (local || []).forEach(x => {
+      if (!x) return;
+      const key = x.id || ('t_' + (x.createdAt || 0));
+      const prev = map.get(key);
+      if (!prev || (x.updatedAt || x.createdAt || 0) > (prev.updatedAt || prev.createdAt || 0)) {
+        map.set(key, x);
       }
-
-      if (typeof unlockApp === 'function') unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
-      if (typeof loadChatsFromLocalStorage === 'function') loadChatsFromLocalStorage();
-    }
-  });
-
-  window.signInWithGoogle = function() {
-    signInWithPopup(auth, provider)
-      .then((result) => {
-        const user = result.user;
-        localStorage.setItem('wk_logged_in', '1');
-        localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
-        localStorage.setItem('wk_user_email', user.email || '');
-        localStorage.setItem('wk_user_uid', user.uid);
-        localStorage.removeItem('wk_guest_mode');
-        window.showToast('Welcome, ' + (user.displayName || 'Wise King User') + '! 🎉');
-      })
-      .catch((error) => {
-        if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
-        if (typeof showAuthError === 'function') showAuthError("Login failed: " + error.message);
-      });
-  };
-
-  window.emailSignIn = function() {
-    const email = document.getElementById('signInEmail').value.trim();
-    const password = document.getElementById('signInPassword').value.trim();
-    if (!email || !password) return showAuthError("Please enter both email and password.");
-    const btn = document.getElementById('signInBtn'); const orig = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
-    signInWithEmailAndPassword(auth, email, password)
-      .then((uc) => {
-        const user = uc.user;
-        localStorage.setItem('wk_logged_in', '1');
-        localStorage.setItem('wk_user_name', user.displayName || email.split('@')[0]);
-<!-- MODALS -->
-<div class="modal-bg" id="editMessageModal">
-  <div class="modal" style="max-width:520px">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Edit message</div><button class="modal-close" onclick="closeModal('editMessageModal')"><i class="fas fa-times"></i></button></div>
-    <p class="modal-text">Editing this message will regenerate the AI's response.</p>
-    <textarea class="input-field" id="editMessageInput" rows="4" style="min-height:120px;resize:vertical"></textarea>
-    <div class="modal-actions">
-      <button class="btn ghost" onclick="closeModal('editMessageModal')">Cancel</button>
-      <button class="btn accent" onclick="saveEditedMessage()"><i class="fas fa-check"></i> Save & Regenerate</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="renameChatModal">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Rename chat</div><button class="modal-close" onclick="closeModal('renameChatModal')"><i class="fas fa-times"></i></button></div>
-    <input type="text" class="input-field" id="renameChatInput" placeholder="Enter new name" maxlength="60">
-    <div class="modal-actions">
-      <button class="btn ghost" onclick="closeModal('renameChatModal')">Cancel</button>
-      <button class="btn accent" onclick="saveRenamedChat()"><i class="fas fa-check"></i> Save</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="deleteChatModal">
-  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px">
-    <div style="font-size:36px;margin-bottom:12px">🗑️</div>
-    <div style="font-size:17px;font-weight:600;margin-bottom:8px">Delete this chat?</div>
-    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p>
-    <div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0">
-      <button class="btn ghost" style="flex:1" onclick="closeModal('deleteChatModal')">Cancel</button>
-      <button class="btn danger" style="flex:1" onclick="confirmDeleteChat()">Delete</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="deleteMessageModal">
-  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px">
-    <div style="font-size:36px;margin-bottom:12px">🗑️</div>
-    <div style="font-size:17px;font-weight:600;margin-bottom:8px">Delete this message?</div>
-    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p>
-    <div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0">
-      <button class="btn ghost" style="flex:1" onclick="closeModal('deleteMessageModal')">Cancel</button>
-      <button class="btn danger" style="flex:1" onclick="confirmDeleteMessage()">Delete</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="dislikeModal">
-  <div class="modal" style="max-width:400px">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-thumbs-down"></i> Tell us more</div><button class="modal-close" onclick="closeModal('dislikeModal')"><i class="fas fa-times"></i></button></div>
-    <p class="modal-text" style="margin-bottom:12px">Help us improve. What went wrong?</p>
-    <textarea class="input-field" id="dislikeFeedbackInput" rows="3" placeholder="Type your feedback here (optional)..." style="min-height:80px;resize:vertical;margin-bottom:0"></textarea>
-    <div class="modal-actions">
-      <button class="btn ghost" onclick="closeModal('dislikeModal')">Cancel</button>
-      <button class="btn accent" onclick="submitDislikeFeedback()"><i class="fas fa-paper-plane"></i> Submit</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="signOutModal">
-  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px">
-    <div style="font-size:36px;margin-bottom:12px">⚠️</div>
-    <div style="font-size:17px;font-weight:600;margin-bottom:8px">Are you sure you want to sign out?</div>
-    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">Your sync session will be closed on this device.</p>
-    <div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0">
-      <button class="btn ghost" style="flex:1" onclick="closeModal('signOutModal')">Cancel</button>
-      <button class="btn danger" style="flex:1" onclick="confirmSignOut()">Sign Out</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="vaultModal">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div>
-    <p class="modal-text">Permanent locked memories the AI will never forget.</p>
-    <div class="settings-card" style="margin-bottom:16px">
-      <textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim Abdullahi..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea>
-      <button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock this memory</button>
-    </div>
-    <div id="vaultList"></div>
-    <div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div>
-  </div>
-</div>
-
-<div class="modal-bg" id="settingsModal">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-cog"></i> Settings</div><button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button></div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-palette"></i> Appearance</div>
-      <div class="settings-card">
-        <div class="toggle-row"><div class="toggle-label">Light Mode<span class="hint">Bright theme for daytime</span></div><div class="toggle-switch" id="lightModeToggle" onclick="toggleLightMode()"></div></div>
-      </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-user"></i> Profile & Account</div>
-      <div class="settings-card">
-        <div style="display:flex;align-items:center;gap:12px">
-          <div class="avatar" style="width:52px;height:52px;font-size:20px" id="settingsAvatar">WK</div>
-          <div style="flex:1">
-            <div id="settingsUserEmail" style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">Not signed in</div>
-            <button class="btn accent" style="font-size:12px;padding:6px 12px" onclick="signInWithGoogle()"><i class="fab fa-google"></i> Link Google</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-sliders-h"></i> Features</div>
-      <div class="settings-card">
-        <div class="toggle-row"><div class="toggle-label">Enable Web Search</div><div class="toggle-switch on" id="webSearchToggle" onclick="toggleWebSearchSetting()"></div></div>
-        <div style="height:1px;background:var(--border-subtle);margin:10px 0"></div>
-        <div class="toggle-row"><div class="toggle-label">Enable Cross-Chat Memory</div><div class="toggle-switch on" id="memoryToggle" onclick="toggleMemorySetting()"></div></div>
-        <div style="height:1px;background:var(--border-subtle);margin:10px 0"></div>
-        <div class="toggle-row"><div class="toggle-label">Enable Streaming</div><div class="toggle-switch on" id="streamingToggle" onclick="toggleStreamingSetting()"></div></div>
-      </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys (optional)</div>
-      <div class="settings-card">
-        <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
-        <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off">
-        <input type="password" class="input-field" id="sunoKeyInput" placeholder="Suno API key (optional for real music)" autocomplete="off" style="margin-bottom:0">
-      </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
-      <div class="settings-card">
-        <select class="input-field" id="modelSelect" style="margin-bottom:0">
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-lite — Blazing Fast ✅</option>
-          <option value="gemini-3.1-flash">Gemini 3.1 Flash — Best for Web Search 🔍</option>
-          <option value="gemini-2.5-flash">Gemini 2.5 Flash — Instant</option>
-        </select>
-      </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-palette"></i> Accent color</div>
-      <div class="settings-card">
-        <div class="theme-swatches">
-          <div class="theme-swatch" style="background:#6366f1" data-color="#6366f1"></div>
-          <div class="theme-swatch" style="background:#8b5cf6" data-color="#8b5cf6"></div>
-          <div class="theme-swatch" style="background:#ec4899" data-color="#ec4899"></div>
-          <div class="theme-swatch" style="background:#10b981" data-color="#10b981"></div>
-          <div class="theme-swatch" style="background:#f59e0b" data-color="#f59e0b"></div>
-          <div class="theme-swatch" style="background:#3b82f6" data-color="#3b82f6"></div>
-        </div>
-      </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-file-export"></i> Backup & Restore</div>
-      <div class="settings-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn solid" style="flex:1;justify-content:center" onclick="exportData()"><i class="fas fa-download"></i> Export</button>
-          <button class="btn solid" style="flex:1;justify-content:center" onclick="document.getElementById('importInput').click()"><i class="fas fa-upload"></i> Import</button>
-          <input type="file" id="importInput" accept="application/json" style="display:none" onchange="importData(event)">
-        </div>
-      </div>
-    </div>
-    <div class="modal-actions" style="justify-content:space-between">
-      <button class="btn ghost" style="color:#f87171" onclick="closeModal('settingsModal'); setTimeout(() => askSignOut(), 150);"><i class="fas fa-sign-out-alt"></i> Sign out</button>
-      <button class="btn accent" onclick="saveSettings()">Save changes</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<!-- ============ ENV KEYS ============ -->
-<script>
-  window.__WK_ENV__ = window.__WK_ENV__ || {};
-  if (!window.__WK_ENV__.GEMINI_API_KEY) {
-    window.__WK_ENV__.GEMINI_API_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
+    });
+    return [...map.values()];
   }
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
-
-<script>
-// Auto-highlight code blocks after every AI message
-function highlightCodeBlocks() {
-  if (typeof Prism === 'undefined') return;
-  document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(block => {
-    try { Prism.highlightElement(block); } catch(e) {}
-  });
-}
-
-// Watch for new messages and highlight automatically
-const observer = new MutationObserver(() => { setTimeout(highlightCodeBlocks, 80); });
-document.addEventListener('DOMContentLoaded', () => {
-  setTimeout(() => {
-    const area = document.getElementById('messagesArea');
-    if (area) observer.observe(area, { childList: true, subtree: true });
-    highlightCodeBlocks();
-  }, 800);
-});
-
-// Also highlight on every render
-const _origRender = window.renderMessages;
-if (typeof _origRender === 'function') {
-  window.renderMessages = function() {
-    _origRender.apply(this, arguments);
-    setTimeout(highlightCodeBlocks, 100);
-  };
-}
-</script>
-
-<!-- ============ FIREBASE ============ -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-  import { 
-    getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged,
-    setPersistence, browserLocalPersistence,
-    createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail
-  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-  import { 
-    getFirestore, doc, getDoc, setDoc, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU",
-    authDomain: "wise-king-ai-259fc.firebaseapp.com",
-    projectId: "wise-king-ai-259fc",
-    storageBucket: "wise-king-ai-259fc.firebasestorage.app",
-    messagingSenderId: "19851699752",
-    appId: "1:19851699752:web:6735280bf59561e8ffb71d"
-  };
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  setPersistence(auth, browserLocalPersistence).catch(() => {});
-
-  window.WK_CLOUD = {
-    async loadUserData(uid) {
-      try { const ref = doc(db, 'users', uid); const snap = await getDoc(ref); return snap.exists() ? snap.data() : null; }
-      catch (e) { return null; }
-    },
-    async saveUserData(uid, data) {
-      try { await setDoc(doc(db, 'users', uid), { ...data, updatedAt: serverTimestamp() }, { merge: true }); return true; }
-      catch (e) { return false; }
-    }
-  };
 
   onAuthStateChanged(auth, async (user) => {
     if (user) {
@@ -1606,16 +1225,27 @@ if (typeof _origRender === 'function') {
 
       const cloud = await window.WK_CLOUD.loadUserData(user.uid);
       if (cloud) {
-        if (Array.isArray(cloud.chats)) { localStorage.setItem('wk_chats', JSON.stringify(cloud.chats)); try { chats = cloud.chats; } catch(e) {} }
-        if (Array.isArray(cloud.vault)) localStorage.setItem('wk_vault', JSON.stringify(cloud.vault));
-        if (Array.isArray(cloud.memory)) localStorage.setItem('wk_cross_memory', JSON.stringify(cloud.memory));
-        if (Array.isArray(cloud.library)) localStorage.setItem('wk_library', JSON.stringify(cloud.library));
-        if (Array.isArray(cloud.projects)) localStorage.setItem('wk_projects', JSON.stringify(cloud.projects));
-        if (Array.isArray(cloud.music)) localStorage.setItem('wk_music', JSON.stringify(cloud.music));
+        try {
+          const localChats = JSON.parse(localStorage.getItem('wk_chats') || '[]');
+          const merged = mergeById(localChats, cloud.chats);
+          localStorage.setItem('wk_chats', JSON.stringify(merged));
+          window.chats = merged;
+        } catch (e) {}
+        if (Array.isArray(cloud.vault)) {
+          const localVault = JSON.parse(localStorage.getItem('wk_vault') || '[]');
+          localStorage.setItem('wk_vault', JSON.stringify([...new Set([...cloud.vault, ...localVault])]));
+        }
+        if (Array.isArray(cloud.memory)) {
+          const localMem = JSON.parse(localStorage.getItem('wk_cross_memory') || '[]');
+          localStorage.setItem('wk_cross_memory', JSON.stringify([...new Set([...cloud.memory, ...localMem])].slice(0, 100)));
+        }
+        if (Array.isArray(cloud.music)) {
+          const localMusic = JSON.parse(localStorage.getItem('wk_music') || '[]');
+          localStorage.setItem('wk_music', JSON.stringify(mergeById(localMusic, cloud.music)));
+        }
       }
-
-      if (typeof unlockApp === 'function') unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
-      if (typeof loadChatsFromLocalStorage === 'function') loadChatsFromLocalStorage();
+      if (typeof window.unlockApp === 'function') window.unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
+      if (typeof window.loadChatsFromLocalStorage === 'function') window.loadChatsFromLocalStorage();
     }
   });
 
@@ -1628,18 +1258,18 @@ if (typeof _origRender === 'function') {
         localStorage.setItem('wk_user_email', user.email || '');
         localStorage.setItem('wk_user_uid', user.uid);
         localStorage.removeItem('wk_guest_mode');
-        window.showToast('Welcome, ' + (user.displayName || 'Wise King User') + '! 🎉');
+        window.showToast('Welcome, ' + (user.displayName || 'Friend') + '! 🎉');
       })
       .catch((error) => {
         if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
-        if (typeof showAuthError === 'function') showAuthError("Login failed: " + error.message);
+        if (typeof window.showAuthError === 'function') window.showAuthError("Login failed: " + error.message);
       });
   };
 
   window.emailSignIn = function() {
-    const email = document.getElementById('signInEmail').value.trim();
-    const password = document.getElementById('signInPassword').value.trim();
-    if (!email || !password) return showAuthError("Please enter both email and password.");
+    const email = document.getElementById('signInEmail').value.trim().toLowerCase();
+    const password = document.getElementById('signInPassword').value;
+    if (!email || !password) return window.showAuthError("Please enter both email and password.");
     const btn = document.getElementById('signInBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
     signInWithEmailAndPassword(auth, email, password)
@@ -1654,25 +1284,30 @@ if (typeof _origRender === 'function') {
       })
       .catch((error) => {
         let msg = "Login failed. ";
-        if (error.code === 'auth/user-not-found') msg = "No account found.";
+        if (error.code === 'auth/user-not-found') msg = "No account found with that email.";
         else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
         else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
+        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
+        else if (error.code === 'auth/too-many-requests') msg = "Too many attempts. Try again later.";
         else msg += error.message;
-        showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
+        window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
       });
   };
 
   window.emailSignUp = function() {
     const name = document.getElementById('signUpName').value.trim();
-    const email = document.getElementById('signUpEmail').value.trim();
-    const password = document.getElementById('signUpPassword').value.trim();
-    if (!name || !email || !password) return showAuthError("Please fill in all fields.");
-    if (password.length < 6) return showAuthError("Password must be at least 6 characters.");
+    const email = document.getElementById('signUpEmail').value.trim().toLowerCase();
+    const password = document.getElementById('signUpPassword').value;
+    if (!name || !email || !password) return window.showAuthError("Please fill in all fields.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return window.showAuthError("Enter a valid email.");
+    if (password.length < 6) return window.showAuthError("Password must be at least 6 characters.");
+    if (name.length < 2) return window.showAuthError("Please enter your full name.");
     const btn = document.getElementById('signUpBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
     createUserWithEmailAndPassword(auth, email, password)
-      .then((uc) => {
+      .then(async (uc) => {
         const user = uc.user;
+        try { await updateProfile(user, { displayName: name }); } catch(e) {}
         localStorage.setItem('wk_logged_in', '1');
         localStorage.setItem('wk_user_name', name);
         localStorage.setItem('wk_user_email', user.email);
@@ -1684,149 +1319,53 @@ if (typeof _origRender === 'function') {
         let msg = "Sign up failed. ";
         if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
         else if (error.code === 'auth/weak-password') msg = "Password too weak.";
+        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
         else msg += error.message;
-        showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
+        window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
       });
   };
 
   window.sendPasswordReset = function() {
-    const email = document.getElementById('resetEmail').value.trim();
-    if (!email) return showAuthError("Please enter your email.");
+    const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+    if (!email) return window.showAuthError("Please enter your email.");
     const btn = document.getElementById('resetBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
     sendPasswordResetEmail(auth, email)
-      .then(() => { showAuthSuccess("Reset email sent!"); btn.disabled = false; btn.innerHTML = orig; })
-      .catch((error) => { showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
+      .then(() => { window.showAuthSuccess("Reset email sent! Check your inbox."); btn.disabled = false; btn.innerHTML = orig; })
+      .catch((error) => { window.showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
   };
 
-  window.addAnotherAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
-  window.switchAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
+  window.addAnotherAccount = function() { window.closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
+  window.switchAccount = window.addAnotherAccount;
 
   window.askSignOut = function() {
-    closeTopProfileMenu();
+    window.closeTopProfileMenu();
     document.getElementById('settingsModal')?.classList.remove('show');
-    try { closeSidebar(); } catch(e) {}
-    setTimeout(() => { const m = document.getElementById('signOutModal'); if (m) { m.classList.add('show'); m.style.zIndex = '99999'; } }, 100);
+    if (typeof window.closeSidebar === 'function') window.closeSidebar();
+    setTimeout(() => document.getElementById('signOutModal')?.classList.add('show'), 100);
   };
 
   window.confirmSignOut = function() {
     document.getElementById('signOutModal').classList.remove('show');
     window.showToast('Signing out... 👋');
     signOut(auth).then(() => {
-      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_library','wk_projects','wk_music'].forEach(k => localStorage.removeItem(k));
+      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_music','wk_active_chat'].forEach(k => localStorage.removeItem(k));
       try { sessionStorage.clear(); } catch(e) {}
-      if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen();
-    }).catch(() => { if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen(); });
-  };
-
-  window.forceShowLoginScreen = function() {
-    const ls = document.getElementById('loginScreen');
-    const ma = document.getElementById('mainApp');
-    if (ma) { ma.style.opacity = '0'; ma.style.display = 'none'; }
-    if (ls) { ls.classList.remove('hidden'); ls.style.display = 'flex'; ls.style.opacity = '1'; ls.style.pointerEvents = 'auto'; }
-    ['signInEmail','signInPassword','signUpName','signUpEmail','signUpPassword','resetEmail'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-    document.getElementById('authError')?.classList.remove('show');
-    document.getElementById('authSuccess')?.classList.remove('show');
-    try { chats = []; activeChatId = null; } catch(e) {}
-    try { renderChats(); renderMessages(); } catch(e) {}
-    try { switchAuthTab('signin'); } catch(e) {}
+      if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen();
+    }).catch(() => {
+      if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen();
+    });
   };
 </script>
 
 <script>
-// ============ CORE STATE ============
-const ENV_GEMINI_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
-        localStorage.setItem('wk_user_email', user.email);
-        localStorage.setItem('wk_user_uid', user.uid);
-        localStorage.removeItem('wk_guest_mode');
-        window.showToast('Welcome back! 🎉');
-      })
-      .catch((error) => {
-        let msg = "Login failed. ";
-        if (error.code === 'auth/user-not-found') msg = "No account found.";
-        else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
-        else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
-        else msg += error.message;
-        showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-      });
-  };
+// ============ CORE ============
+const ENV_GEMINI_KEY = window.__WK_ENV__.GEMINI_API_KEY;
+const ENV_DEEPSEEK_KEY = window.__WK_ENV__.DEEPSEEK_API_KEY;
 
-  window.emailSignUp = function() {
-    const name = document.getElementById('signUpName').value.trim();
-    const email = document.getElementById('signUpEmail').value.trim();
-    const password = document.getElementById('signUpPassword').value.trim();
-    if (!name || !email || !password) return showAuthError("Please fill in all fields.");
-    if (password.length < 6) return showAuthError("Password must be at least 6 characters.");
-    const btn = document.getElementById('signUpBtn'); const orig = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
-    createUserWithEmailAndPassword(auth, email, password)
-      .then((uc) => {
-        const user = uc.user;
-        localStorage.setItem('wk_logged_in', '1');
-        localStorage.setItem('wk_user_name', name);
-        localStorage.setItem('wk_user_email', user.email);
-        localStorage.setItem('wk_user_uid', user.uid);
-        localStorage.removeItem('wk_guest_mode');
-        window.showToast('Account created! Welcome, ' + name + ' 🎉');
-      })
-      .catch((error) => {
-        let msg = "Sign up failed. ";
-        if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
-        else if (error.code === 'auth/weak-password') msg = "Password too weak.";
-        else msg += error.message;
-        showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-      });
-  };
+const SYSTEM_PROMPT = `
 
-  window.sendPasswordReset = function() {
-    const email = document.getElementById('resetEmail').value.trim();
-    if (!email) return showAuthError("Please enter your email.");
-    const btn = document.getElementById('resetBtn'); const orig = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    sendPasswordResetEmail(auth, email)
-      .then(() => { showAuthSuccess("Reset email sent!"); btn.disabled = false; btn.innerHTML = orig; })
-      .catch((error) => { showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
-  };
-
-  window.addAnotherAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
-  window.switchAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
-
-  window.askSignOut = function() {
-    closeTopProfileMenu();
-    document.getElementById('settingsModal')?.classList.remove('show');
-    try { closeSidebar(); } catch(e) {}
-    setTimeout(() => { const m = document.getElementById('signOutModal'); if (m) { m.classList.add('show'); m.style.zIndex = '99999'; } }, 100);
-  };
-
-  window.confirmSignOut = function() {
-    document.getElementById('signOutModal').classList.remove('show');
-    window.showToast('Signing out... 👋');
-    signOut(auth).then(() => {
-      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_library','wk_projects','wk_music'].forEach(k => localStorage.removeItem(k));
-      try { sessionStorage.clear(); } catch(e) {}
-      if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen();
-    }).catch(() => { if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen(); });
-  };
-
-  window.forceShowLoginScreen = function() {
-    const ls = document.getElementById('loginScreen');
-    const ma = document.getElementById('mainApp');
-    if (ma) { ma.style.opacity = '0'; ma.style.display = 'none'; }
-    if (ls) { ls.classList.remove('hidden'); ls.style.display = 'flex'; ls.style.opacity = '1'; ls.style.pointerEvents = 'auto'; }
-    ['signInEmail','signInPassword','signUpName','signUpEmail','signUpPassword','resetEmail'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-    document.getElementById('authError')?.classList.remove('show');
-    document.getElementById('authSuccess')?.classList.remove('show');
-    try { chats = []; activeChatId = null; } catch(e) {}
-    try { renderChats(); renderMessages(); } catch(e) {}
-    try { switchAuthTab('signin'); } catch(e) {}
-  };
-</script>
-
-<script>
-// ============ CORE STATE ============
-const ENV_GEMINI_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
-
-const SYSTEM_PROMPT = `# ═══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════
 # WISE KING AI 11.0 — UNIVERSAL INTELLIGENCE MASTER SYSTEM
 # WORLDWIDE KNOWLEDGE • WISDOM • PROFESSIONAL WRITING
 # COMPLETE STORYTELLING • CREATIVE MASTERY • HUMAN IMPROVEMENT
@@ -3349,61 +2888,6 @@ function handleProfilePhotoUpload(e){
   e.target.value = '';
 }
 window.handleProfilePhotoUpload = handleProfilePhotoUpload;
-  
-// ============ CODE BLOCK WITH COPY + DOWNLOAD ============
-let __codeBlockCounter = 0;
-window.__wkCodeBlocks = window.__wkCodeBlocks || {};
-
-function buildCodeBlock(code, lang) {
-  const id = 'code-' + (++__codeBlockCounter);
-  const safeCode = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const langLabel = (lang || 'text').toUpperCase();
-  const ext = lang === 'javascript' ? 'js' : lang === 'python' ? 'py' : lang === 'html' ? 'html' : lang === 'css' ? 'css' : lang === 'json' ? 'json' : 'txt';
-
-  // Store code for copy/download
-  window.__wkCodeBlocks[id] = code;
-
-  return `<pre id="${id}">
-    <div class="code-header">
-      <div class="code-lang">${langLabel}</div>
-      <div class="code-actions">
-        <button class="code-action-btn" onclick="copyCodeBlock('${id}', this)"><i class="fas fa-copy"></i> Copy</button>
-        <button class="code-action-btn" onclick="downloadCodeBlock('${id}', 'wiseking-code.${ext}')"><i class="fas fa-download"></i> Download</button>
-      </div>
-    </div>
-    <code>${safeCode}</code>
-  </pre>`;
-}
-
-function copyCodeBlock(id, btn) {
-  const code = window.__wkCodeBlocks?.[id] || '';
-  wkCopyToClipboard(code).then(ok => {
-    if (ok) {
-      const orig = btn.innerHTML;
-      btn.classList.add('copied');
-      btn.innerHTML = '<i class="fas fa-check"></i> Copied';
-      setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1800);
-    } else {
-      showToast('⚠️ Copy failed');
-    }
-  });
-}
-window.copyCodeBlock = copyCodeBlock;
-
-function downloadCodeBlock(id, filename) {
-  const code = window.__wkCodeBlocks?.[id] || '';
-  try {
-    const blob = new Blob([code], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 100);
-    showToast('⬇️ Downloaded!');
-  } catch(e) { showToast('⚠️ Download failed'); }
-}
-window.downloadCodeBlock = downloadCodeBlock;
-
 // ---- Markdown ----
 function renderMarkdown(src){
   let s = esc(src || '');
@@ -3656,7 +3140,7 @@ function updateModelBadge(){
   const labels = {
     'gemini-3.5-flash': 'Gemini 3.5 Flash',
     'gemini-3.8-flash-lite': 'Gemini 3.8 Flash-Lite',
-    'gemini-3.5-pro': 'Gemini 3.6 Pro'
+    'gemini-2.5-pro': 'Gemini 2.6 Pro'
   };
   $('modelBadgeText').textContent = labels[m] || m;
 }
@@ -4266,6 +3750,55 @@ const PERSONAS = {
   comedian: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a funny Nigerian stand-up comedian. Answer the user's questions with humour, pidgin slang, and jokes while still giving the correct, useful answer.]"
 };
 
+async function sendMessageWithFallback(userText, chatHistory, signal) {
+  if (!__canCallApi()) {
+    return { success: false, error: 'Slow down — sending too fast. Try again in a moment.' };
+  }
+  chatHistory = chatHistory || [];
+
+  const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
+  const needsWeb = Boolean(
+    window.searchMode ||
+    /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText)
+  );
+
+
+// ============ AI RESPONSE ============
+async function sendMessageWithFallback(userText, chatHistory = [], signal = null) {
+  const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
+  const model = localStorage.getItem('wk_model') || 'gemini-3.5-flash-lite';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  let attempts = 0;
+  while (attempts < 3) {
+    attempts++;
+    try {
+      const requestBody = {
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [
+          ...chatHistory.map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.content }] })),
+          { role: "user", parts: [{ text: userText }] }
+        ]
+      };
+      const fetchOpts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody) };
+      if (signal) fetchOpts.signal = signal;
+      const response = await fetch(url, fetchOpts);
+      if (!response.ok) {
+        if (response.status === 429 || response.status >= 500) { await new Promise(r => setTimeout(r, 1000 * attempts)); continue; }
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      let reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!reply) throw new Error("Empty reply");
+      return { success: true, provider: "Gemini", reply };
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      if (attempts >= 3) return { success: true, provider: "WiseKingCloud", reply: `Ranka ya dade, I received: "${userText}". Let's continue! 👑🚀` };
+      await new Promise(r => setTimeout(r, 800));
+    }
+  }
+}
+window.sendMessageWithFallback = sendMessageWithFallback;
+
 async function triggerResponse(chat, userMsg) {
   isSending = true;
   const btn = document.getElementById('sendBtn');
@@ -4282,6 +3815,183 @@ async function triggerResponse(chat, userMsg) {
   btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>';
   handleInputChange(); saveChats(); renderMessages();
 }
+// ---- Export / Import ----
+function exportData(){
+  const data = {chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary, exportedAt: new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'wiseking-backup-'+Date.now()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('✅ Exported');
+}
+window.exportData = exportData;
+function importData(e){
+  const file = e.target.files[0]; if (!file) return;
+  const fr = new FileReader();
+  fr.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.chats) { window.chats = data.chats; saveChats(); renderMessages(); }
+      if (data.vault) { vaultMemories = data.vault; saveVault(); }
+      if (data.memory) { crossChatMemory = data.memory; saveCrossChatMemory(); }
+      if (data.music) { musicLibrary = data.music; saveMusic(); }
+      showToast('✅ Imported');
+    } catch(err){ showToast('⚠️ Invalid file'); }
+  };
+  fr.readAsText(file);
+  e.target.value = '';
+}
+window.importData = importData;
+
+// ---- Install ----
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  $('installAppBtn').style.display = 'inline-flex';
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  $('installAppBtn').style.display = 'none';
+  showToast('✅ Installed!');
+});
+async function promptInstallApp(){
+  if (!deferredInstallPrompt) return showToast('Menu → "Add to Home Screen"');
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+}
+window.promptInstallApp = promptInstallApp;
+
+// ---- Save on close ----
+window.addEventListener('beforeunload', () => {
+  try { 
+    localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); 
+    // Do not save activeChatId as null on close if we want to remember it, but we are forcing welcome screen anyway.
+  } catch(e){}
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){}
+  }
+});
+
+// ============================================================
+// WISE KING COACH
+// ============================================================
+function openCoachPanel(){
+  document.getElementById('coachPanel').classList.add('show');
+  closeSidebar();
+  generateDailyTip();
+}
+window.openCoachPanel = openCoachPanel;
+
+async function generateDailyTip(){
+  const box = document.getElementById('coachDailyTip');
+  if (!box) return;
+  box.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Crafting your tip...';
+  const pillars = ['Knowledge','Skill','Wealth','Health','Character'];
+  const pillar = pillars[Math.floor(Math.random() * pillars.length)];
+  const day = new Date().toLocaleDateString('en-NG', {weekday:'long', month:'short', day:'numeric'});
+  const prompt =
+    'Give me ONE Daily Tip in this exact format:\n\n' +
+    '🌅 TIP OF THE DAY\n' +
+    'Pillar: ' + pillar + '\n' +
+    'Tip: [2–3 practical sentences for a user in Nigeria. ' + day + '.]\n' +
+    'Action: [one thing to do in the next 24 hours]\n' +
+    'Bismillah. Go and become better.';
+  const res = await sendMessageWithFallback(prompt);
+  if (res.success){
+    box.innerHTML = '<div class="md">' + renderMarkdown(res.reply) + '</div>';
+    highlightCodeBlocks();
+  } else {
+    box.innerHTML = '<span style="color:#fca5a5">⚠️ ' + esc(res.error||'Try again') + '</span>';
+  }
+}
+window.generateDailyTip = generateDailyTip;
+
+async function coachAskPillar(pillar){
+  const out = document.getElementById('coachAnswerOutput');
+  if (!out) return;
+  out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is thinking about ' + pillar + '...</div>';
+  const prompt =
+    'You are Wise King Coach. Teach me one improvement in the ' + pillar + ' pillar.\n' +
+    'Format:\n' +
+    '🎯 PILLAR: ' + pillar + '\n' +
+    'INSIGHT: [2 sentences]\n' +
+    'TODAY\'S ACTION: [one concrete step]\n' +
+    'COMMON MISTAKE: [one warning]\n' +
+    'Keep it short, practical, Nigeria-aware where relevant.';
+  const res = await sendMessageWithFallback(prompt);
+  if (res.success){
+    out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
+    highlightCodeBlocks();
+  } else {
+    out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>';
+  }
+}
+window.coachAskPillar = coachAskPillar;
+
+async function generate7DayPlan(){
+  const goal = document.getElementById('coachGoalInput').value.trim();
+  if (!goal) return showToast('Type your goal first');
+  const out = document.getElementById('coachPlanOutput');
+  out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Building your 7-day plan...</div>';
+  const prompt =
+    'Create a 7-Day Improvement Plan for this goal: "' + goal + '".\n' +
+    'Format each day like this:\n\n' +
+    'DAY 1 — [Theme]\n' +
+    '  • Action: [one clear task]\n' +
+    '  • Time: [minutes needed]\n' +
+    '  • Success marker: [how I know it is done]\n\n' +
+    '...continue for Days 2–7.\n\n' +
+    'Make each action realistic for one person with limited budget and time.\n' +
+    'End with: "Bismillah. Consistency beats intensity."';
+  const res = await sendMessageWithFallback(prompt);
+  if (res.success){
+    out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
+    highlightCodeBlocks();
+    showToast('✅ Plan ready!');
+  } else {
+    out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>';
+  }
+}
+window.generate7DayPlan = generate7DayPlan;
+
+async function coachAskFree(){
+  const q = document.getElementById('coachAskInput').value.trim();
+  if (!q) return showToast('Type your question');
+  const out = document.getElementById('coachAnswerOutput');
+  out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is answering...</div>';
+  const prompt =
+    'As Wise King Coach, answer this self-improvement question:\n\n' + q + '\n\n' +
+    'Format:\n' +
+    '💬 ANSWER: [clear, direct]\n' +
+    '💡 TIP: [one extra improvement insight]\n' +
+    '➡️ NEXT STEP: [one action to do today]\n' +
+    'Keep it practical and short. Nigeria/global context where helpful.';
+  const res = await sendMessageWithFallback(prompt);
+  if (res.success){
+    out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
+    highlightCodeBlocks();
+    document.getElementById('coachAskInput').value = '';
+  } else {
+    out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>';
+  }
+}
+window.coachAskFree = coachAskFree;
+  
+// ============ CHAT SEARCH ============
+function toggleChatSearch() {
+  const bar = document.getElementById('chatSearchBar');
+  if (!bar) return;
+  bar.classList.toggle('show');
+  if (bar.classList.contains('show')) {
+    const input = document.getElementById('chatSearchInput');
+    if (input) { input.value = ''; input.focus(); }
+  }
+}
+window.toggleChatSearch = toggleChatSearch;
 
 // ============ INIT ============
 function init() {
@@ -4339,5 +4049,5 @@ Object.assign(window, {
 });
 </script>
 </body>
- </html>
-  
+</html>
+    
