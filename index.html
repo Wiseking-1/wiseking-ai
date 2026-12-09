@@ -3807,25 +3807,8 @@ const modelQueue = needsWeb
     let attempts = 0;
     const maxAttempts = 2; // Try each model twice before switching
 
-while (attempts < maxAttempts) {
-  try {
-    // If the last attempt told us to SWITCH_MODEL, we change the model here
-    if (attempts > 0 && currentModelIndex < modelQueue.length - 1) {
-      currentModelIndex++;
-      model = modelQueue[currentModelIndex];
-      console.log("Switching to backup model:", model);
-    }
-
-    // ... rest of your try block (const res = await fetch...)    while (attempts < maxAttempts) {
-  try {
-    // If the last attempt told us to SWITCH_MODEL, we change the model here
-    if (attempts > 0 && currentModelIndex < modelQueue.length - 1) {
-      currentModelIndex++;
-      model = modelQueue[currentModelIndex];
-      console.log("Switching to backup model:", model);
-    }
-
-    // ... rest of your try block (const res = await fetch...)
+    while (attempts < maxAttempts) {
+      try {
         const opts = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
