@@ -14,6 +14,25 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <style>
+/* Artifact Mobile Responsiveness */
+@media (max-width: 768px) {
+  #artifactsPanel .panel-body > div {
+    flex-direction: column !important;
+  }
+  #artifactsPanel .panel-body > div > div {
+    flex: 1;
+    min-height: 50vh;
+  }
+  }/* Artifact Mobile Responsiveness */
+@media (max-width: 768px) {
+  #artifactsPanel .panel-body > div {
+    flex-direction: column !important;
+  }
+  #artifactsPanel .panel-body > div > div {
+    flex: 1;
+    min-height: 50vh;
+  }
+}
 :root{
   --bg-primary:#0a0a0c;--bg-secondary:#14141a;--bg-elevated:#1c1c24;--bg-input:#1f1f28;--bg-hover:#26262f;
   --border-subtle:rgba(212,175,55,0.08);--border-default:rgba(212,175,55,0.18);--border-strong:rgba(212,175,55,0.35);
@@ -474,7 +493,95 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
         return null;
       }
     }
-  };
+ };
+
+// ==========================================
+// HANDS-FREE VOICE CALL MODE
+// ==========================================
+let isVoiceCallActive = false;
+let voiceRecognition = null;
+
+window.toggleVoiceCallMode = function() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return showToast('⚠️ Voice not supported on this browser.');
+  
+  isVoiceCallActive = !isVoiceCallActive;
+  const btn = document.getElementById('voiceCallBtn');
+  
+  if (isVoiceCallActive) {
+    btn.classList.add('active');
+    btn.style.background = 'var(--danger)';
+    btn.style.color = '#fff';
+    showToast('🎙️ Call Mode ON. Just start speaking...');
+    
+    if (!voiceRecognition) {
+      voiceRecognition = new SR();
+      voiceRecognition.lang = 'en-NG';
+      voiceRecognition.continuous = false;
+      voiceRecognition.interimResults = false;
+      
+      voiceRecognition.onresult = async (ev) => {
+        const text = ev.results[0][0].transcript;
+        if (!text.trim()) return;
+        
+        // 1. Put text in input and send
+        const input = document.getElementById('messageInput');
+        input.value = text;
+        handleInputChange();
+        sendMessage();
+        
+        // 2. Wait for AI to reply, then speak it
+        setTimeout(() => {
+          const chat = window.chats.find(c => c.id === window.activeChatId);
+          if (chat && chat.messages.length > 0) {
+            const lastMsg = chat.messages[chat.messages.length - 1];
+            if (lastMsg.role === 'ai' && lastMsg.content) {
+              // Speak the text
+              const utterance = new SpeechSynthesisUtterance(lastMsg.content.replace(/[*#_`]/g, '')); // remove markdown symbols
+              utterance.lang = 'en-NG';
+              utterance.rate = 1.0;
+              
+              // When AI finishes speaking, start listening again automatically!
+              utterance.onend = () => {
+                if (isVoiceCallActive) {
+                  try { voiceRecognition.start(); } catch(e){}
+                }
+              };
+              window.speechSynthesis.speak(utterance);
+            }
+          }
+        }, 4000); // Give AI time to process
+      };
+      
+      voiceRecognition.onend = () => {
+        if (isVoiceCallActive) {
+          // If it stops listening but call mode is still on, restart it
+          try { voiceRecognition.start(); } catch(e){}
+        }
+      };
+      
+      voiceRecognition.onerror = (e) => {
+        if (e.error !== 'no-speech') {
+          console.log('Voice error:', e.error);
+        }
+      };
+    }
+    
+    try { voiceRecognition.start(); } catch(e){}
+    
+  } else {
+    // Turn OFF Call Mode
+    btn.classList.remove('active');
+    btn.style.background = 'transparent';
+    btn.style.color = 'var(--accent)';
+    showToast('🛑 Call Mode OFF');
+    
+    if (voiceRecognition) {
+      voiceRecognition.stop();
+    }
+    window.speechSynthesis.cancel(); // Stop AI from speaking
+  }
+};
 </script>
 </head>
 <body>
@@ -613,7 +720,7 @@ window.__wkCodeBlocks = {};
       <button class="menu-btn" aria-label="Open menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
       <div class="chat-title-wrap">
         <span class="chat-title" id="chatTitle">New chat</span>
-        <span class="chat-model-badge"><i class="fas fa-circle"></i> <span id="modelBadgeText">Gemini 3.5 Flash-lite</span></span>
+        <span class="chat-model-badge"><i class="fas fa-circle"></i> <span id="modelBadgeText">Gemini 3.8 Flash</span></span>
       </div>
       <div class="chat-actions">
         <button class="top-btn install-btn" id="installAppBtn" onclick="promptInstallApp()" style="display:none"><i class="fas fa-download"></i><span class="label"> Install</span></button>
@@ -707,9 +814,17 @@ window.__wkCodeBlocks = {};
             <button class="gk-chip" id="chipThink" onclick="toggleThinkMode()"><i class="fas fa-brain"></i> Think</button>
             <button class="gk-chip" id="chipSearch" onclick="toggleSearchMode()"><i class="fas fa-globe"></i> Search</button>
             <div class="gk-options-spacer"></div>
+            
             <button class="gk-input-btn" aria-label="Attach file" onclick="document.getElementById('fileInput').click()" title="Attach"><i class="fas fa-plus"></i></button>
             <button class="gk-input-btn" aria-label="Voice input" onclick="startVoiceInput()" title="Voice input"><i class="fas fa-microphone"></i></button>
-            <button class="gk-input-btn" aria-label="Voice Chat" onclick="startVoiceChat()" title="Talk to AI"><i class="fas fa-headset"></i></button>
+            
+            <!-- HANDS-FREE CALL MODE BUTTON -->
+            <button class="gk-input-btn" id="voiceCallBtn" onclick="toggleVoiceCallMode()" title="Hands-free Voice Call" style="color:var(--accent);">
+              <i class="fas fa-headset"></i>
+            </button>
+            
+            <!-- OLD VOICE CHAT BUTTON -->
+            <button class="gk-input-btn" aria-label="Voice Chat" onclick="startVoiceChat()" title="Talk to AI"><i class="fas fa-comment-dots"></i></button>
           </div>
         </div>
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx" style="display:none" multiple onchange="handleFiles(event)">
@@ -718,7 +833,7 @@ window.__wkCodeBlocks = {};
     </div>
   </main>
 </div>
-
+  
 <!-- ========================================== -->
 <!-- PANELS SECTION -->
 <!-- ========================================== -->
@@ -1040,7 +1155,35 @@ window.__wkCodeBlocks = {};
 <div class="modal-bg" id="vaultModal">
   <div class="modal"><div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Permanent locked memories the AI will never forget.</p><div class="settings-card" style="margin-bottom:16px"><textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim Abdullahi..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea><button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock this memory</button></div><div id="vaultList"></div><div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div></div>
 </div>
-  
+
+<!-- ARTIFACTS WORKSPACE -->
+<div class="full-panel" id="artifactsPanel" style="z-index: 9000; background: #0d0d10;">
+  <div class="panel-header" style="border-bottom: 1px solid #2a2a30; background: #14141a;">
+    <div class="panel-title"><i class="fas fa-cube"></i> Artifact Workspace</div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn ghost" style="color:#f5d67b; border-color:#f5d67b;" onclick="downloadArtifact()"><i class="fas fa-download"></i> Download</button>
+      <button class="btn ghost" onclick="closePanel('artifactsPanel')"><i class="fas fa-times"></i> Close</button>
+    </div>
+  </div>
+  <div class="panel-body" style="padding: 0; overflow: hidden;">
+    <div style="display: flex; height: 100%; width: 100%; flex-direction: column; md:flex-row;">
+      
+      <!-- Code Editor Side -->
+      <div style="flex: 1; display: flex; flex-direction: column; border-right: 1px solid #2a2a30; overflow: hidden;">
+        <div style="padding: 8px 16px; background: #14141a; font-size: 12px; font-weight: bold; color: #a89a7c; letter-spacing: 1px; text-transform: uppercase;">Source Code</div>
+        <textarea id="artifactCodeEditor" style="flex: 1; width: 100%; background: #0d0d10; color: #e6edf3; border: none; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px; resize: none; outline: none; line-height: 1.5;" spellcheck="false"></textarea>
+      </div>
+
+      <!-- Live Preview Side -->
+      <div style="flex: 1; display: flex; flex-direction: column; background: #fff; overflow: hidden;">
+        <div style="padding: 8px 16px; background: #14141a; font-size: 12px; font-weight: bold; color: #a89a7c; letter-spacing: 1px; text-transform: uppercase;">Live Preview</div>
+        <iframe id="artifactPreview" style="flex: 1; width: 100%; height: 100%; border: none; background: #fff;"></iframe>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <!-- SETTINGS MODAL -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
@@ -1170,6 +1313,57 @@ if (typeof _origRender === 'function') {
     setTimeout(highlightCodeBlocks, 100);
   };
 }
+// ==========================================
+// ARTIFACTS LOGIC
+// ==========================================
+let currentArtifactCode = '';
+
+window.openArtifact = function(code) {
+  // Clean up markdown formatting if it exists
+  let cleanCode = code.replace(/^```html\n/, '').replace(/```$/, '').trim();
+  currentArtifactCode = cleanCode;
+  
+  // Set the text in the editor
+  document.getElementById('artifactCodeEditor').value = cleanCode;
+  
+  // Update the live preview
+  updateArtifactPreview(cleanCode);
+  
+  // Show the panel
+  document.getElementById('artifactsPanel').classList.add('show');
+};
+
+function updateArtifactPreview(code) {
+  const iframe = document.getElementById('artifactPreview');
+  const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+  
+  iframeDoc.open();
+  iframeDoc.write(code);
+  iframeDoc.close();
+}
+
+// Live Typing in Editor updates Preview instantly
+document.addEventListener('input', function(e) {
+  if (e.target && e.target.id === 'artifactCodeEditor') {
+    currentArtifactCode = e.target.value;
+    updateArtifactPreview(currentArtifactCode);
+  }
+});
+
+// Download the artifact
+window.downloadArtifact = function() {
+  if (!currentArtifactCode) return;
+  const blob = new Blob([currentArtifactCode], {type: 'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'wiseking-artifact.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('✅ Artifact Downloaded!');
+}; 
 </script>
 
 <!-- FIREBASE AUTH -->
@@ -2906,7 +3100,8 @@ function renderMarkdown(src){
     const blockId = 'cb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
     window.__wkCodeBlocks[blockId] = code;
     const isRunnable = language === 'html' || language === 'markup';
-    const runBtn = isRunnable ? `<button class="code-action-btn" onclick="wkRunCode('${blockId}')"><i class="fas fa-play"></i> Run</button>` : '';
+    // We changed it to 'Open Artifact' and linked it to window.openArtifact
+    const runBtn = isRunnable ? `<button class="code-action-btn" style="background:rgba(212,175,55,0.2); color:#f5d67b; border-color:#d4af37;" onclick="window.openArtifact(window.__wkCodeBlocks['${blockId}'])"><i class="fas fa-cube"></i> Open Artifact</button>` : '';    
     codeBlocks.push(`<pre><div class="code-header"><div class="code-lang">${language.toUpperCase()}</div><div class="code-actions">${runBtn}<button class="code-action-btn" onclick="wkCopyCode('${blockId}', this)"><i class="fas fa-copy"></i> Copy</button><button class="code-action-btn" onclick="wkDownloadCode('${blockId}', 'wiseking.${ext}')"><i class="fas fa-download"></i></button></div></div><code class="language-${prismLang}">${safeCode}</code></pre>`);
     return SENTINEL + (codeBlocks.length) + SENTINEL;
   });
@@ -3130,13 +3325,40 @@ function openSettings(){
   const p = localStorage.getItem('wk_persona') || 'default'; 
   if($('personaSelect')) $('personaSelect').value = p;
 }
-window.openSettings = openSettings;
+window.openSettings = openSettings; 
 function saveSettings(){
-  const g = $('apiKeyInput').value.trim(); if (g) localStorage.setItem('wk_api_key', g); else localStorage.removeItem('wk_api_key');
-  const dk = $('deepseekKeyInput').value.trim(); if (dk) localStorage.setItem('wk_deepseek_key', dk); else localStorage.removeItem('wk_deepseek_key');
-  const m = $('modelSelect').value; localStorage.setItem('wk_model', m);
-  if($('personaSelect')) localStorage.setItem('wk_persona', $('personaSelect').value);
-  updateModelBadge(); closeModal('settingsModal'); showToast('✅ Saved');
+  try {
+    // 1. Save API Keys safely (checking if elements exist first)
+    const gKey = $('apiKeyInput')?.value.trim();
+    if (gKey) localStorage.setItem('wk_api_key', gKey); 
+    else localStorage.removeItem('wk_api_key');
+
+    const rKey = $('replicateKeyInput')?.value.trim();
+    if (rKey) localStorage.setItem('wk_replicate_key', rKey);
+    else localStorage.removeItem('wk_replicate_key');
+
+    const sKey = $('sunoKeyInput')?.value.trim();
+    if (sKey) localStorage.setItem('wk_suno_key', sKey);
+    else localStorage.removeItem('wk_suno_key');
+
+    // 2. Save Model
+    const m = $('modelSelect')?.value; 
+    if (m) localStorage.setItem('wk_model', m);
+    
+    // 3. Save Persona
+    const p = $('personaSelect')?.value;
+    if (p) localStorage.setItem('wk_persona', p);
+
+    // 4. Update UI and close modal
+    if (typeof updateModelBadge === 'function') updateModelBadge(); 
+    
+    closeModal('settingsModal'); 
+    showToast('✅ Saved successfully!');
+    
+  } catch (error) {
+    console.error("Settings save error:", error);
+    showToast('⚠️ Error saving settings');
+  }
 }
 window.saveSettings = saveSettings;
 function updateModelBadge(){
