@@ -1184,6 +1184,31 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
+<!-- CUSTOM PERSONA MODAL -->
+<div class="modal-bg" id="customPersonaModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-masks-theater"></i> Create Persona</div>
+      <button class="modal-close" onclick="closeModal('customPersonaModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <p class="modal-text">Design how Wise King should behave. Give it a name, an emoji, and a personality.</p>
+    
+    <label style="font-size:12px;color:var(--accent);font-weight:700">PERSONA NAME</label>
+    <input type="text" class="input-field" id="customPersonaName" placeholder="e.g., Uncle Bola (Business Coach)">
+    
+    <label style="font-size:12px;color:var(--accent);font-weight:700">EMOJI ICON</label>
+    <input type="text" class="input-field" id="customPersonaEmoji" placeholder="e.g., 💼" maxlength="2">
+    
+    <label style="font-size:12px;color:var(--accent);font-weight:700">PERSONALITY & INSTRUCTIONS</label>
+    <textarea class="input-field" id="customPersonaPrompt" rows="4" placeholder="e.g., You are a strict but caring Nigerian business coach. You give practical advice, use proverbs, and always ask about my progress."></textarea>
+    
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('customPersonaModal')">Cancel</button>
+      <button class="btn accent" onclick="saveCustomPersona()">Save Persona</button>
+    </div>
+  </div>
+</div>
+  
 <!-- SETTINGS MODAL -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
@@ -1225,7 +1250,7 @@ window.__wkCodeBlocks = {};
         <input type="password" class="input-field" id="sunoKeyInput" placeholder="Suno API key (optional for real music)" autocomplete="off" style="margin-bottom:0">
       </div>
     </div>
-
+    
     <!-- FIXED AI MODELS -->
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
@@ -1270,6 +1295,21 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
+</div><div class="settings-group">
+  <div class="settings-group-title"><i class="fas fa-masks-theater"></i> AI Persona</div>
+  <div class="settings-card">
+    <select class="input-field" id="personaSelect" style="margin-bottom:10px">
+      <option value="default">🤖 Wise King (Default)</option>
+      <option value="coder">💻 Strict Senior Developer</option>
+      <option value="teacher">🍎 Patient Teacher</option>
+      <option value="comedian">😂 Funny Nigerian Comedian</option>
+    </select>
+    <button class="btn solid" style="width:100%;justify-content:center" onclick="openCustomPersonaModal()">
+      <i class="fas fa-plus"></i> Create Custom Persona
+    </button>
+  </div>
+</div>
+  
 </script><!-- ============ ENV KEYS ============ -->
 <script>
   window.__WK_ENV__ = window.__WK_ENV__ || {};
