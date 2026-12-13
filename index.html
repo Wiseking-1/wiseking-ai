@@ -3170,9 +3170,17 @@ function loadChatsFromLocalStorage(){
   try { const s = localStorage.getItem('wk_chats'); if (s) window.chats = JSON.parse(s); } catch(e){ window.chats = []; }
   if (!Array.isArray(window.chats) || !window.chats.length) window.chats = [{id:'chat-'+Date.now(),title:'New chat',messages:[],createdAt:Date.now()}];
   
-  // Force welcome screen on load, do not auto-open last chat
+  // FIX: Clean up any stuck "thinking" messages from a previous crash/refresh
+  window.chats.forEach(chat => {
+    chat.messages = chat.messages.filter(m => {
+      // If it's an AI message, empty, and stuck streaming, remove it
+      if (m.role === 'ai' && m.streaming && !m.content) return false;
+      m.streaming = false; // Reset streaming state
+      return true;
+    });
+  });
+
   window.activeChatId = null;
-  
   renderChats(); 
   renderMessages();
 }
@@ -3183,11 +3191,23 @@ function saveChats(){
     localStorage.setItem('wk_chats', JSON.stringify(window.chats));
     localStorage.setItem('wk_active_chat', window.activeChatId || '');
     renderChats();
-    if (window.WK_CLOUD && localStorage.getItem('wk_user_uid') && !localStorage.getItem('wk_guest_mode')){
+    
+    // Sync to Cloud ONLY if user is logged in
+    const uid = localStorage.getItem('wk_user_uid');
+    if (window.WK_CLOUD && uid){
       clearTimeout(_saveTimer);
       _saveTimer = setTimeout(() => {
-        window.WK_CLOUD.saveUserData(localStorage.getItem('wk_user_uid'), { chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary });
-      }, 900);
+        // Check if any message is currently streaming before saving to Cloud
+        const isGenerating = window.chats.some(c => c.messages.some(m => m.streaming));
+        if (!isGenerating) {
+            window.WK_CLOUD.saveUserData(uid, { 
+              chats: window.chats, 
+              vault: vaultMemories, 
+              memory: crossChatMemory, 
+              music: musicLibrary 
+            });
+        }
+      }, 1500); // Wait 1.5 seconds after everything stops before saving to cloud
     }
   } catch(e) { console.error("Save failed", e); }
 }
@@ -3218,7 +3238,11 @@ function createNewChat(){
 }
 window.createNewChat = createNewChat;
 
-function switchToChat(id){ window.activeChatId = id; saveChats(); renderMessages(); closeSidebar(); }
+function switchToChat(id){ 
+  window.activeChatId = id; 
+  renderMessages(); // Render the messages for the selected chat
+  closeSidebar(); 
+}
 window.switchToChat = switchToChat;
 
 function filterChats(){
