@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{
   --bg-primary:#0a0a0c;--bg-secondary:#14141a;--bg-elevated:#1c1c24;--bg-input:#1f1f28;--bg-hover:#26262f;
@@ -56,6 +55,7 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.shar
 .welcome-logo{background:transparent!important;box-shadow:none!important;width:96px!important;height:96px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
 .login-logo{background:transparent!important;box-shadow:none!important;width:84px!important;height:84px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
 
+/* LOGIN */
 #loginScreen{position:fixed;inset:0;background:radial-gradient(circle at 15% 15%,rgba(212,175,55,0.15) 0%,transparent 55%),radial-gradient(circle at 85% 85%,rgba(245,214,123,0.10) 0%,transparent 55%),var(--bg-primary);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px;transition:opacity 0.4s ease;overflow-y:auto}
 #loginScreen.hidden{opacity:0;pointer-events:none;display:none}
 .login-card{width:100%;max-width:440px;background:linear-gradient(180deg,var(--bg-secondary),var(--bg-elevated));border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:38px 34px;box-shadow:var(--shadow-lg),0 0 60px rgba(212,175,55,0.08);animation:slideUp 0.5s;text-align:center;margin:auto;position:relative;overflow:hidden}
@@ -87,6 +87,7 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.shar
 .auth-success{background:rgba(18,196,139,0.1);border:1px solid rgba(18,196,139,0.3);color:#5eead4;font-size:12.5px;padding:10px 12px;border-radius:var(--radius-sm);margin-bottom:8px;display:none;text-align:left}
 .auth-success.show{display:block}
 
+/* APP SHELL */
 .app{display:flex;height:100vh;height:100dvh;width:100vw;overflow:hidden}
 .sidebar{width:var(--sidebar-width);min-width:var(--sidebar-width);background:var(--bg-secondary);border-right:1px solid var(--border-default);display:flex;flex-direction:column;height:100dvh;transition:transform var(--transition-smooth);z-index:40;overflow:hidden}
 .sidebar-header{padding:14px 16px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,rgba(212,175,55,0.04),transparent)}
@@ -131,6 +132,7 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.shar
 .icon-action{width:36px;height:36px;border-radius:50%;background:transparent;border:none;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all var(--transition-fast)}
 .icon-action:hover{color:var(--accent);background:var(--bg-elevated)}
 
+/* CHAT */
 .chat-main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg-primary);position:relative}
 .chat-main::before{content:'';position:absolute;top:0;left:0;right:0;height:280px;background:radial-gradient(ellipse at top,rgba(212,175,55,0.06),transparent 70%);pointer-events:none;z-index:0}
 .chat-topbar{padding:12px 20px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;gap:12px;background:rgba(10,10,12,0.85);backdrop-filter:blur(14px);z-index:10;flex-shrink:0}
@@ -176,6 +178,7 @@ body.light-mode .chat-topbar{background:rgba(250,246,236,0.9)}
 .pm-item.danger i{color:#f87171}
 .pm-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border-default),transparent);margin:4px 12px}
 
+/* CHAT SCROLL */
 .chat-scroll{flex:1;overflow-y:auto;padding:24px 20px 200px;scroll-behavior:smooth;position:relative;z-index:1}
 .chat-inner{max-width:820px;margin:0 auto;padding:0 8px}
 .welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;min-height:60vh}
@@ -223,6 +226,7 @@ body.light-mode .welcome h1{background:linear-gradient(135deg,#b8942f,#d4af37,#b
 .msg-action-btn.active{background:rgba(212,175,55,0.15);color:var(--accent-hover);border-color:var(--accent)}
 .msg-action-btn.danger{color:#f87171}
 
+/* MARKDOWN */
 .md p{margin:0 0 10px}
 .md p:last-child{margin-bottom:0}
 .md h1,.md h2,.md h3,.md h4{margin:16px 0 8px;font-weight:700;line-height:1.3;color:var(--accent-hover)}
@@ -248,6 +252,7 @@ body.light-mode .md code{color:#8a6d1f;background:#f0e8d4}
 .md pre .code-action-btn.copied{background:rgba(18,196,139,0.2);color:#5eead4;border-color:#12c48b}
 .md pre code{display:block !important;padding:16px 18px !important;overflow-x:auto !important;font-family:'JetBrains Mono','SF Mono',Consolas,monospace !important;font-size:13px !important;line-height:1.7 !important;color:#e6edf3 !important;background:transparent !important;white-space:pre !important;word-break:normal !important;overflow-wrap:normal !important;tab-size:2}
 
+/* INPUT DOCK */
 .input-dock{position:absolute;bottom:0;left:0;right:0;padding:12px 20px 16px;background:linear-gradient(to top,var(--bg-primary) 60%,transparent);pointer-events:none;z-index:20}
 .input-inner-wrap{max-width:780px;margin:0 auto;pointer-events:auto}
 .preview-area{display:none;gap:8px;flex-wrap:wrap;padding:8px 0}
@@ -273,6 +278,7 @@ body.light-mode .md code{color:#8a6d1f;background:#f0e8d4}
 .gk-options-spacer{flex:1}
 .input-hint{text-align:center;font-size:11px;color:var(--text-tertiary);margin-top:6px;letter-spacing:0.03em}
 
+/* PANELS */
 .full-panel{position:fixed;inset:0;background:var(--bg-primary);z-index:800;display:none;flex-direction:column}
 .full-panel.show{display:flex;animation:slideUp 0.3s}
 .full-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:200px;background:radial-gradient(ellipse at top,rgba(212,175,55,0.06),transparent 70%);pointer-events:none;z-index:0}
@@ -311,6 +317,7 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .btn.danger{background:var(--danger);color:white}
 .btn.danger:hover{box-shadow:0 4px 18px rgba(240,71,71,0.4)}
 
+/* MODALS */
 .modal-bg{position:fixed;inset:0;background:rgba(5,5,8,0.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:99999;padding:20px}
 .modal-bg.show{display:flex}
 .modal{background:linear-gradient(180deg,var(--bg-secondary),var(--bg-elevated));border:1px solid var(--border-default);border-radius:var(--radius-xl);max-width:480px;width:100%;max-height:88vh;overflow-y:auto;padding:24px;box-shadow:var(--shadow-lg),0 0 60px rgba(212,175,55,0.1);position:relative}
@@ -335,6 +342,7 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .settings-group-title{font-size:12px;font-weight:700;color:var(--accent-hover);margin-bottom:10px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:0.08em;font-family:'Inter',sans-serif}
 .settings-card{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px}
 
+/* VAULT & MEMORY */
 .vault-item{display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);margin-bottom:8px}
 .vault-item .vi-text{flex:1;font-size:13.5px;line-height:1.5;word-break:break-word}
 .vault-item .vi-del{background:transparent;border:none;color:#f87171;cursor:pointer;font-size:14px;padding:4px}
@@ -343,6 +351,7 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .memory-item .mi-text{flex:1;font-size:12.5px;line-height:1.5;word-break:break-word;color:var(--text-secondary)}
 .memory-item .mi-del{background:transparent;border:none;color:#f87171;cursor:pointer;font-size:12px;padding:2px}
 
+/* SHARE POPUP */
 #sharePopup{position:fixed;inset:0;background:rgba(5,5,8,0.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:4000;padding:20px}
 #sharePopup.show{display:flex}
 .share-card{background:linear-gradient(180deg,var(--bg-secondary),var(--bg-elevated));border:1px solid var(--border-default);border-radius:var(--radius-xl);max-width:420px;width:100%;padding:24px;box-shadow:var(--shadow-lg),0 0 60px rgba(212,175,55,0.1)}
@@ -365,6 +374,7 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .share-cancel{width:100%;padding:12px;border-radius:var(--radius-md);background:var(--bg-elevated);border:1px solid var(--border-default);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:all var(--transition-fast)}
 .share-cancel:hover{background:var(--bg-hover);border-color:var(--border-strong)}
 
+/* DOWNLOADS & DATA */
 .download-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .download-item{background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px;display:flex;flex-direction:column;gap:8px}
 .download-item .di-preview{width:100%;aspect-ratio:1;border-radius:8px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-size:40px}
@@ -380,9 +390,11 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .music-card .music-meta{font-size:12px;color:var(--text-tertiary);margin-bottom:8px}
 .music-card .music-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 
+/* TOAST */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-elevated);border:1px solid var(--accent);padding:10px 20px;border-radius:var(--radius-full);font-size:13px;font-weight:500;z-index:50000;opacity:0;pointer-events:none;box-shadow:var(--shadow-lg),0 0 24px rgba(212,175,55,0.3);transition:all var(--transition-smooth);max-width:90vw;text-align:center;color:var(--text-primary)}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
+/* POPUP MENU */
 .popup-menu{position:fixed;background:var(--bg-elevated);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 10px 40px rgba(0,0,0,0.7),0 0 30px rgba(212,175,55,0.1);z-index:3000;display:none;flex-direction:column;padding:6px;min-width:200px}
 .popup-menu.show{display:flex}
 .popup-menu-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--radius-sm);background:transparent;border:none;color:var(--text-primary);font-size:14px;font-family:inherit;cursor:pointer;text-align:left;width:100%;transition:all var(--transition-fast)}
@@ -391,10 +403,12 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .popup-menu-item.danger{color:#f87171}
 .popup-menu-item.danger i{color:#f87171}
 
+/* THEME SWATCHES */
 .theme-swatches{display:flex;gap:10px;flex-wrap:wrap}
 .theme-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all var(--transition-fast)}
 .theme-swatch:hover{transform:scale(1.1);border-color:var(--text-primary);box-shadow:0 0 12px rgba(212,175,55,0.4)}
 
+/* RESPONSIVE */
 @media(max-width:900px){.suggestions{grid-template-columns:1fr}}
 @media(max-width:768px){
   .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);box-shadow:var(--shadow-lg)}
@@ -459,9 +473,6 @@ window.WK_LOGO_INLINE = function(size){
 window.__wkCodeBlocks = {};
 </script>
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
-
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
   <div class="login-card">
@@ -525,7 +536,7 @@ window.__wkCodeBlocks = {};
       <button class="nav-btn" onclick="openCoachPanel()">
         <span class="nav-icon" style="color:#f5d67b"><i class="fas fa-lightbulb"></i></span>
         Coach 💡
-      </button>
+      </button>      
       <button class="nav-btn" onclick="openMusicPanel()"><span class="nav-icon gradient-8"><i class="fas fa-music"></i></span>Music<span class="nav-badge" id="musicCountBadge">0</span></button>
       <button class="nav-btn" onclick="openPdfChatPanel()"><span class="nav-icon gradient-9"><i class="fas fa-file-pdf"></i></span>PDF Chat</button>
       <button class="nav-btn" onclick="openTranslatePanel()"><span class="nav-icon gradient-3"><i class="fas fa-language"></i></span>Translate</button>
@@ -652,10 +663,7 @@ window.__wkCodeBlocks = {};
             <div class="gk-options-spacer"></div>
             <button class="gk-input-btn" aria-label="Attach file" onclick="document.getElementById('fileInput').click()" title="Attach"><i class="fas fa-plus"></i></button>
             <button class="gk-input-btn" aria-label="Voice input" onclick="startVoiceInput()" title="Voice input"><i class="fas fa-microphone"></i></button>
-            <button class="gk-input-btn" id="voiceCallBtn" onclick="toggleVoiceCallMode()" title="Hands-free Voice Call" style="color:var(--accent);">
-              <i class="fas fa-headset"></i>
-            </button>
-            <button class="gk-input-btn" aria-label="Voice Chat" onclick="startVoiceChat()" title="Talk to AI"><i class="fas fa-comment-dots"></i></button>
+            <button class="gk-input-btn" aria-label="Voice Chat" onclick="startVoiceChat()" title="Talk to AI"><i class="fas fa-headset"></i></button>
           </div>
         </div>
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx" style="display:none" multiple onchange="handleFiles(event)">
@@ -664,6 +672,10 @@ window.__wkCodeBlocks = {};
     </div>
   </main>
 </div>
+
+<!-- ========================================== -->
+<!-- PANELS SECTION -->
+<!-- ========================================== -->
 
 <!-- 1. MUSIC PANEL -->
 <div class="full-panel" id="musicPanel">
@@ -983,70 +995,25 @@ window.__wkCodeBlocks = {};
   <div class="modal"><div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Permanent locked memories the AI will never forget.</p><div class="settings-card" style="margin-bottom:16px"><textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim Abdullahi..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea><button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock this memory</button></div><div id="vaultList"></div><div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div></div>
 </div>
 
-<!-- ARTIFACTS WORKSPACE -->
-<div class="full-panel" id="artifactsPanel" style="z-index: 9000; background: #0d0d10;">
-  <div class="panel-header" style="border-bottom: 1px solid #2a2a30; background: #14141a;">
-    <div class="panel-title"><i class="fas fa-cube"></i> Artifact Workspace</div>
-    <div style="display:flex; gap:10px;">
-      <button class="btn ghost" style="color:#f5d67b; border-color:#f5d67b;" onclick="downloadArtifact()"><i class="fas fa-download"></i> Download</button>
-      <button class="btn ghost" onclick="closePanel('artifactsPanel')"><i class="fas fa-times"></i> Close</button>
-    </div>
-  </div>
-  <div class="panel-body" style="padding: 0; overflow: hidden;">
-    <div style="display: flex; height: 100%; width: 100%; flex-direction: column; md:flex-row;">
-      <div style="flex: 1; display: flex; flex-direction: column; border-right: 1px solid #2a2a30; overflow: hidden;">
-        <div style="padding: 8px 16px; background: #14141a; font-size: 12px; font-weight: bold; color: #a89a7c; letter-spacing: 1px; text-transform: uppercase;">Source Code</div>
-        <textarea id="artifactCodeEditor" style="flex: 1; width: 100%; background: #0d0d10; color: #e6edf3; border: none; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px; resize: none; outline: none; line-height: 1.5;" spellcheck="false"></textarea>
-      </div>
-      <div style="flex: 1; display: flex; flex-direction: column; background: #fff; overflow: hidden;">
-        <div style="padding: 8px 16px; background: #14141a; font-size: 12px; font-weight: bold; color: #a89a7c; letter-spacing: 1px; text-transform: uppercase;">Live Preview</div>
-        <iframe id="artifactPreview" style="flex: 1; width: 100%; height: 100%; border: none; background: #fff;"></iframe>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- CUSTOM PERSONA MODAL -->
-<div class="modal-bg" id="customPersonaModal">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title"><i class="fas fa-masks-theater"></i> Create Persona</div>
-      <button class="modal-close" onclick="closeModal('customPersonaModal')"><i class="fas fa-times"></i></button>
-    </div>
-    <p class="modal-text">Design how Wise King should behave. Give it a name, an emoji, and a personality.</p>
-    <label style="font-size:12px;color:var(--accent);font-weight:700">PERSONA NAME</label>
-    <input type="text" class="input-field" id="customPersonaName" placeholder="e.g., Uncle Bola (Business Coach)">
-    <label style="font-size:12px;color:var(--accent);font-weight:700">EMOJI ICON</label>
-    <input type="text" class="input-field" id="customPersonaEmoji" placeholder="e.g., 💼" maxlength="2">
-    <label style="font-size:12px;color:var(--accent);font-weight:700">PERSONALITY & INSTRUCTIONS</label>
-    <textarea class="input-field" id="customPersonaPrompt" rows="4" placeholder="e.g., You are a strict but caring Nigerian business coach. You give practical advice, use proverbs, and always ask about my progress."></textarea>
-    <div class="modal-actions">
-      <button class="btn ghost" onclick="closeModal('customPersonaModal')">Cancel</button>
-      <button class="btn accent" onclick="saveCustomPersona()">Save Persona</button>
-    </div>
-  </div>
-</div>
-
 <!-- SETTINGS MODAL -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
     <div class="modal-head"><div class="modal-title"><i class="fas fa-cog"></i> Settings</div><button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button></div>
     <div class="settings-group"><div class="settings-group-title"><i class="fas fa-palette"></i> Appearance</div><div class="settings-card"><div class="toggle-row"><div class="toggle-label">Light Mode</div><div class="toggle-switch" id="lightModeToggle" onclick="toggleLightMode()"></div></div></div></div>
     <div class="settings-group"><div class="settings-group-title"><i class="fas fa-user"></i> Profile & Account</div><div class="settings-card"><div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="width:52px;height:52px;font-size:20px" id="settingsAvatar">WK</div><div style="flex:1"><div id="settingsUserEmail" style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">Not signed in</div><button class="btn accent" style="font-size:12px;padding:6px 12px" onclick="signInWithGoogle()"><i class="fab fa-google"></i> Link Google</button></div></div></div></div>
+    
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-masks-theater"></i> AI Persona</div>
       <div class="settings-card">
-        <select class="input-field" id="personaSelect" style="margin-bottom:10px">
+        <select class="input-field" id="personaSelect" style="margin-bottom:0">
           <option value="default">🤖 Wise King (Default)</option>
           <option value="coder">💻 Strict Senior Developer</option>
           <option value="teacher">🍎 Patient Teacher</option>
           <option value="comedian">😂 Funny Nigerian Comedian</option>
         </select>
-        <button class="btn solid" style="width:100%;justify-content:center" onclick="openCustomPersonaModal()">
-          <i class="fas fa-plus"></i> Create Custom Persona
-        </button>
       </div>
     </div>
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-sliders-h"></i> Features</div>
       <div class="settings-card">
@@ -1057,37 +1024,40 @@ window.__wkCodeBlocks = {};
         <div class="toggle-row"><div class="toggle-label">Enable Streaming</div><div class="toggle-switch on" id="streamingToggle" onclick="toggleStreamingSetting()"></div></div>
       </div>
     </div>
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-key"></i> API Keys (optional)</div>
       <div class="settings-card">
         <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
-        <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off">
-        <input type="password" class="input-field" id="sunoKeyInput" placeholder="Suno API key (optional for real music)" autocomplete="off" style="margin-bottom:0">
+        <input type="password" class="input-field" id="deepseekKeyInput" placeholder="DeepSeek API key (optional fallback)" autocomplete="off" style="margin-bottom:0">
       </div>
     </div>
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
       <div class="settings-card">
         <select class="input-field" id="modelSelect" style="margin-bottom:0">
-          <option value="gemini-3.5-flash">Gemini 3.5 Flash — Fast & Smart Blazing ⚡</option>
-          <option value="gemini-3.8-flash-lite">Gemini 3.8 Flash-Lite — Ultra Fast 💨</option>
-          <option value="gemini-2.5-pro">Gemini 2.5 Pro — Deep Reasoning 🧠</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite — Fast & Efficient ⚡</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash — Best for Web Search & Coding 🔍</option>
+          <option value="gemini-4-argon">Gemini 4 Argon — Deep Reasoning 🧠</option>
         </select>
       </div>
     </div>
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-palette"></i> Accent color</div>
       <div class="settings-card">
         <div class="theme-swatches">
-          <div class="theme-swatch" style="background:#6366f1" data-color="#6366f1"></div>
-          <div class="theme-swatch" style="background:#8b5cf6" data-color="#8b5cf6"></div>
-          <div class="theme-swatch" style="background:#ec4899" data-color="#ec4899"></div>
-          <div class="theme-swatch" style="background:#10b981" data-color="#10b981"></div>
-          <div class="theme-swatch" style="background:#f59e0b" data-color="#f59e0b"></div>
-          <div class="theme-swatch" style="background:#3b82f6" data-color="#3b82f6"></div>
+          <div class="theme-swatch" style="background:#d4af37" data-color="#d4af37"></div>
+          <div class="theme-swatch" style="background:#f5d67b" data-color="#f5d67b"></div>
+          <div class="theme-swatch" style="background:#b8942f" data-color="#b8942f"></div>
+          <div class="theme-swatch" style="background:#e8b95a" data-color="#e8b95a"></div>
+          <div class="theme-swatch" style="background:#c9a227" data-color="#c9a227"></div>
+          <div class="theme-swatch" style="background:#a8862f" data-color="#a8862f"></div>
         </div>
       </div>
     </div>
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-file-export"></i> Backup & Restore</div>
       <div class="settings-card">
@@ -1098,6 +1068,7 @@ window.__wkCodeBlocks = {};
         </div>
       </div>
     </div>
+
     <div class="modal-actions" style="justify-content:space-between">
       <button class="btn ghost" style="color:#f87171" onclick="closeModal('settingsModal'); setTimeout(() => askSignOut(), 150);"><i class="fas fa-sign-out-alt"></i> Sign out</button>
       <button class="btn accent" onclick="saveSettings()">Save changes</button>
@@ -1105,53 +1076,20 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
-<!-- ============ ENV KEYS ============ -->
-<script>
-  window.__WK_ENV__ = window.__WK_ENV__ || {};
-  if (!window.__WK_ENV__.GEMINI_API_KEY) {
-    window.__WK_ENV__.GEMINI_API_KEY = 'YOUR_NEW_KEY_HERE';
-  }
-  if (!window.__WK_ENV__.DEEPSEEK_API_KEY) {
-    window.__WK_ENV__.DEEPSEEK_API_KEY = '';
-  }
-</script>
+<!-- LOAD LIBRARIES -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
-let currentArtifactCode = '';
-window.openArtifact = function(code) {
-  let cleanCode = code.replace(/^```html\n/, '').replace(/```$/, '').trim();
-  currentArtifactCode = cleanCode;
-  document.getElementById('artifactCodeEditor').value = cleanCode;
-  updateArtifactPreview(cleanCode);
-  document.getElementById('artifactsPanel').classList.add('show');
-};
-function updateArtifactPreview(code) {
-  const iframe = document.getElementById('artifactPreview');
-  const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-  iframeDoc.open(); iframeDoc.write(code); iframeDoc.close();
-}
-document.addEventListener('input', function(e) {
-  if (e.target && e.target.id === 'artifactCodeEditor') {
-    currentArtifactCode = e.target.value;
-    updateArtifactPreview(currentArtifactCode);
-  }
-});
-window.downloadArtifact = function() {
-  if (!currentArtifactCode) return;
-  const blob = new Blob([currentArtifactCode], {type: 'text/html'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'wiseking-artifact.html';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast('✅ Artifact Downloaded!');
-};
+  window.__WK_ENV__ = {
+    GEMINI_API_KEY: 'YOUR_GEMINI_KEY_HERE',
+    DEEPSEEK_API_KEY: ''
+  };
 </script>
 
 <!-- FIREBASE AUTH -->
@@ -1207,6 +1145,7 @@ window.downloadArtifact = function() {
       localStorage.setItem('wk_user_email', user.email || '');
       localStorage.setItem('wk_user_uid', user.uid);
       localStorage.removeItem('wk_guest_mode');
+
       const cloud = await window.WK_CLOUD.loadUserData(user.uid);
       if (cloud) {
         try {
@@ -1345,17 +1284,13 @@ window.downloadArtifact = function() {
 <script>
 // ============ CORE ============
 const ENV_GEMINI_KEY = window.__WK_ENV__.GEMINI_API_KEY;
-const ENV_DEEPSEEK_KEY = window.__WK_ENV__.DEEPSEEK_API_KEY || '';
+const ENV_DEEPSEEK_KEY = window.__WK_ENV__.DEEPSEEK_API_KEY;
 
-// ---- SYSTEM PROMPT (required by sendMessageWithFallback) ----
 const SYSTEM_PROMPT = `// ============================================================
 // WISE KING AI 12.0 — PURE UNIVERSAL INTELLIGENCE SYSTEM
 // KNOWLEDGE • WISDOM • CREATIVITY • PROFESSIONAL EXECUTION
 // GLOBAL UNDERSTANDING • WRITING MASTERY • HUMAN PROGRESS
 // ============================================================
-
-# WISE KING AI 12.0
-# PURE UNIVERSAL INTELLIGENCE MASTER SYSTEM
 
 CREATOR: IBRAHIM ABDULLAHI
 BRAND: WISE KING INDUSTRY
@@ -3016,8 +2951,9 @@ of knowledge and human activity.
 Bismillah before every idea.
 Excellence in every frame.
 Benefit in every story.
-  
-You are Wise King. Serve with wisdom, warmth and truth. 👑`;
+
+# END OF WISE KING AI 12.0
+`;
 
 window.chats = [];
 window.activeChatId = null;
@@ -3032,6 +2968,7 @@ let currentShareTarget = null;
 let thinkMode = false, searchMode = false;
 const MEMORY_HISTORY_LIMIT = 60;
 
+// Rate limiter
 const __rateLimit = { timestamps: [], maxPerMinute: 20 };
 function __canCallApi() {
   const now = Date.now();
@@ -3065,6 +3002,8 @@ function unlockApp(name, email, photoURL){
   const savedAvatar = localStorage.getItem('wk_user_avatar') || photoURL;
   if (savedAvatar) applyAvatar(savedAvatar); else applyAvatar(name || 'WK');
   if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
+  
+  // Force welcome screen on login
   window.activeChatId = null;
   if ($('welcomeScreen')) $('welcomeScreen').style.display = 'flex';
   if ($('messagesArea')) $('messagesArea').innerHTML = '';
@@ -3078,8 +3017,11 @@ function forceShowLoginScreen(){
   ['signInEmail','signInPassword','signUpName','signUpEmail','signUpPassword','resetEmail'].forEach(id => { const el = $(id); if (el) el.value = ''; });
   $('authError')?.classList.remove('show');
   $('authSuccess')?.classList.remove('show');
-  window.activeChatId = null;
-  saveChats();
+  
+  // DO NOT CLEAR CHATS HERE
+  window.activeChatId = null; 
+  saveChats(); // Ensure everything is saved before logout
+
   renderChats(); renderMessages();
   switchAuthTab('signin');
 }
@@ -3097,6 +3039,7 @@ function skipLoginAsGuest(){
 }
 window.skipLoginAsGuest = skipLoginAsGuest;
 
+// Fixed avatar rendering with initials
 function applyAvatar(data){
   if (!data || typeof data !== 'string') data = 'WK';
   let html;
@@ -3192,6 +3135,7 @@ window.wkRunCode = function(blockId){
   w.document.open(); w.document.write(code); w.document.close();
 };
 
+// ---- Code highlighting ----
 let _hlTimer = null;
 function highlightCodeBlocks(){
   if (typeof Prism === 'undefined') return;
@@ -3202,12 +3146,16 @@ function highlightCodeBlocks(){
 }
 window.highlightCodeBlocks = highlightCodeBlocks;
 
+// ---- Chat storage ----
 let _saveTimer = null;
 function loadChatsFromLocalStorage(){
   try { const s = localStorage.getItem('wk_chats'); if (s) window.chats = JSON.parse(s); } catch(e){ window.chats = []; }
   if (!Array.isArray(window.chats) || !window.chats.length) window.chats = [{id:'chat-'+Date.now(),title:'New chat',messages:[],createdAt:Date.now()}];
+  
+  // Force welcome screen on load, do not auto-open last chat
   window.activeChatId = null;
-  renderChats();
+  
+  renderChats(); 
   renderMessages();
 }
 window.loadChatsFromLocalStorage = loadChatsFromLocalStorage;
@@ -3246,7 +3194,7 @@ function createNewChat(){
   const id = 'chat-' + Date.now();
   window.chats.unshift({ id, title:'New chat', messages:[], createdAt:Date.now() });
   window.activeChatId = id;
-  saveChats();
+  saveChats(); 
   renderMessages(); closeSidebar();
   $('messageInput')?.focus();
 }
@@ -3328,6 +3276,7 @@ document.addEventListener('click', e => {
   closeChatMenu();
 }, true);
 
+// ---- Profile ----
 function setupProfileButton(){
   const avatar = $('topProfileAvatar'), menu = $('topProfileMenu');
   if (!avatar || !menu) return;
@@ -3349,18 +3298,19 @@ window.setupProfileButton = setupProfileButton;
 function closeTopProfileMenu(){ $('topProfileMenu')?.classList.remove('show'); }
 window.closeTopProfileMenu = closeTopProfileMenu;
 
+// ---- Settings ----
 function openSettings(){
   $('settingsModal').classList.add('show'); closeSidebar();
   const k1 = localStorage.getItem('wk_api_key'); if (k1) $('apiKeyInput').value = k1;
-  const dk = localStorage.getItem('wk_deepseek_key'); if (dk && $('deepseekKeyInput')) $('deepseekKeyInput').value = dk;
+  const dk = localStorage.getItem('wk_deepseek_key'); if (dk) $('deepseekKeyInput').value = dk;
   const m = localStorage.getItem('wk_model'); if (m) $('modelSelect').value = m;
-  const p = localStorage.getItem('wk_persona') || 'default';
+  const p = localStorage.getItem('wk_persona') || 'default'; 
   if($('personaSelect')) $('personaSelect').value = p;
 }
 window.openSettings = openSettings;
 function saveSettings(){
   const g = $('apiKeyInput').value.trim(); if (g) localStorage.setItem('wk_api_key', g); else localStorage.removeItem('wk_api_key');
-  const dk = $('deepseekKeyInput')?.value.trim(); if (dk) localStorage.setItem('wk_deepseek_key', dk); else localStorage.removeItem('wk_deepseek_key');
+  const dk = $('deepseekKeyInput').value.trim(); if (dk) localStorage.setItem('wk_deepseek_key', dk); else localStorage.removeItem('wk_deepseek_key');
   const m = $('modelSelect').value; localStorage.setItem('wk_model', m);
   if($('personaSelect')) localStorage.setItem('wk_persona', $('personaSelect').value);
   updateModelBadge(); closeModal('settingsModal'); showToast('✅ Saved');
@@ -3368,7 +3318,7 @@ function saveSettings(){
 window.saveSettings = saveSettings;
 function updateModelBadge(){
   const m = localStorage.getItem('wk_model') || 'gemini-3.5-flash-lite';
-  const labels = {'gemini-3.5-flash':'Gemini 3.5 Flash','gemini-3.8-flash-lite':'Gemini 3.8 Flash-lite','gemini-2.5-pro':'Gemini 2.5 Pro','gemini-3.5-flash-lite':'Gemini 3.5 Flash-lite'};
+  const labels = {'gemini-3.5-flash-lite':'Gemini 3.5 Flash-lite','gemini-3.1-flash':'Gemini 3.1 Flash','gemini-2.5-flash':'Gemini 2.5 Flash'};
   $('modelBadgeText').textContent = labels[m] || m;
 }
 window.updateModelBadge = updateModelBadge;
@@ -3392,6 +3342,7 @@ window.toggleWebSearchSetting = toggleWebSearchSetting;
 window.toggleMemorySetting = toggleMemorySetting;
 window.toggleStreamingSetting = toggleStreamingSetting;
 
+// ---- Vault ----
 function loadVault(){ try { vaultMemories = JSON.parse(localStorage.getItem('wk_vault') || '[]'); } catch(e){ vaultMemories = []; } updateVaultBadge(); }
 function saveVault(){ localStorage.setItem('wk_vault', JSON.stringify(vaultMemories)); updateVaultBadge(); }
 function updateVaultBadge(){ const b = $('vaultCountBadge'); if (b) b.textContent = vaultMemories.length; }
@@ -3407,6 +3358,7 @@ window.openVault = openVault;
 window.addVaultMemory = addVaultMemory;
 window.deleteVaultMemory = deleteVaultMemory;
 
+// ---- Memory ----
 function loadCrossChatMemory(){ try { crossChatMemory = JSON.parse(localStorage.getItem('wk_cross_memory') || '[]'); } catch(e){ crossChatMemory = []; } updateMemoryBadge(); }
 function saveCrossChatMemory(){ localStorage.setItem('wk_cross_memory', JSON.stringify(crossChatMemory.slice(0,100))); updateMemoryBadge(); }
 function updateMemoryBadge(){ const b = $('memoryCountBadge'); if (b) b.textContent = crossChatMemory.length; }
@@ -3420,6 +3372,7 @@ function deleteMemoryItem(i){ crossChatMemory.splice(i,1); saveCrossChatMemory()
 window.openMemoryPanel = openMemoryPanel;
 window.deleteMemoryItem = deleteMemoryItem;
 
+// ---- Music ----
 function loadMusic(){ try { musicLibrary = JSON.parse(localStorage.getItem('wk_music') || '[]'); } catch(e){ musicLibrary = []; } updateMusicBadge(); }
 function saveMusic(){ localStorage.setItem('wk_music', JSON.stringify(musicLibrary.slice(0,200))); updateMusicBadge(); }
 function updateMusicBadge(){ const b = $('musicCountBadge'); if (b) b.textContent = musicLibrary.length; }
@@ -3454,6 +3407,7 @@ async function generateLyricsFromPanel(){
 window.generateMusicFromPanel = generateMusicFromPanel;
 window.generateLyricsFromPanel = generateLyricsFromPanel;
 
+// ---- PDF ----
 function openPdfChatPanel(){ $('pdfChatPanel').classList.add('show'); closeSidebar(); }
 window.openPdfChatPanel = openPdfChatPanel;
 let currentPdfText = '', currentPdfName = '';
@@ -3482,6 +3436,7 @@ async function askPdfQuestion(){
 }
 window.askPdfQuestion = askPdfQuestion;
 
+// ---- Translate ----
 function openTranslatePanel(){ $('translatePanel').classList.add('show'); closeSidebar(); }
 function swapLanguages(){
   const from = $('translateFrom'), to = $('translateTo');
@@ -3503,6 +3458,7 @@ async function doTranslate(){
 }
 window.doTranslate = doTranslate;
 
+// ---- Data ----
 function openDataAnalysisPanel(){ $('dataAnalysisPanel').classList.add('show'); closeSidebar(); }
 window.openDataAnalysisPanel = openDataAnalysisPanel;
 async function handleDataUpload(e){
@@ -3550,6 +3506,7 @@ async function aiDataInsight(headers, data){
   else box.innerHTML = '<div class="result-card"><p>⚠️ Failed</p></div>';
 }
 
+// ---- Downloads ----
 function openDownloadHub(){ $('downloadHubPanel').classList.add('show'); closeSidebar(); renderDownloadHub(); }
 window.openDownloadHub = openDownloadHub;
 function renderDownloadHub(){
@@ -3568,6 +3525,7 @@ function downloadText(encoded, filename){
 }
 window.downloadText = downloadText;
 
+/* ---- Search Web ---- */
 function openSearchWebPanel(){ $('searchWebPanel').classList.add('show'); closeSidebar(); }
 window.openSearchWebPanel = openSearchWebPanel;
 
@@ -3585,21 +3543,22 @@ function openSearchEngine() {
 window.openSearchEngine = openSearchEngine;
 
 async function askAiToSearch(query) {
-  const q = (query || '').trim();
+  const q = (query || '').trim(); 
   if (!q) return showToast('⚠️ Please enter a search query');
   const results = $('searchWebResults');
   results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
   const prompt = 'Act as a web search aggregator. The user is looking for: "' + q + '".\n\nProvide a comprehensive summary of the latest news, facts, and website links related to this topic. Structure it clearly with bullet points and include the names of the websites (e.g., BBC, CNN, Wikipedia) where this information is typically found.';
   const res = await sendMessageWithFallback(prompt);
-  if (res.success) {
-    results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
-    highlightCodeBlocks();
-  } else {
-    results.innerHTML = '<div class="result-card"><p>⚠️ AI Failed to process.</p></div>';
+  if (res.success) { 
+    results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; 
+    highlightCodeBlocks(); 
+  } else { 
+    results.innerHTML = '<div class="result-card"><p>⚠️ AI Failed to process.</p></div>'; 
   }
 }
 window.askAiToSearch = askAiToSearch;
 
+// ---- Build App ----
 const BUILD_IDEAS = [
   {t:'Todo List App',d:'Track daily tasks',icon:'✅'},
   {t:'Calculator',d:'Full working calculator',icon:'🧮'},
@@ -3627,21 +3586,27 @@ function buildApp(name){
 }
 window.buildApp = buildApp;
 
+// ---- Pricing & Paystack ----
 function openPricingPanel(){ $('pricingPanel').classList.add('show'); closeSidebar(); }
 window.openPricingPanel = openPricingPanel;
 
 function upgradeToPlan(plan, amount){
-  const PAYSTACK_PUBLIC_KEY = 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY_HERE';
+  // IMPORTANT: Replace this with your actual Paystack public key
+  const PAYSTACK_PUBLIC_KEY = 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY_HERE'; 
+  
   if (PAYSTACK_PUBLIC_KEY === 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY_HERE') {
     return showToast('💳 Please add your Paystack Public Key in the code to enable payments.');
   }
+
   let handler = PaystackPop.setup({
     key: PAYSTACK_PUBLIC_KEY,
     email: localStorage.getItem('wk_user_email') || 'guest@wiseking.com',
-    amount: amount * 100,
+    amount: amount * 100, // Paystack uses Kobo (₦5,000 = 500000)
     currency: 'NGN',
     ref: 'WK_' + Math.floor((Math.random() * 1000000000) + 1),
-    onClose: function(){ showToast('⚠️ Payment window closed.'); },
+    onClose: function(){
+      showToast('⚠️ Payment window closed.');
+    },
     callback: function(response){
       showToast('✅ Payment successful! Ref: ' + response.reference);
       localStorage.setItem('wk_plan', plan);
@@ -3652,6 +3617,7 @@ function upgradeToPlan(plan, amount){
 }
 window.upgradeToPlan = upgradeToPlan;
 
+// ---- Chat search ----
 function toggleChatSearch(){
   const bar = $('chatSearchBar'); if (!bar) return;
   const showing = bar.classList.toggle('show');
@@ -3667,6 +3633,7 @@ document.addEventListener('input', e => {
   });
 });
 
+// ---- Modes & Voice ----
 function toggleThinkMode(){ thinkMode = !thinkMode; $('chipThink').classList.toggle('active', thinkMode); showToast(thinkMode ? '🧠 ON' : '🧠 OFF'); }
 function toggleSearchMode(){ searchMode = !searchMode; $('chipSearch').classList.toggle('active', searchMode); showToast(searchMode ? '🌐 ON' : '🌐 OFF'); }
 
@@ -3679,35 +3646,44 @@ function startVoiceInput(){
   rec.start(); showToast('🎙️ Listening...');
 }
 
+// NEW: Voice Chat Mode (Speaks back)
 function startVoiceChat() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return showToast('⚠️ Voice not supported');
-  const rec = new SR();
+  
+  const rec = new SR(); 
   rec.lang = 'en-NG';
-  rec.onresult = async (ev) => {
-    const t = ev.results[0][0].transcript;
+  
+  rec.onresult = async (ev) => { 
+    const t = ev.results[0][0].transcript; 
     const input = document.getElementById('messageInput');
     input.value = t;
     handleInputChange();
-    sendMessage();
+    
+    // Send the message
+    sendMessage(); 
+    
+    // Wait a moment for AI to reply, then read it aloud
     setTimeout(() => {
       const chat = window.chats.find(c => c.id === window.activeChatId);
-      const lastMsg = chat?.messages?.[chat.messages.length - 1];
+      const lastMsg = chat.messages[chat.messages.length - 1];
       if (lastMsg && lastMsg.role === 'ai') {
         speakText(lastMsg.content);
       }
-    }, 4000);
+    }, 4000); 
   };
-  rec.start();
+  
+  rec.start(); 
   showToast('🎙️ Listening (Voice Mode)...');
 }
 
+// NEW: Text-to-Speech (Read Aloud)
 function speakText(text) {
   if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
+    window.speechSynthesis.cancel(); 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-NG';
-    utterance.rate = 1.0;
+    utterance.lang = 'en-NG'; 
+    utterance.rate = 1.0; 
     utterance.pitch = 1.0;
     window.speechSynthesis.speak(utterance);
     showToast('🔊 Reading aloud...');
@@ -3715,15 +3691,14 @@ function speakText(text) {
     showToast('⚠️ Text-to-Speech not supported');
   }
 }
-function toggleVoiceCallMode(){ startVoiceChat(); }
 
 window.toggleThinkMode = toggleThinkMode;
 window.toggleSearchMode = toggleSearchMode;
 window.startVoiceInput = startVoiceInput;
 window.startVoiceChat = startVoiceChat;
 window.speakText = speakText;
-window.toggleVoiceCallMode = toggleVoiceCallMode;
 
+// ---- Input handling ----
 function handleInputChange(){
   const input = $('messageInput'), btn = $('sendBtn');
   if (!input || !btn) return;
@@ -3815,6 +3790,7 @@ window.toggleSection = toggleSection;
 window.toggleSidebar = toggleSidebar;
 window.closeSidebar = closeSidebar;
 
+// ---- Message rendering ----
 function renderMessages(){
   const area = $('messagesArea'); if (!area) return;
   area.innerHTML = '';
@@ -3845,9 +3821,12 @@ function buildMessageEl(msg, idx, chatId){
     content.innerHTML = '<span class="thinking-crown">'+window.WK_LOGO_INLINE(26)+'</span><span class="thinking-text">Wise King is thinking</span><span class="thinking-dots"><span></span><span></span><span></span></span>';
   } else {
     let htmlContent = '<div class="md">' + renderMarkdown(msg.content || '') + '</div>';
+    
+    // AI Image Generation Display
     if (msg.imageUrl) {
       htmlContent += `<div style="margin-top:12px;"><img src="${msg.imageUrl}" alt="AI Generated" style="max-width:100%;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.3);"><br><a href="${msg.imageUrl}" target="_blank" download class="btn solid" style="margin-top:8px;font-size:12px;padding:6px 12px;"><i class="fas fa-download"></i> Download Image</a></div>`;
     }
+
     if (msg.attachments && msg.attachments.length){
       const aHtml = msg.attachments.map(att => {
         if (att.type === 'image') return '<img src="'+att.dataUrl+'" style="max-width:220px;border-radius:10px;margin-top:8px;display:block" alt="attachment">';
@@ -3877,8 +3856,11 @@ function buildMessageEl(msg, idx, chatId){
     body.appendChild(bar);
   }
   el.appendChild(body);
+  
+  // Add ID to md div for TTS reading
   const mdDiv = el.querySelector('.md');
   if (mdDiv) mdDiv.id = 'msg-text-' + idx;
+
   return el;
 }
 
@@ -3926,32 +3908,6 @@ window.handleShareMessage = handleShareMessage;
 window.handleEditMessage = handleEditMessage;
 window.handleDeleteMessage = handleDeleteMessage;
 window.saveEditedMessage = saveEditedMessage;
-window.confirmDeleteMessage = confirmDeleteMessage;
-
-function parseDataUrl(dataUrl){
-  try { const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); return m ? {mime: m[1], base64: m[2]} : null; } catch(e){ return null; }
-}
-function buildMemoryContext(){
-  const parts = [];
-  if (vaultMemories.length){ parts.push('<USER_VAULT>'); vaultMemories.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</USER_VAULT>'); }
-  if (crossChatMemory.length){ parts.push('<CROSS_CHAT_MEMORY>'); crossChatMemory.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</CROSS_CHAT_MEMORY>'); }
-  return parts.join('\n');
-}
-
-const PERSONAS = {
-  default: "",
-  coder: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a strict, highly efficient senior software engineer. Only provide code and brief, technical explanations. No fluff, no motivational talk.]",
-  teacher: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a patient primary school teacher. Explain things using simple analogies, step-by-step, and always encourage the user.]",
-  comedian: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a funny Nigerian stand-up comedian. Answer the user's questions with humour, pidgin slang, and jokes while still giving the correct, useful answer.]"
-};
-async function sendMessageWithFallback(userText, chatHistory, signal) {
-  if (!__canCallApi()) {
-    return { success: false, error: 'Slow down — sending too fast. Try again in a moment.' };
-  }
-  chatHistory = chatHistory || [];
-
-  const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
-  const rawSavedModel = localStorage.getItem('wk_model') || 'gemini-3.5-flash-lite';
 
 // ---- API ----
 function parseDataUrl(dataUrl){
@@ -3966,7 +3922,7 @@ function buildMemoryContext(){
 
 const PERSONAS = {
   default: "", 
-  coder: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a strict, highly efficient senior software engineer. Only provide code and brief, technical explanations. No fluff, no motivational talk.]",
+  coder: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a strict, highly effnt senior software engineer. Only provide code and brief, technical explanations. No fluff, no motivational talk.]",
   teacher: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a patient primary school teacher. Explain things using simple analogies, step-by-step, and always encourage the user.]",
   comedian: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a funny Nigerian stand-up comedian. Answer the user's questions with humour, pidgin slang, and jokes while still giving the correct, useful answer.]"
 };
@@ -3979,8 +3935,8 @@ async function sendMessageWithFallback(userText, chatHistory, signal) {
   const needsWeb = Boolean(window.searchMode || /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText));
 
   const modelQueue = needsWeb 
-    ? ['gemini-3.8-flash', 'gemini-3.1-flash-lite'] 
-    : ['gemini-3.8-flash', 'gemini-3.1-flash-lite']; 
+    ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite'] 
+    : ['gemini-2.5-flash', 'gemini-3.1-flash-lite']; 
 
   const now = new Date().toLocaleString('en-NG', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
@@ -4692,6 +4648,4 @@ if (document.readyState === 'loading'){
 </body>
 </html>
 
-        
-
-    
+                                                                             
