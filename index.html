@@ -755,6 +755,14 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
+<!-- POPUP MENU -->
+<div class="popup-menu" id="chatPopupMenu">
+  <button class="popup-menu-item pin-item" id="chatPinBtn" onclick="togglePinCurrentChat()"><i class="fas fa-thumbtack"></i> <span id="chatPinLabel">Pin chat</span></button>
+  <button class="popup-menu-item" onclick="renameCurrentChat()"><i class="fas fa-pen"></i> Rename</button>
+  <button class="popup-menu-item" onclick="deleteCurrentChat()"><i class="fas fa-trash"></i> Delete</button>
+  <button class="popup-menu-item" onclick="shareCurrentChat()"><i class="fas fa-share"></i> Share</button>
+</div>
+
 <!-- SHARE POPUP -->
 <div id="sharePopup">
   <div class="share-card">
@@ -3263,6 +3271,7 @@ function saveEditedMessage(){ if (editingMessageIdx < 0) return; const c = windo
 function confirmDeleteMessage(){ if (deletingMessageIdx < 0) return; const c = window.chats.find(x => x.id === window.activeChatId); if (!c) return; const msg = c.messages[deletingMessageIdx]; if (!msg){ closeModal('deleteMessageModal'); deletingMessageIdx = -1; return; } if (msg.role === 'user' && c.messages[deletingMessageIdx+1]?.role === 'ai') c.messages.splice(deletingMessageIdx, 2); else c.messages.splice(deletingMessageIdx, 1); closeModal('deleteMessageModal'); deletingMessageIdx = -1; saveChats(); renderMessages(); showToast('🗑️ Deleted'); }
 window.handleLikeMessage = handleLikeMessage; window.handleDislikeMessage = handleDislikeMessage; window.submitDislikeFeedback = submitDislikeFeedback; window.handleRegenerateMessage = handleRegenerateMessage; window.handleCopyMessage = handleCopyMessage; window.handleShareMessage = handleShareMessage; window.handleEditMessage = handleEditMessage; window.handleDeleteMessage = handleDeleteMessage; window.saveEditedMessage = saveEditedMessage;
 
+
 // ---- API ----
 function parseDataUrl(dataUrl){ try { const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); return m ? {mime: m[1], base64: m[2]} : null; } catch(e){ return null; } }
 function buildMemoryContext(){ const parts = []; if (vaultMemories.length){ parts.push('<USER_VAULT>'); vaultMemories.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</USER_VAULT>'); } if (crossChatMemory.length){ parts.push('<CROSS_CHAT_MEMORY>'); crossChatMemory.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</CROSS_CHAT_MEMORY>'); } return parts.join('\n'); }
@@ -3435,8 +3444,28 @@ async function sendMessageWithFallback(userText, chatHistory, signal) {
   // If all Gemini models busy, fallback to DeepSeek
   return await tryDeepSeek('All Gemini models busy.');
 }
-window.sendMessageWithFallback = sendMessageWithFallback;
-    
+window.sendMessageWithFallback = sendMessageWithFallback;  
+
+let __sendLock = false;
+function sendMessage(){
+  if (__sendLock || isSending) return; __sendLock = true;
+  try {
+    const input = $('messageInput'); const text = input.value.trim(); if (!text && !uploadedFiles.length) return;
+    let chat = window.chats.find(c => c.id === window.activeChatId);
+    if (!chat){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now()}); window.activeChatId = id; chat = window.chats.find(c => c.id === id); }
+    if (chat.title === 'New chat' && text) chat.title = text.slice(0, 32);
+    const isImageReq = text.toLowerCase().includes('generate image') || text.toLowerCase().includes('create image') || text.toLowerCase().includes('draw ');
+    if (isImageReq && text.length > 15) { chat.messages.push({role:'user', content: text, createdAt: Date.now()}); input.value = ''; saveChats(); renderMessages(); const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(text)}?width=1024&height=1024&nologo=true`; const aiMsg = { role: 'ai', content: `Here is your generated image for: *"${text}"*`, imageUrl: imageUrl, createdAt: Date.now() }; chat.messages.push(aiMsg); saveChats(); renderMessages(); showToast('🎨 Generating image...'); return; }
+    const attachments = uploadedFiles.slice(); uploadedFiles = []; updatePreview();
+    const userMsg = {role:'user', content: text || '📎 Attachment', attachments, createdAt: Date.now()}; chat.messages.push(userMsg);
+    input.value = ''; input.style.height = 'auto';
+    if (thinkMode){ thinkMode = false; $('chipThink').classList.remove('active'); }
+    if (searchMode){ searchMode = false; $('chipSearch').classList.remove('active'); }
+    saveChats(); renderMessages(); triggerResponse(chat, userMsg);
+  } finally { setTimeout(() => { __sendLock = false; }, 0); }
+}
+window.sendMessage = sendMessage;
+
 async function triggerResponse(chat, userMsg){
   isSending = true; const btn = $('sendBtn'); if (btn){ btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
   currentAbortController = new AbortController();
@@ -3450,6 +3479,7 @@ async function triggerResponse(chat, userMsg){
   } catch(err){ if (err.name !== 'AbortError'){ aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); } }
   finally { aiMsg.streaming = false; isSending = false; currentAbortController = null; if (btn){ btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; } handleInputChange(); saveChats(); renderMessages(); }
 }
+
 // ==========================================
 // ARTIFACTS LOGIC
 // ==========================================
@@ -3542,3 +3572,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script>
 </body>
 </html>
+
+  
+
+  
