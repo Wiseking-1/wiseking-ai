@@ -3003,7 +3003,7 @@ function saveSettings(){
   } catch(err){ console.error(err); showToast('⚠️ Error saving'); }
 }
 window.saveSettings = saveSettings;
-function updateModelBadge(){ const m = localStorage.getItem('wk_model') || 'gemini-3-flash-preview'; const labels = {'gemini-3-flash-preview':'Gemini 3 Flash','gemini-2.5-flash':'Gemini 2.5 Flash','gemini-2.5-pro':'Gemini 2.5 Pro'}; if ($('modelBadgeText')) $('modelBadgeText').textContent = labels[m] || m; }
+function updateModelBadge(){ const m = localStorage.getItem('wk_model') || 'gemini-3.5-flash-lite'; const labels = {'gemini-3.5-flash-lite':'Gemini 3.5 Flash-Lite','gemini-3.8-flash':'Gemini 3.8 Flash'}; if ($('modelBadgeText')) $('modelBadgeText').textContent = labels[m] || m; }
 window.updateModelBadge = updateModelBadge;
 function toggleLightMode(){ document.body.classList.toggle('light-mode'); const isLight = document.body.classList.contains('light-mode'); localStorage.setItem('wk_light_mode', isLight ? '1' : '0'); $('lightModeToggle')?.classList.toggle('on', isLight); showToast(isLight ? '☀️ Light Mode' : '🌙 Dark Mode'); }
 window.toggleLightMode = toggleLightMode;
@@ -3110,7 +3110,73 @@ document.addEventListener('input', e => { if (e.target.id !== 'chatSearchInput')
 function toggleThinkMode(){ thinkMode = !thinkMode; $('chipThink').classList.toggle('active', thinkMode); showToast(thinkMode ? '🧠 ON' : '🧠 OFF'); }
 function toggleSearchMode(){ searchMode = !searchMode; $('chipSearch').classList.toggle('active', searchMode); showToast(searchMode ? '🌐 ON' : '🌐 OFF'); }
 function startVoiceInput(){ const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return showToast('⚠️ Voice not supported'); const rec = new SR(); rec.lang = 'en-NG'; rec.interimResults = false; rec.onresult = ev => { const t = ev.results[0][0].transcript; const inp = $('messageInput'); inp.value = (inp.value + ' ' + t).trim(); handleInputChange(); }; rec.onerror = () => showToast('⚠️ Voice error'); rec.start(); showToast('🎙️ Listening...'); }
-function speakText(text) { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.lang = 'en-NG'; utterance.rate = 1.0; utterance.pitch = 1.0; window.speechSynthesis.speak(utterance); showToast('🔊 Reading aloud...'); } else { showToast('⚠️ Text-to-Speech not supported'); } }
+
+// Upgraded speakText (Pause/Play/Resume)
+let currentUtterance = null;
+let isSpeakingPaused = false;
+let currentSpeakingBtn = null;
+
+function speakText(text, btn) {
+  if (!('speechSynthesis' in window)) {
+    return showToast('⚠️ Text-to-Speech not supported');
+  }
+
+  // If clicking the SAME button that is currently speaking/paused
+  if (currentSpeakingBtn === btn && window.speechSynthesis.speaking) {
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      isSpeakingPaused = false;
+      btn.innerHTML = '<i class="fas fa-pause"></i>';
+      showToast('▶️ Resumed');
+    } else {
+      window.speechSynthesis.pause();
+      isSpeakingPaused = true;
+      btn.innerHTML = '<i class="fas fa-play"></i>';
+      showToast('⏸️ Paused');
+    }
+    return;
+  }
+
+  // If another message was speaking, stop it first
+  window.speechSynthesis.cancel();
+  if (currentSpeakingBtn) {
+    currentSpeakingBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+  }
+
+  // Clean markdown symbols
+  const cleanText = String(text || '').replace(/[*#_`>~]/g, '').trim();
+  if (!cleanText) return;
+
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+  utterance.lang = 'en-NG';
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
+
+  currentUtterance = utterance;
+  currentSpeakingBtn = btn;
+  isSpeakingPaused = false;
+
+  utterance.onend = () => {
+    if (currentSpeakingBtn === btn) {
+      btn.innerHTML = '<i class="fas fa-volume-up"></i>';
+      currentSpeakingBtn = null;
+      currentUtterance = null;
+      isSpeakingPaused = false;
+    }
+  };
+
+  utterance.onerror = () => {
+    if (currentSpeakingBtn === btn) {
+      btn.innerHTML = '<i class="fas fa-volume-up"></i>';
+      currentSpeakingBtn = null;
+    }
+  };
+
+  btn.innerHTML = '<i class="fas fa-pause"></i>';
+  window.speechSynthesis.speak(utterance);
+  showToast('🔊 Reading aloud...');
+}
+
 window.toggleThinkMode = toggleThinkMode; window.toggleSearchMode = toggleSearchMode; window.startVoiceInput = startVoiceInput; window.speakText = speakText;
 
 function handleInputChange(){ const input = $('messageInput'), btn = $('sendBtn'); if (!input || !btn) return; const has = input.value.trim().length > 0 || uploadedFiles.length > 0; if (isSending) btn.classList.remove('hidden'); else btn.classList.toggle('hidden', !has); input.style.height = 'auto'; const max = window.innerHeight * 0.7; input.style.height = Math.min(input.scrollHeight, max) + 'px'; input.style.overflowY = input.scrollHeight > max ? 'auto' : 'hidden'; }
@@ -3177,8 +3243,15 @@ function buildMessageEl(msg, idx, chatId){
   wrap.appendChild(content); body.appendChild(wrap);
   if (!isThinking){
     const bar = document.createElement('div'); bar.className = 'msg-action-bar';
-    if (isAI) bar.innerHTML = '<button class="msg-action-btn '+(msg.feedback==='up'?'active':'')+'" aria-label="Like" onclick="handleLikeMessage('+idx+')"><i class="fas fa-thumbs-up"></i></button>'+ '<button class="msg-action-btn '+(msg.feedback==='down'?'active':'')+'" aria-label="Dislike" onclick="handleDislikeMessage('+idx+')"><i class="fas fa-thumbs-down"></i></button>'+ '<button class="msg-action-btn" aria-label="Read Aloud" onclick="speakText(document.getElementById(\'msg-text-'+idx+'\').innerText)"><i class="fas fa-volume-up"></i></button>'+ '<button class="msg-action-btn" aria-label="Copy" onclick="handleCopyMessage('+idx+')"><i class="fas fa-copy"></i></button>'+ '<button class="msg-action-btn" aria-label="Regenerate" onclick="handleRegenerateMessage('+idx+')"><i class="fas fa-sync-alt"></i></button>'+ '<button class="msg-action-btn" aria-label="Share" onclick="handleShareMessage('+idx+')"><i class="fas fa-share"></i></button>';
-    else bar.innerHTML = '<button class="msg-action-btn" aria-label="Edit" onclick="handleEditMessage('+idx+')"><i class="fas fa-pen"></i></button>'+ '<button class="msg-action-btn" aria-label="Copy" onclick="handleCopyMessage('+idx+')"><i class="fas fa-copy"></i></button>'+ '<button class="msg-action-btn danger" aria-label="Delete" onclick="handleDeleteMessage('+idx+')"><i class="fas fa-trash"></i></button>';
+    if (isAI) bar.innerHTML = '<button class="msg-action-btn '+(msg.feedback==='up'?'active':'')+'" aria-label="Like" onclick="handleLikeMessage('+idx+')"><i class="fas fa-thumbs-up"></i></button>'
+      + '<button class="msg-action-btn '+(msg.feedback==='down'?'active':'')+'" aria-label="Dislike" onclick="handleDislikeMessage('+idx+')"><i class="fas fa-thumbs-down"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Read Aloud" onclick="speakText(document.getElementById(\'msg-text-'+idx+'\').innerText, this)"><i class="fas fa-volume-up"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Copy" onclick="handleCopyMessage('+idx+')"><i class="fas fa-copy"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Regenerate" onclick="handleRegenerateMessage('+idx+')"><i class="fas fa-sync-alt"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Share" onclick="handleShareMessage('+idx+')"><i class="fas fa-share"></i></button>';
+    else bar.innerHTML = '<button class="msg-action-btn" aria-label="Edit" onclick="handleEditMessage('+idx+')"><i class="fas fa-pen"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Copy" onclick="handleCopyMessage('+idx+')"><i class="fas fa-copy"></i></button>'
+      + '<button class="msg-action-btn danger" aria-label="Delete" onclick="handleDeleteMessage('+idx+')"><i class="fas fa-trash"></i></button>';
     body.appendChild(bar);
   }
   el.appendChild(body);
@@ -3411,5 +3484,3 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script>
 </body>
 </html>
-
-  
