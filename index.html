@@ -755,14 +755,6 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
-<!-- POPUP MENU -->
-<div class="popup-menu" id="chatPopupMenu">
-  <button class="popup-menu-item pin-item" id="chatPinBtn" onclick="togglePinCurrentChat()"><i class="fas fa-thumbtack"></i> <span id="chatPinLabel">Pin chat</span></button>
-  <button class="popup-menu-item" onclick="renameCurrentChat()"><i class="fas fa-pen"></i> Rename</button>
-  <button class="popup-menu-item" onclick="deleteCurrentChat()"><i class="fas fa-trash"></i> Delete</button>
-  <button class="popup-menu-item" onclick="shareCurrentChat()"><i class="fas fa-share"></i> Share</button>
-</div>
-
 <!-- SHARE POPUP -->
 <div id="sharePopup">
   <div class="share-card">
@@ -806,7 +798,7 @@ window.__wkCodeBlocks = {};
       <div class="modal-title"><i class="fas fa-cog"></i> Settings</div>
       <button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button>
     </div>
-    
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-palette"></i> Appearance</div>
       <div class="settings-card">
@@ -816,7 +808,7 @@ window.__wkCodeBlocks = {};
         </div>
       </div>
     </div>
-    
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-user"></i> Profile & Account</div>
       <div class="settings-card">
@@ -829,7 +821,7 @@ window.__wkCodeBlocks = {};
         </div>
       </div>
     </div>
-    
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-masks-theater"></i> AI Persona</div>
       <div class="settings-card">
@@ -842,7 +834,7 @@ window.__wkCodeBlocks = {};
         <button class="btn solid" style="width:100%; justify-content:center; font-size:12px;" onclick="openCustomPersonaModal()"><i class="fas fa-plus"></i> Create Custom Persona</button>
       </div>
     </div>
-    
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-sliders-h"></i> Features</div>
       <div class="settings-card">
@@ -862,15 +854,16 @@ window.__wkCodeBlocks = {};
         </div>
       </div>
     </div>
-    
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-key"></i> API Keys (optional)</div>
       <div class="settings-card">
         <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
+        <input type="password" class="input-field" id="deepseekKeyInput" placeholder="DeepSeek API key (optional fallback)" autocomplete="off">
         <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off" style="margin-bottom:0">
       </div>
     </div>
-    
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
       <div class="settings-card">
@@ -880,7 +873,7 @@ window.__wkCodeBlocks = {};
         </select>
       </div>
     </div>
-    
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-palette"></i> Accent color</div>
       <div class="settings-card">
@@ -894,7 +887,7 @@ window.__wkCodeBlocks = {};
         </div>
       </div>
     </div>
-    
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-file-export"></i> Backup & Restore</div>
       <div class="settings-card">
@@ -905,16 +898,16 @@ window.__wkCodeBlocks = {};
         </div>
       </div>
     </div>
-    
+
     <div class="modal-actions" style="justify-content:space-between">
       <button class="btn ghost" style="color:#f87171" onclick="openSignOutModal()"><i class="fas fa-sign-out-alt"></i> Sign out</button>
       <button class="btn accent" onclick="saveSettings()">Save changes</button>
     </div>
   </div>
-</div>                                                                                                                                                                    
-  
+</div>
+
 <div class="toast" id="toast"></div>
-  
+
 <!-- LOAD LIBRARIES -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
@@ -926,7 +919,6 @@ window.__wkCodeBlocks = {};
 
 <script>
   window.__WK_ENV__ = {
-    // 🔴 PASTE YOUR FRESH GEMINI API KEY HERE
     GEMINI_API_KEY: 'YOUR_NEW_GEMINI_KEY_HERE',
     DEEPSEEK_API_KEY: ''
   };
@@ -3301,83 +3293,150 @@ window.callDeepSeekFallback = callDeepSeekFallback;
 async function sendMessageWithFallback(userText, chatHistory, signal) {
   if (!__canCallApi()) return { success: false, error: 'Slow down — sending too fast.' };
   chatHistory = chatHistory || [];
+
   const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
   const deepseekKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || (typeof ENV_DEEPSEEK_KEY === 'string' ? ENV_DEEPSEEK_KEY.trim() : '');
   const needsWeb = Boolean(window.searchMode || /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText));
-  const modelQueue = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-  const now = new Date().toLocaleString('en-NG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+
+  // 3 models in the queue for maximum reliability
+  const modelQueue = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview'];
+
+  const now = new Date().toLocaleString('en-NG', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: true
+  });
+
   const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
   const activePersona = localStorage.getItem('wk_persona') || 'default';
   let personaBlock = PERSONAS[activePersona] || '';
-  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) personaBlock = `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) {
+    personaBlock = `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  }
+
   const systemText = SYSTEM_PROMPT + personaBlock + (memoryBlock ? '\n\n' + memoryBlock : '');
   const contents = [];
-  chatHistory.slice(-MEMORY_HISTORY_LIMIT).forEach(m => { const role = m.role === 'user' ? 'user' : 'model'; const parts = [{ text: (m.content || '').slice(0, 6000) }]; if (m.role === 'user' && Array.isArray(m.attachments)) { m.attachments.forEach(att => { if (att.type === 'image' && att.dataUrl) { const p = parseDataUrl(att.dataUrl); if (p) parts.push({ inlineData: { mimeType: p.mime, data: p.base64 } }); } else if (att.text) parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) }); }); } contents.push({ role, parts }); });
+
+  chatHistory.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
+    const role = m.role === 'user' ? 'user' : 'model';
+    const parts = [{ text: (m.content || '').slice(0, 6000) }];
+    if (m.role === 'user' && Array.isArray(m.attachments)) {
+      m.attachments.forEach(att => {
+        if (att.type === 'image' && att.dataUrl) {
+          const p = parseDataUrl(att.dataUrl);
+          if (p) parts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
+        } else if (att.text) {
+          parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+        }
+      });
+    }
+    contents.push({ role, parts });
+  });
+
   const currentParts = [{ text: '[Today is ' + now + ']\n\nUser: ' + userText }];
-  const lastMsg = chatHistory[chatHistory.length - 1]; if (lastMsg?.role === 'user' && Array.isArray(lastMsg.attachments)) { lastMsg.attachments.forEach(att => { if (att.type === 'image' && att.dataUrl) { const p = parseDataUrl(att.dataUrl); if (p) currentParts.push({ inlineData: { mimeType: p.mime, data: p.base64 } }); } else if (att.text) currentParts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) }); }); }
+  const lastMsg = chatHistory[chatHistory.length - 1];
+  if (lastMsg?.role === 'user' && Array.isArray(lastMsg.attachments)) {
+    lastMsg.attachments.forEach(att => {
+      if (att.type === 'image' && att.dataUrl) {
+        const p = parseDataUrl(att.dataUrl);
+        if (p) currentParts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
+      } else if (att.text) {
+        currentParts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+      }
+    });
+  }
   contents.push({ role: 'user', parts: currentParts });
+
   const generationConfig = { maxOutputTokens: 8192, temperature: 0.7, topP: 0.95 };
   const tools = needsWeb ? [{ googleSearch: {} }] : undefined;
-  const buildBody = (targetContents) => { const payload = { systemInstruction: { parts: [{ text: systemText }] }, contents: targetContents, generationConfig }; if (tools) payload.tools = tools; return payload; };
+
+  const buildBody = (targetContents) => {
+    const payload = {
+      systemInstruction: { parts: [{ text: systemText }] },
+      contents: targetContents,
+      generationConfig
+    };
+    if (tools) payload.tools = tools;
+    return payload;
+  };
+
   const extractText = (data) => (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
 
   async function tryDeepSeek(geminiError) {
     if (!deepseekKey) return { success: false, error: geminiError };
-    try { const dsRes = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal }); if (dsRes.success) return { success: true, reply: dsRes.reply, provider: 'deepseek' }; return { success: false, error: geminiError + ' | DeepSeek failed: ' + dsRes.error }; }
-    catch (dsErr) { if (dsErr.name === 'AbortError') throw dsErr; return { success: false, error: geminiError }; }
+    try {
+      const dsRes = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal });
+      if (dsRes.success) return { success: true, reply: dsRes.reply, provider: 'deepseek' };
+      return { success: false, error: geminiError + ' | DeepSeek failed: ' + dsRes.error };
+    } catch (dsErr) {
+      if (dsErr.name === 'AbortError') throw dsErr;
+      return { success: false, error: geminiError };
+    }
   }
 
+  // Try each Gemini model
   for (const currentModel of modelQueue) {
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
+
     try {
-      const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(contents)) };
+      const opts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildBody(contents))
+      };
       if (signal) opts.signal = signal;
+
       const res = await fetch(url, opts);
+
       if (!res.ok) {
-        if (res.status === 503 || res.status === 429) continue;
-        let errMsg = 'HTTP ' + res.status; try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
+        if (res.status === 503 || res.status === 429) {
+          // Wait 1.5 seconds before trying next model
+          await new Promise(r => setTimeout(r, 1500));
+          continue;
+        }
+        let errMsg = 'HTTP ' + res.status;
+        try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
         return await tryDeepSeek(errMsg);
       }
+
       const data = await res.json();
-      let candidate = data?.candidates?.[0]; let reply = extractText(data);
+      let candidate = data?.candidates?.[0];
+      let reply = extractText(data);
       if (!reply) continue;
+
       let workingContents = [...contents, { role: 'model', parts: [{ text: reply }] }];
       const hitTokenLimit = candidate?.finishReason === 'MAX_TOKENS';
       const looksCutOff = reply.length > 80 && !reply.trim().endsWith('```') && !reply.trim().match(/[.!?"')\]]$/);
+
       if (hitTokenLimit || looksCutOff) {
         try {
           workingContents.push({ role: 'user', parts: [{ text: 'Continue exactly where you stopped.' }] });
-          const fr = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(workingContents)), signal });
-          if (fr.ok) { const fd = await fr.json(); const ft = extractText(fd); if (ft) reply += (reply.endsWith('\n') || ft.startsWith('\n') ? '' : ' ') + ft; }
-        } catch(e){ if (e.name === 'AbortError') throw e; }
+          const fr = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildBody(workingContents)),
+            signal
+          });
+          if (fr.ok) {
+            const fd = await fr.json();
+            const ft = extractText(fd);
+            if (ft) reply += (reply.endsWith('\n') || ft.startsWith('\n') ? '' : ' ') + ft;
+          }
+        } catch(e) { if (e.name === 'AbortError') throw e; }
       }
+
       return { success: true, reply };
-    } catch (err) { if (err.name === 'AbortError') throw err; continue; }
+
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      continue;
+    }
   }
+
+  // If all Gemini models busy, fallback to DeepSeek
   return await tryDeepSeek('All Gemini models busy.');
 }
 window.sendMessageWithFallback = sendMessageWithFallback;
-
-let __sendLock = false;
-function sendMessage(){
-  if (__sendLock || isSending) return; __sendLock = true;
-  try {
-    const input = $('messageInput'); const text = input.value.trim(); if (!text && !uploadedFiles.length) return;
-    let chat = window.chats.find(c => c.id === window.activeChatId);
-    if (!chat){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now()}); window.activeChatId = id; chat = window.chats.find(c => c.id === id); }
-    if (chat.title === 'New chat' && text) chat.title = text.slice(0, 32);
-    const isImageReq = text.toLowerCase().includes('generate image') || text.toLowerCase().includes('create image') || text.toLowerCase().includes('draw ');
-    if (isImageReq && text.length > 15) { chat.messages.push({role:'user', content: text, createdAt: Date.now()}); input.value = ''; saveChats(); renderMessages(); const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(text)}?width=1024&height=1024&nologo=true`; const aiMsg = { role: 'ai', content: `Here is your generated image for: *"${text}"*`, imageUrl: imageUrl, createdAt: Date.now() }; chat.messages.push(aiMsg); saveChats(); renderMessages(); showToast('🎨 Generating image...'); return; }
-    const attachments = uploadedFiles.slice(); uploadedFiles = []; updatePreview();
-    const userMsg = {role:'user', content: text || '📎 Attachment', attachments, createdAt: Date.now()}; chat.messages.push(userMsg);
-    input.value = ''; input.style.height = 'auto';
-    if (thinkMode){ thinkMode = false; $('chipThink').classList.remove('active'); }
-    if (searchMode){ searchMode = false; $('chipSearch').classList.remove('active'); }
-    saveChats(); renderMessages(); triggerResponse(chat, userMsg);
-  } finally { setTimeout(() => { __sendLock = false; }, 0); }
-}
-window.sendMessage = sendMessage;
-
+    
 async function triggerResponse(chat, userMsg){
   isSending = true; const btn = $('sendBtn'); if (btn){ btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
   currentAbortController = new AbortController();
@@ -3391,7 +3450,6 @@ async function triggerResponse(chat, userMsg){
   } catch(err){ if (err.name !== 'AbortError'){ aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); } }
   finally { aiMsg.streaming = false; isSending = false; currentAbortController = null; if (btn){ btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; } handleInputChange(); saveChats(); renderMessages(); }
 }
-
 // ==========================================
 // ARTIFACTS LOGIC
 // ==========================================
