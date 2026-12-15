@@ -3299,152 +3299,505 @@ async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal 
 }
 window.callDeepSeekFallback = callDeepSeekFallback;
 
+/* =========================================================
+   WISE KING AI 👑
+   RELIABLE MULTI-MODEL FALLBACK ENGINE
+   Preserves existing memory, persona and attachment systems.
+   ========================================================= */
+
 async function sendMessageWithFallback(userText, chatHistory, signal) {
-  if (!__canCallApi()) return { success: false, error: 'Slow down — sending too fast.' };
-  chatHistory = chatHistory || [];
 
-  const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
-  const deepseekKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || (typeof ENV_DEEPSEEK_KEY === 'string' ? ENV_DEEPSEEK_KEY.trim() : '');
-  const needsWeb = Boolean(window.searchMode || /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText));
-
-  // 3 models in the queue for maximum reliability
-  const modelQueue = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview'];
-
-  const now = new Date().toLocaleString('en-NG', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-    hour: '2-digit', minute: '2-digit', hour12: true
-  });
-
-  const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
-  const activePersona = localStorage.getItem('wk_persona') || 'default';
-  let personaBlock = PERSONAS[activePersona] || '';
-  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) {
-    personaBlock = `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  if (!__canCallApi()) {
+    return {
+      success: false,
+      error: 'Slow down — sending too fast.'
+    };
   }
 
-  const systemText = SYSTEM_PROMPT + personaBlock + (memoryBlock ? '\n\n' + memoryBlock : '');
+  if (typeof userText !== 'string' || !userText.trim()) {
+    return { success: false, error: 'Please enter a message.' };
+  }
+
+  chatHistory = Array.isArray(chatHistory) ? chatHistory : [];
+
+  if (signal?.aborted) {
+    throw new DOMException('Request cancelled', 'AbortError');
+  }
+
+  // 1. API KEYS
+  const apiKey =
+    (localStorage.getItem('wk_api_key') || '').trim() ||
+    (typeof ENV_GEMINI_KEY === 'string' ? ENV_GEMINI_KEY.trim() : '');
+
+  const deepseekKey =
+    (localStorage.getItem('wk_deepseek_key') || '').trim() ||
+    (typeof ENV_DEEPSEEK_KEY === 'string'
+      ? ENV_DEEPSEEK_KEY.trim()
+      : '');
+
+  // 2. MODEL QUEUE — stable documented IDs
+  const modelQueue = [
+    'gemini-3.8-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3-flash-preview'
+  ];
+
+  // 3. REQUEST CLASSIFICATION
+  const needsWeb = Boolean(
+    window.searchMode ||
+    /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText)
+  );
+
+  // 4. DATE AND TIME
+  const now = new Date().toLocaleString('en-NG', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+
+  // 5. MEMORY
+  const memoryBlock = getMemoryEnabled()
+    ? buildMemoryContext()
+    : '';
+
+  // 6. PERSONA
+  const activePersona =
+    localStorage.getItem('wk_persona') || 'default';
+
+  let personaBlock = PERSONAS[activePersona] || '';
+
+  if (
+    activePersona.startsWith('custom_') &&
+    customPersonas[activePersona]
+  ) {
+    personaBlock =
+      `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  }
+
+  const systemText =
+    SYSTEM_PROMPT +
+    personaBlock +
+    (memoryBlock ? '\n\n' + memoryBlock : '');
+
+  // 7. PREVENT DUPLICATE CURRENT USER MESSAGE
+  // If the caller already appended the current message to history,
+  // remove it from history and send it exactly once below.
+
+  const history = [...chatHistory];
+  const lastMsg = history[history.length - 1];
+
+  const currentAlreadyInHistory =
+    lastMsg?.role === 'user' &&
+    lastMsg.content === userText;
+
+  const currentAttachments =
+    currentAlreadyInHistory && Array.isArray(lastMsg.attachments)
+      ? lastMsg.attachments
+      : [];
+
+  if (currentAlreadyInHistory) {
+    history.pop();
+  }
+
+  // 8. BUILD GEMINI CONTENTS
   const contents = [];
 
-  chatHistory.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
+  history.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
+
+    if (!m || !['user', 'assistant', 'model'].includes(m.role)) {
+      return;
+    }
+
     const role = m.role === 'user' ? 'user' : 'model';
-    const parts = [{ text: (m.content || '').slice(0, 6000) }];
-    if (m.role === 'user' && Array.isArray(m.attachments)) {
+
+    const parts = [{
+      text: String(m.content || '').slice(0, 6000)
+    }];
+
+    if (role === 'user' && Array.isArray(m.attachments)) {
       m.attachments.forEach(att => {
+
         if (att.type === 'image' && att.dataUrl) {
-          const p = parseDataUrl(att.dataUrl);
-          if (p) parts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
+          const parsed = parseDataUrl(att.dataUrl);
+
+          if (parsed) {
+            parts.push({
+              inlineData: {
+                mimeType: parsed.mime,
+                data: parsed.base64
+              }
+            });
+          }
+
         } else if (att.text) {
-          parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+          parts.push({
+            text:
+              '\n[Attached: ' + (att.name || 'File') + ']\n' +
+              att.text.slice(0, 30000)
+          });
         }
       });
     }
+
     contents.push({ role, parts });
   });
 
-  const currentParts = [{ text: '[Today is ' + now + ']\n\nUser: ' + userText }];
-  const lastMsg = chatHistory[chatHistory.length - 1];
-  if (lastMsg?.role === 'user' && Array.isArray(lastMsg.attachments)) {
-    lastMsg.attachments.forEach(att => {
-      if (att.type === 'image' && att.dataUrl) {
-        const p = parseDataUrl(att.dataUrl);
-        if (p) currentParts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
-      } else if (att.text) {
-        currentParts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+  // 9. CURRENT MESSAGE AND ATTACHMENTS
+  const currentParts = [{
+    text: '[Today is ' + now + ']\n\nUser: ' + userText
+  }];
+
+  currentAttachments.forEach(att => {
+
+    if (att.type === 'image' && att.dataUrl) {
+      const parsed = parseDataUrl(att.dataUrl);
+
+      if (parsed) {
+        currentParts.push({
+          inlineData: {
+            mimeType: parsed.mime,
+            data: parsed.base64
+          }
+        });
       }
-    });
-  }
-  contents.push({ role: 'user', parts: currentParts });
 
-  const generationConfig = { maxOutputTokens: 8192, temperature: 0.7, topP: 0.95 };
-  const tools = needsWeb ? [{ googleSearch: {} }] : undefined;
+    } else if (att.text) {
+      currentParts.push({
+        text:
+          '\n[Attached: ' + (att.name || 'File') + ']\n' +
+          att.text.slice(0, 30000)
+      });
+    }
+  });
 
-  const buildBody = (targetContents) => {
+  contents.push({
+    role: 'user',
+    parts: currentParts
+  });
+
+  // 10. GENERATION SETTINGS
+  const generationConfig = {
+    maxOutputTokens: 8192,
+    temperature: 0.7,
+    topP: 0.95
+  };
+
+  const buildBody = (targetContents, enableSearch = needsWeb) => {
+
     const payload = {
-      systemInstruction: { parts: [{ text: systemText }] },
+      systemInstruction: {
+        parts: [{ text: systemText }]
+      },
       contents: targetContents,
       generationConfig
     };
-    if (tools) payload.tools = tools;
+
+    if (enableSearch) {
+      payload.tools = [{ googleSearch: {} }];
+    }
+
     return payload;
   };
 
-  const extractText = (data) => (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  // 11. RESPONSE EXTRACTION
+  const extractText = data =>
+    (data?.candidates?.[0]?.content?.parts || [])
+      .map(p => p.text || '')
+      .join('')
+      .trim();
 
-  async function tryDeepSeek(geminiError) {
-    if (!deepseekKey) return { success: false, error: geminiError };
+  // 12. ABORTABLE WAIT
+  const wait = (ms) => new Promise((resolve, reject) => {
+
+    if (signal?.aborted) {
+      reject(new DOMException('Request cancelled', 'AbortError'));
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+
+    function onAbort() {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      reject(new DOMException('Request cancelled', 'AbortError'));
+    }
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+
+  // 13. ERROR CLASSIFICATION
+  function isTemporaryError(status) {
+    return [
+      408, 425, 429, 500, 502, 503, 504
+    ].includes(status);
+  }
+
+  // 14. DEEPSEEK FALLBACK
+  async function tryDeepSeek(originalError) {
+
+    if (!deepseekKey) {
+      return {
+        success: false,
+        error: originalError +
+          ' | DeepSeek API key is not configured.'
+      };
+    }
+
+    if (signal?.aborted) {
+      throw new DOMException('Request cancelled', 'AbortError');
+    }
+
     try {
-      const dsRes = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal });
-      if (dsRes.success) return { success: true, reply: dsRes.reply, provider: 'deepseek' };
-      return { success: false, error: geminiError + ' | DeepSeek failed: ' + dsRes.error };
-    } catch (dsErr) {
-      if (dsErr.name === 'AbortError') throw dsErr;
-      return { success: false, error: geminiError };
+
+      // Uses your existing DeepSeek helper.
+      // It must convert Gemini inlineData parts to DeepSeek's
+      // supported image format when images are attached.
+
+      const result = await callDeepSeekFallback({
+        deepseekKey,
+        systemText,
+        contents,
+        signal,
+        needsWeb
+      });
+
+      if (result?.success && result.reply?.trim()) {
+        return {
+          success: true,
+          reply: result.reply.trim(),
+          provider: 'deepseek',
+          fallbackUsed: true,
+          webSearchRequested: needsWeb
+        };
+      }
+
+      return {
+        success: false,
+        error: originalError +
+          ' | DeepSeek failed: ' +
+          (result?.error || 'Empty response')
+      };
+
+    } catch (error) {
+
+      if (error.name === 'AbortError' || signal?.aborted) {
+        throw error;
+      }
+
+      return {
+        success: false,
+        error: originalError +
+          ' | DeepSeek failed: ' + error.message
+      };
     }
   }
 
-  // Try each Gemini model
+  // 15. CHECK GEMINI CONFIGURATION
+  if (!apiKey) {
+    return await tryDeepSeek(
+      'Gemini API key is missing.'
+    );
+  }
+
+  let lastGeminiError = 'All Gemini models are temporarily unavailable.';
+
+  // 16. AUTOMATIC GEMINI MODEL RECOVERY
   for (const currentModel of modelQueue) {
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
 
-    try {
-      const opts = {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildBody(contents))
-      };
-      if (signal) opts.signal = signal;
+    if (signal?.aborted) {
+      throw new DOMException('Request cancelled', 'AbortError');
+    }
 
-      const res = await fetch(url, opts);
+    const url =
+      'https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(currentModel) +
+      ':generateContent';
 
-      if (!res.ok) {
-        if (res.status === 503 || res.status === 429) {
-          // Wait 1.5 seconds before trying next model
-          await new Promise(r => setTimeout(r, 1500));
+    // One retry for temporary failures per model.
+    for (let attempt = 0; attempt < 2; attempt++) {
+
+      try {
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(buildBody(contents)),
+          signal
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+
+          const status = response.status;
+
+          lastGeminiError =
+            data?.error?.message ||
+            'Gemini HTTP ' + status;
+
+          // Invalid credentials or permissions:
+          // do not waste time repeating the same request.
+          if (status === 401 || status === 403) {
+            return await tryDeepSeek(lastGeminiError);
+          }
+
+          // Retry temporary provider errors.
+          if (isTemporaryError(status)) {
+
+            if (attempt === 0) {
+              await wait(1000 * (attempt + 1));
+              continue;
+            }
+
+            break;
+          }
+
+          // 404 can mean this model is unavailable.
+          // Move to the next documented model.
+          if (status === 404) {
+            break;
+          }
+
+          // Other permanent request errors:
+          // move to the alternative provider.
+          return await tryDeepSeek(lastGeminiError);
+        }
+
+        const candidate = data?.candidates?.[0];
+        let reply = extractText(data);
+
+        if (!reply) {
+          lastGeminiError =
+            'Gemini returned an empty response from ' +
+            currentModel;
+          break;
+        }
+
+        const finishReason = candidate?.finishReason;
+
+        // 17. SAFE CONTINUATION
+        // Only continue when the provider explicitly reports
+        // that the output reached its token limit.
+
+        if (finishReason === 'MAX_TOKENS') {
+
+          try {
+
+            const continuationContents = [
+              ...contents,
+              {
+                role: 'model',
+                parts: [{ text: reply }]
+              },
+              {
+                role: 'user',
+                parts: [{
+                  text: 'Continue exactly where you stopped. Do not repeat previous content.'
+                }]
+              }
+            ];
+
+            const continuationResponse = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify(
+                buildBody(continuationContents, false)
+              ),
+              signal
+            });
+
+            if (continuationResponse.ok) {
+
+              const continuationData =
+                await continuationResponse.json();
+
+              const continuationText =
+                extractText(continuationData);
+
+              if (continuationText) {
+                reply += '\n' + continuationText;
+              } else {
+                lastGeminiError =
+                  'Response continuation returned empty text.';
+                break;
+              }
+
+            } else {
+              lastGeminiError =
+                'Gemini response continuation failed: HTTP ' +
+                continuationResponse.status;
+
+              break;
+            }
+
+          } catch (continuationError) {
+
+            if (
+              continuationError.name === 'AbortError' ||
+              signal?.aborted
+            ) {
+              throw continuationError;
+            }
+
+            lastGeminiError = continuationError.message;
+            break;
+          }
+        }
+
+        // 18. SUCCESS
+        return {
+          success: true,
+          reply,
+          provider: 'gemini',
+          model: currentModel,
+          fallbackUsed: false,
+          webSearchRequested: needsWeb,
+          incomplete: false
+        };
+
+      } catch (error) {
+
+        if (
+          error.name === 'AbortError' ||
+          signal?.aborted
+        ) {
+          throw error;
+        }
+
+        lastGeminiError =
+          error.message || 'Gemini network error';
+
+        // Network failures: try again, then next model.
+        if (attempt === 0) {
+          await wait(1000);
           continue;
         }
-        let errMsg = 'HTTP ' + res.status;
-        try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
-        return await tryDeepSeek(errMsg);
+
+        break;
       }
-
-      const data = await res.json();
-      let candidate = data?.candidates?.[0];
-      let reply = extractText(data);
-      if (!reply) continue;
-
-      let workingContents = [...contents, { role: 'model', parts: [{ text: reply }] }];
-      const hitTokenLimit = candidate?.finishReason === 'MAX_TOKENS';
-      const looksCutOff = reply.length > 80 && !reply.trim().endsWith('```') && !reply.trim().match(/[.!?"')\]]$/);
-
-      if (hitTokenLimit || looksCutOff) {
-        try {
-          workingContents.push({ role: 'user', parts: [{ text: 'Continue exactly where you stopped.' }] });
-          const fr = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(buildBody(workingContents)),
-            signal
-          });
-          if (fr.ok) {
-            const fd = await fr.json();
-            const ft = extractText(fd);
-            if (ft) reply += (reply.endsWith('\n') || ft.startsWith('\n') ? '' : ' ') + ft;
-          }
-        } catch(e) { if (e.name === 'AbortError') throw e; }
-      }
-
-      return { success: true, reply };
-
-    } catch (err) {
-      if (err.name === 'AbortError') throw err;
-      continue;
     }
   }
 
-  // If all Gemini models busy, fallback to DeepSeek
-  return await tryDeepSeek('All Gemini models busy.');
+  // 19. ALL GEMINI MODELS FAILED
+  // Automatically switch to DeepSeek.
+  return await tryDeepSeek(lastGeminiError);
 }
-window.sendMessageWithFallback = sendMessageWithFallback;  
+
+// 20. GLOBAL EXPORT
+window.sendMessageWithFallback = sendMessageWithFallback;
 
 let __sendLock = false;
 function sendMessage(){
