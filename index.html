@@ -420,7 +420,7 @@ window.WK_LOGO_INLINE = function(size){
     '<path d="M22 71 L15 37 L33 49 L50 22 L67 49 L85 37 L78 71 Z" fill="url(#'+id+')" style="transform-origin:center;animation:logoPulse 2.6s ease-in-out infinite"/>'+
     '<rect x="22" y="73" width="56" height="6.5" rx="3.25" fill="#f5f0e1"/>'+
     '<circle cx="50" cy="17" r="3.2" fill="url(#'+id+')" style="transform-origin:center;animation:sparkTwinkle 2s ease-in-out infinite"/>'+
-    '<circle cx="14" cy="32" r="2.4" fill="url(#'+id+')" style="transform-origin:center;animation:sparkTwinkle 2s ease-in-out infinite;animation-delay:0.45s"/>'+
+    '<circle cx="14" cy="32" r="2.4gin:center;animation:sparkTwinkle 2s ease-in-out infinite;animation-delay:0.45s"/>'+
     '<circle cx="86" cy="32" r="2.4" fill="url(#'+id+')" style="transform-origin:center;animation:sparkTwinkle 2s ease-in-out infinite;animation-delay:0.9s"/>'+
     '<circle cx="50" cy="88" r="1.6" fill="url(#'+id+')" opacity="0.9"/>'+
     '<circle cx="42" cy="88" r="1" fill="url(#'+id+')" opacity="0.6"/>'+
@@ -428,91 +428,6 @@ window.WK_LOGO_INLINE = function(size){
   '</svg>';
 };
 window.__wkCodeBlocks = {};
-
-// ==========================================
-// FINAL OVERRIDE FIX — Ask AI + Green Checklist
-// ==========================================
-
-// 1. Override askAiToSearch so Search Web -> Ask AI works properly
-window.askAiToSearch = async function(query) {
-  const q = (query || '').trim();
-  if (!q) return showToast('⚠️ Please enter a search query');
-  const results = $('searchWebResults');
-  results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
-
-  const prevSearchMode = window.searchMode;
-  window.searchMode = true;
-
-  try {
-    const prompt = 'Search the web for: "' + q + '". Provide a clear summary of the latest facts, news, and details. Include source website names (e.g., BBC, Wikipedia, CNN) where this information is typically found.';
-    const res = await sendMessageWithFallback(prompt);
-    if (res && res.success) {
-      results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
-      highlightCodeBlocks();
-    } else {
-      results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res?.error || 'AI Failed to process.') + '</p><button class="btn accent" style="margin-top:10px" onclick="askAiToSearch(\'' + q.replace(/'/g, "\\'") + '\')"><i class="fas fa-sync-alt"></i> Try Again</button></div>';
-    }
-  } catch (err) {
-    results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(err.message || 'Network error') + '</p></div>';
-  } finally {
-    window.searchMode = prevSearchMode;
-  }
-};
-
-// 2. Force Green ✅ Checklist style into SYSTEM_PROMPT
-if (typeof SYSTEM_PROMPT !== 'undefined') {
-  window.SYSTEM_PROMPT = SYSTEM_PROMPT + `
-
-FORMATTING RULES:
-1. When listing features, checklists, completed items, or summaries, ALWAYS use green checkmarks like this:
-   - ✅ **Bold Title** — short description
-2. Use clear section headings (###) and bold text for emphasis.
-3. Use fenced code blocks with language tags for code.
-4. Use inline backticks for variables, files, and API endpoints.
-5. Keep explanations clear, structured, and professional like Google Gemini / ChatGPT.`;
-  }
-// ==========================================
-// FINAL OVERRIDE FIX — Ask AI + Green Checklist
-// ==========================================
-
-// 1. Override askAiToSearch so Search Web -> Ask AI works properly
-window.askAiToSearch = async function(query) {
-  const q = (query || '').trim();
-  if (!q) return showToast('⚠️ Please enter a search query');
-  const results = $('searchWebResults');
-  results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
-
-  const prevSearchMode = window.searchMode;
-  window.searchMode = true;
-
-  try {
-    const prompt = 'Search the web for: "' + q + '". Provide a clear summary of the latest facts, news, and details. Include source website names (e.g., BBC, Wikipedia, CNN) where this information is typically found.';
-    const res = await sendMessageWithFallback(prompt);
-    if (res && res.success) {
-      results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
-      highlightCodeBlocks();
-    } else {
-      results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res?.error || 'AI Failed to process.') + '</p><button class="btn accent" style="margin-top:10px" onclick="askAiToSearch(\'' + q.replace(/'/g, "\\'") + '\')"><i class="fas fa-sync-alt"></i> Try Again</button></div>';
-    }
-  } catch (err) {
-    results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(err.message || 'Network error') + '</p></div>';
-  } finally {
-    window.searchMode = prevSearchMode;
-  }
-};
-
-// 2. Force Green ✅ Checklist style into SYSTEM_PROMPT
-if (typeof SYSTEM_PROMPT !== 'undefined') {
-  window.SYSTEM_PROMPT = SYSTEM_PROMPT + `
-
-FORMATTING RULES:
-1. When listing features, checklists, completed items, or summaries, ALWAYS use green checkmarks like this:
-   - ✅ **Bold Title** — short description
-2. Use clear section headings (###) and bold text for emphasis.
-3. Use fenced code blocks with language tags for code.
-4. Use inline backticks for variables, files, and API endpoints.
-5. Keep explanations clear, structured, and professional like Google Gemini / ChatGPT.`;
-}
 </script>
 
 <!-- LOGIN SCREEN -->
@@ -4046,6 +3961,45 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 setTimeout(setupProfileButton, 500);
 setTimeout(setupProfileButton, 1500);
+// ==========================================
+// FINAL OVERRIDE FIX — Ask AI + Green Checklist
+// ==========================================
+window.askAiToSearch = async function(query) {
+  const q = (query || '').trim();
+  if (!q) return showToast('⚠️ Please enter a search query');
+  const results = $('searchWebResults');
+  results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
+
+  const prevSearchMode = window.searchMode;
+  window.searchMode = true;
+
+  try {
+    const prompt = 'Search the web for: "' + q + '". Provide a clear summary of the latest facts, news, and details. Include source website names (e.g., BBC, Wikipedia, CNN) where this information is typically found.';
+    const res = await sendMessageWithFallback(prompt);
+    if (res && res.success) {
+      results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
+      highlightCodeBlocks();
+    } else {
+      results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res?.error || 'AI Failed to process.') + '</p><button class="btn accent" style="margin-top:10px" onclick="askAiToSearch(\'' + q.replace(/'/g, "\\'") + '\')"><i class="fas fa-sync-alt"></i> Try Again</button></div>';
+    }
+  } catch (err) {
+    results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(err.message || 'Network error') + '</p></div>';
+  } finally {
+    window.searchMode = prevSearchMode;
+  }
+};
+
+if (typeof SYSTEM_PROMPT !== 'undefined') {
+  window.SYSTEM_PROMPT = SYSTEM_PROMPT + `
+
+FORMATTING RULES:
+1. When listing features, checklists, completed items, or summaries, ALWAYS use green checkmarks like this:
+   - ✅ **Bold Title** — short description
+2. Use clear section headings (###) and bold text for emphasis.
+3. Use fenced code blocks with language tags for code.
+4. Use inline backticks for variables, files, and API endpoints.
+5. Keep explanations clear, structured, and professional like Google Gemini / ChatGPT.`;
+}
 </script>
 </body>
 </html>
