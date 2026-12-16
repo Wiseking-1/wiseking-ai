@@ -871,6 +871,7 @@ window.__wkCodeBlocks = {};
         <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off" style="margin-bottom:0">
       </div>
     </div>
+    
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
       <div class="settings-card">
@@ -969,11 +970,23 @@ function highlightCodeBlocks() {
 window.highlightCodeBlocks = highlightCodeBlocks;
 </script>
 
-<!-- ============ FIREBASE ============ -->
+<!-- ============================================================
+     FIREBASE AUTH + APP SCRIPT STARTS HERE
+     ============================================================ -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-  import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+  import { 
+    getAuth, 
+    signInWithPopup, 
+    GoogleAuthProvider, 
+    signOut, 
+    onAuthStateChanged,
+    setPersistence,
+    browserLocalPersistence,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU",
@@ -985,192 +998,162 @@ window.highlightCodeBlocks = highlightCodeBlocks;
   };
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const db = getFirestore(app);
   const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  setPersistence(auth, browserLocalPersistence).catch(function() {});
 
-  window.WK_CLOUD = {
-    async loadUserData(uid) {
-      try { const ref = doc(db, 'users', uid); const snap = await getDoc(ref); return snap.exists() ? snap.data() : null; } catch (e) { return null; }
-    },
-    async saveUserData(uid, data) {
-      try { await setDoc(doc(db, 'users', uid), Object.assign({}, data, { updatedAt: serverTimestamp() }), { merge: true }); return true; } catch (e) { return false; }
-    }
-  };
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-  onAuthStateChanged(auth, async (user) => {
+  onAuthStateChanged(auth, (user) => {
     if (user) {
       localStorage.setItem('wk_logged_in', '1');
       localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
       localStorage.setItem('wk_user_email', user.email || '');
-      localStorage.setItem('wk_user_uid', user.uid);
       localStorage.removeItem('wk_guest_mode');
-      if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
-
-      const cloud = await window.WK_CLOUD.loadUserData(user.uid);
-      if (cloud) {
-        if (Array.isArray(cloud.chats)) { localStorage.setItem('wk_chats', JSON.stringify(cloud.chats)); try { chats = cloud.chats; } catch(e) {} }
-        if (Array.isArray(cloud.vault)) localStorage.setItem('wk_vault', JSON.stringify(cloud.vault));
-        if (Array.isArray(cloud.memory)) localStorage.setItem('wk_cross_memory', JSON.stringify(cloud.memory));
-        if (Array.isArray(cloud.library)) localStorage.setItem('wk_library', JSON.stringify(cloud.library));
-      }
-
       if (typeof unlockApp === 'function') unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
       if (typeof loadChatsFromLocalStorage === 'function') loadChatsFromLocalStorage();
-      setTimeout(() => {
-        activeChatId = null;
-        if (typeof renderMessages === 'function') renderMessages();
-      }, 300);
     }
   });
 
   window.signInWithGoogle = function() {
-    signInWithPopup(auth, provider).then(function(result) {
-      const user = result.user;
-      localStorage.setItem('wk_logged_in', '1');
-      localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
-      localStorage.setItem('wk_user_email', user.email || '');
-      localStorage.setItem('wk_user_uid', user.uid);
-      localStorage.removeItem('wk_guest_mode');
-      window.showToast('Welcome, ' + (user.displayName || 'Wise King User') + '! 🎉');
-    }).catch(function(error) {
-      if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
-      if (typeof showAuthError === 'function') showAuthError("Login failed: " + error.message);
-    });
+    try { sessionStorage.clear(); } catch(e) {}
+    signInWithPopup(auth, provider)
+      .then((result) => {
+        const user = result.user;
+        localStorage.setItem('wk_logged_in', '1');
+        localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
+        localStorage.setItem('wk_user_email', user.email || '');
+        localStorage.removeItem('wk_guest_mode');
+        unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
+        loadChatsFromLocalStorage();
+        showToast('Welcome, ' + (user.displayName || 'Wise King User') + '! 🎉');
+      })
+      .catch((error) => {
+        if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
+        let msg = "Login failed. ";
+        if (error.code === "auth/popup-blocked") msg = "Popup blocked. Please allow popups.";
+        else msg += error.message;
+        showAuthError(msg);
+      });
   };
 
   window.emailSignIn = function() {
     const email = document.getElementById('signInEmail').value.trim();
     const password = document.getElementById('signInPassword').value.trim();
-    if (!email || !password) return showAuthError("Please enter both email and password.");
-    const btn = document.getElementById('signInBtn'); const orig = btn.innerHTML;
+    if (!email || !password) { showAuthError("Please enter both email and password."); return; }
+    const btn = document.getElementById('signInBtn');
+    const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
-    signInWithEmailAndPassword(auth, email, password).then(function(uc) {
-      const user = uc.user;
-      localStorage.setItem('wk_logged_in', '1');
-      localStorage.setItem('wk_user_name', user.displayName || email.split('@')[0]);
-      localStorage.setItem('wk_user_email', user.email);
-      localStorage.setItem('wk_user_uid', user.uid);
-      localStorage.removeItem('wk_guest_mode');
-      window.showToast('Welcome back! 🎉');
-    }).catch(function(error) {
-      let msg = "Login failed. ";
-      if (error.code === 'auth/user-not-found') msg = "No account found.";
-      else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
-      else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
-      else msg += error.message;
-      showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-    });
+    signInWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        localStorage.setItem('wk_logged_in', '1');
+        localStorage.setItem('wk_user_name', user.displayName || email.split('@')[0]);
+        localStorage.setItem('wk_user_email', user.email);
+        localStorage.removeItem('wk_guest_mode');
+        unlockApp(user.displayName || email.split('@')[0], user.email, null);
+        loadChatsFromLocalStorage();
+        showToast('Welcome back! 🎉');
+      })
+      .catch((error) => {
+        let msg = "Login failed. ";
+        if (error.code === 'auth/user-not-found') msg = "No account found with this email.";
+        else if (error.code === 'auth/wrong-password') msg = "Incorrect password. Try again.";
+        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
+        else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
+        else if (error.code === 'auth/too-many-requests') msg = "Too many attempts. Wait a moment.";
+        else msg += error.message;
+        showAuthError(msg);
+        btn.disabled = false; btn.innerHTML = orig;
+      });
   };
 
   window.emailSignUp = function() {
     const name = document.getElementById('signUpName').value.trim();
     const email = document.getElementById('signUpEmail').value.trim();
     const password = document.getElementById('signUpPassword').value.trim();
-    if (!name || !email || !password) return showAuthError("Please fill in all fields.");
-    if (password.length < 6) return showAuthError("Password must be at least 6 characters.");
-    const btn = document.getElementById('signUpBtn'); const orig = btn.innerHTML;
+    if (!name || !email || !password) { showAuthError("Please fill in all fields."); return; }
+    if (password.length < 6) { showAuthError("Password must be at least 6 characters."); return; }
+    const btn = document.getElementById('signUpBtn');
+    const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
-    createUserWithEmailAndPassword(auth, email, password).then(function(uc) {
-      const user = uc.user;
-      localStorage.setItem('wk_logged_in', '1');
-      localStorage.setItem('wk_user_name', name);
-      localStorage.setItem('wk_user_email', user.email);
-      localStorage.setItem('wk_user_uid', user.uid);
-      localStorage.removeItem('wk_guest_mode');
-      window.showToast('Account created! Welcome, ' + name + ' 🎉');
-    }).catch(function(error) {
-      let msg = "Sign up failed. ";
-      if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
-      else if (error.code === 'auth/weak-password') msg = "Password too weak.";
-      else msg += error.message;
-      showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-    });
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        localStorage.setItem('wk_logged_in', '1');
+        localStorage.setItem('wk_user_name', name);
+        localStorage.setItem('wk_user_email', user.email);
+        localStorage.removeItem('wk_guest_mode');
+        unlockApp(name, user.email, null);
+        loadChatsFromLocalStorage();
+        showToast('Account created! Welcome, ' + name + ' 🎉');
+      })
+      .catch((error) => {
+        let msg = "Sign up failed. ";
+        if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
+        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
+        else if (error.code === 'auth/weak-password') msg = "Password is too weak.";
+        else msg += error.message;
+        showAuthError(msg);
+        btn.disabled = false; btn.innerHTML = orig;
+      });
   };
 
   window.sendPasswordReset = function() {
     const email = document.getElementById('resetEmail').value.trim();
-    if (!email) return showAuthError("Please enter your email.");
-    const btn = document.getElementById('resetBtn'); const orig = btn.innerHTML;
+    if (!email) { showAuthError("Please enter your email."); return; }
+    const btn = document.getElementById('resetBtn');
+    const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    sendPasswordResetEmail(auth, email).then(function() { showAuthSuccess("Reset email sent!"); btn.disabled = false; btn.innerHTML = orig; }).catch(function(error) { showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
+    sendPasswordResetEmail(auth, email)
+      .then(() => {
+        showAuthSuccess("Password reset email sent! Check your inbox.");
+        btn.disabled = false; btn.innerHTML = orig;
+      })
+      .catch((error) => {
+        showAuthError("Error: " + error.message);
+        btn.disabled = false; btn.innerHTML = orig;
+      });
   };
 
-  window.addAnotherAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(function() { window.signInWithGoogle(); }, 80); };
-  window.switchAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(function() { window.signInWithGoogle(); }, 80); };
-
-  window.askSignOut = function() {
-    closeTopProfileMenu();
-    const m = document.getElementById('settingsModal'); if (m) m.classList.remove('show');
-    try { closeSidebar(); } catch(e) {}
-    setTimeout(function() { const sm = document.getElementById('signOutModal'); if (sm) { sm.classList.add('show'); sm.style.zIndex = '99999'; } }, 100);
+  // ---- SIGN OUT FLOW (fixed, no freeze) ----
+  window.openSignOutModal = function() {
+    if (typeof closeModal === 'function') closeModal('settingsModal');
+    if (typeof closeSidebar === 'function') closeSidebar();
+    setTimeout(() => {
+      document.getElementById('signOutModal')?.classList.add('show');
+    }, 120);
   };
+  window.askSignOut = window.openSignOutModal;
 
   window.confirmSignOut = function() {
-    document.getElementById('signOutModal').classList.remove('show');
-    window.showToast('Signing out... 👋');
-    signOut(auth).then(function() {
-      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_library'].forEach(function(k) { localStorage.removeItem(k); });
-      try { sessionStorage.clear(); } catch(e) {}
-      if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen();
-    }).catch(function() { if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen(); });
-  };
-
-  window.forceShowLoginScreen = function() {
-    const ls = document.getElementById('loginScreen');
-    const ma = document.getElementById('mainApp');
-    if (ma) { ma.style.opacity = '0'; ma.style.display = 'none'; }
-    if (ls) { ls.classList.remove('hidden'); ls.style.display = 'flex'; ls.style.opacity = '1'; ls.style.pointerEvents = 'auto'; }
-    ['signInEmail','signInPassword','signUpName','signUpEmail','signUpPassword','resetEmail'].forEach(function(id) { const el = document.getElementById(id); if (el) el.value = ''; });
-    const ae = document.getElementById('authError'); if (ae) ae.classList.remove('show');
-    const as = document.getElementById('authSuccess'); if (as) as.classList.remove('show');
-    try { chats = []; activeChatId = null; } catch(e) {}
-    try { renderChats(); renderMessages(); } catch(e) {}
-    try { switchAuthTab('signin'); } catch(e) {}
-  };
-
-  window.openWallet = function() {
-    closeTopProfileMenu();
-    const plan = localStorage.getItem('wk_plan') || 'Free';
-    const credits = localStorage.getItem('wk_credits') || '0';
-    const html = '<div style="text-align:center;margin-bottom:14px"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase">Current Plan</div><div style="font-size:18px;font-weight:700;color:var(--accent-hover)">' + plan + '</div></div>' +
-      '<div style="text-align:center;margin-bottom:14px"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase">Credits</div><div style="font-size:18px;font-weight:700;color:var(--accent-hover)">' + credits + '</div></div>';
-    showGenericModal('walletModal', '<i class="fas fa-wallet"></i> Wallet', html);
-  };
-
-  window.openManageAccount = function() {
-    closeTopProfileMenu();
-    const name = localStorage.getItem('wk_user_name') || 'Not set';
-    const email = localStorage.getItem('wk_user_email') || 'Not signed in';
-    const plan = localStorage.getItem('wk_plan') || 'Free';
-    const joined = localStorage.getItem('wk_joined') || new Date().toLocaleDateString();
-    const html = '<div class="settings-card"><div class="toggle-row"><div class="toggle-label">Name</div><div style="color:var(--text-secondary)">' + (window.escapeHtml ? escapeHtml(name) : name) + '</div></div>' +
-      '<div class="toggle-row"><div class="toggle-label">Email</div><div style="color:var(--text-secondary)">' + (window.escapeHtml ? escapeHtml(email) : email) + '</div></div>' +
-      '<div class="toggle-row"><div class="toggle-label">Plan</div><div style="color:var(--text-secondary)">' + plan + '</div></div>' +
-      '<div class="toggle-row"><div class="toggle-label">Joined</div><div style="color:var(--text-secondary)">' + joined + '</div></div></div>';
-    showGenericModal('accountModal', '<i class="fas fa-user"></i> Manage Account', html);
-  };
-
-  window.showGenericModal = function(id, title, html) {
-    let m = document.getElementById(id);
-    if (!m) {
-      m = document.createElement('div');
-      m.className = 'modal-bg';
-      m.id = id;
-      m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('show'); });
-      document.body.appendChild(m);
-    }
-    m.innerHTML = '<div class="modal"><div class="modal-head"><div class="modal-title">' + title + '</div><button class="modal-close" onclick="closeModal(\'' + id + '\')"><i class="fas fa-times"></i></button></div>' + html + '</div>';
-    m.classList.add('show');
+    document.getElementById('signOutModal')?.classList.remove('show');
+    if (typeof showToast === 'function') showToast('Signing out... 👋');
+    try {
+      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_music','wk_active_chat'].forEach(k => localStorage.removeItem(k));
+      sessionStorage.clear();
+    } catch(e) { console.warn('Clear error:', e); }
+    signOut(auth).then(() => {
+      window.location.reload();
+    }).catch(() => {
+      window.location.reload();
+    });
   };
 </script>
 
-<!-- ============ MAIN APP LOGIC ============ -->
-<script>
-const ENV_GEMINI_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
-const ENV_DEEPSEEK_KEY = (typeof window.__WK_ENV__ !== 'undefined' && window.__WK_ENV__ && window.__WK_ENV__.DEEPSEEK_API_KEY) ? window.__WK_ENV__.DEEPSEEK_API_KEY : '';;
+<script type="module">
+  try {
+    const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/dist/browser.mjs');
+    window.removeBackground = mod.removeBackground;
+  } catch(e) { console.warn('BG removal failed', e); }
+</script>
 
+<script>
+// ============================================================
+// CONFIG & SYSTEM PROMPT
+// ============================================================
+const ownerEmail = "kingnice314@gmail.com";
+const ENV_GEMINI_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
+const ENV_GROQ_KEY = window.GROQ_API_KEY || '';  
+  
 const SYSTEM_PROMPT = `// ============================================================
 // WISE KING AI 12.0 — PURE UNIVERSAL INTELLIGENCE SYSTEM
 // KNOWLEDGE • WISDOM • CREATIVITY • PROFESSIONAL EXECUTION
@@ -3326,127 +3309,34 @@ function saveEditedMessage(){ if (editingMessageIdx < 0) return; const c = windo
 function confirmDeleteMessage(){ if (deletingMessageIdx < 0) return; const c = window.chats.find(x => x.id === window.activeChatId); if (!c) return; const msg = c.messages[deletingMessageIdx]; if (!msg){ closeModal('deleteMessageModal'); deletingMessageIdx = -1; return; } if (msg.role === 'user' && c.messages[deletingMessageIdx+1]?.role === 'ai') c.messages.splice(deletingMessageIdx, 2); else c.messages.splice(deletingMessageIdx, 1); closeModal('deleteMessageModal'); deletingMessageIdx = -1; saveChats(); renderMessages(); showToast('🗑️ Deleted'); }
 window.handleLikeMessage = handleLikeMessage; window.handleDislikeMessage = handleDislikeMessage; window.submitDislikeFeedback = submitDislikeFeedback; window.handleRegenerateMessage = handleRegenerateMessage; window.handleCopyMessage = handleCopyMessage; window.handleShareMessage = handleShareMessage; window.handleEditMessage = handleEditMessage; window.handleDeleteMessage = handleDeleteMessage; window.saveEditedMessage = saveEditedMessage;
 
-// ============ SEND MESSAGE ============
-function sendMessage(textOverride) {
-  if (isSending) return;
-  const input = document.getElementById('messageInput');
-  const text = (textOverride !== undefined ? String(textOverride) : input.value).trim();
-  if (!text && !uploadedImages.length) return;
-  let chat = chats.find(function(c) { return c.id === activeChatId; });
-  if (!chat) { createNewChat(); chat = chats.find(function(c) { return c.id === activeChatId; }); }
-  if (chat.title === 'New chat' && text) chat.title = text.slice(0,32);
-  const imgs = uploadedImages.slice(); uploadedImages = []; updatePreview();
-  const userMsg = { role:'user', content: text || '📎 Attachment', images: imgs, createdAt: Date.now() };
-  chat.messages.push(userMsg);
-  input.value = ''; input.style.height = 'auto';
-  if (thinkMode) { thinkMode = false; document.getElementById('chipThink').classList.remove('active'); }
-  if (searchMode) { searchMode = false; document.getElementById('chipSearch').classList.remove('active'); }
-  saveChats(); renderMessages();
-  triggerResponse(chat, userMsg);
-}
-window.sendMessage = sendMessage;
 
-// ============ RENDER MESSAGES ============
-function renderMessages() {
-  const area = document.getElementById('messagesArea'); if (!area) return;
-  area.innerHTML = '';
-  const chat = chats.find(function(c) { return c.id === activeChatId; });
-  if (!chat) { document.getElementById('welcomeScreen').style.display = 'flex'; return; }
-  const hasMsgs = chat.messages.length > 0;
-  document.getElementById('welcomeScreen').style.display = hasMsgs ? 'none' : 'flex';
-  document.getElementById('chatTitle').textContent = chat.title;
-  chat.messages.forEach(function(msg, idx) { area.appendChild(buildMessageEl(msg, idx, chat.id)); });
-  const cs = document.getElementById('chatScroll');
-  setTimeout(function() { cs.scrollTop = cs.scrollHeight; }, 50);
-  setTimeout(highlightCodeBlocks, 150);
-}
-window.renderMessages = renderMessages;
+// ---- API ----
+function parseDataUrl(dataUrl){ try { const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); return m ? {mime: m[1], base64: m[2]} : null; } catch(e){ return null; } }
+function buildMemoryContext(){ const parts = []; if (vaultMemories.length){ parts.push('<USER_VAULT>'); vaultMemories.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</USER_VAULT>'); } if (crossChatMemory.length){ parts.push('<CROSS_CHAT_MEMORY>'); crossChatMemory.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</CROSS_CHAT_MEMORY>'); } return parts.join('\n'); }
 
-function buildMessageEl(msg, idx, chatId) {
-  const el = document.createElement('div'); el.className = 'message ' + msg.role;
-  const isAI = msg.role === 'ai';
-  const isThinking = isAI && msg.streaming === true && !msg.content;
-  const avatar = document.createElement('div'); avatar.className = 'msg-avatar ' + (isAI ? 'ai' : 'user');
-  avatar.innerHTML = isAI ? '👑' : '<i class="fas fa-user"></i>';
-  const body = document.createElement('div'); body.className = 'msg-body';
-  const contentWrap = document.createElement('div'); contentWrap.className = 'msg-content-wrap';
-  const content = document.createElement('div'); content.className = 'msg-content ' + (isAI ? 'ai' : 'user') + (msg.error ? ' error' : '');
-  if (isThinking) { content.classList.add('thinking'); content.innerHTML = '<div class="thinking-label"><span class="thinking-crown">👑</span><span class="thinking-dots"><span></span><span></span><span></span></span></div>'; }
-  else { content.innerHTML = buildContentHtml(msg); if (msg.images && msg.images.length > 0) { const imgHtml = msg.images.map(function(src) { return '<img src="' + src + '" style="max-width:220px;border-radius:10px;margin-top:8px;display:block">'; }).join(''); content.innerHTML = imgHtml + content.innerHTML; } }
-  contentWrap.appendChild(content); body.appendChild(contentWrap);
-  if (!isThinking) {
-    const actionBar = document.createElement('div'); actionBar.className = 'msg-action-bar';
-    if (isAI) {
-      actionBar.innerHTML = '<button class="msg-action-btn" onclick="handleCopyMessage(' + idx + ')"><i class="fas fa-copy"></i> Copy</button><button class="msg-action-btn" onclick="handleRegenerateMessage(\'' + chatId + '\', ' + idx + ')"><i class="fas fa-sync-alt"></i> Regenerate</button><button class="msg-action-btn" onclick="handleShareMessage(' + idx + ')"><i class="fas fa-share"></i> Share</button><button class="msg-action-btn" onclick="downloadText(\'' + encodeURIComponent((msg.content||'').slice(0,9000)) + '\', \'wiseking-' + idx + '.txt\')"><i class="fas fa-download"></i></button>';
-    } else {
-      actionBar.innerHTML = '<button class="msg-action-btn" onclick="handleEditMessage(' + idx + ')"><i class="fas fa-pen"></i></button><button class="msg-action-btn" onclick="handleCopyMessage(' + idx + ')"><i class="fas fa-copy"></i></button><button class="msg-action-btn danger" onclick="handleDeleteMessage(' + idx + ')"><i class="fas fa-trash"></i></button>';
+const PERSONAS = { default: "", coder: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a strict, highly efficient senior software engineer. Only provide code and brief, technical explanations. No fluff, no motivational talk.]", teacher: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a patient primary school teacher. Explain things using simple analogies, step-by-step, and always encourage the user.]", comedian: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a funny Nigerian stand-up comedian. Answer the user's questions with humour, pidgin slang, and jokes while still giving the correct, useful answer.]" };
+
+async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal }) {
+  const messages = [];
+  if (systemText) messages.push({ role: 'system', content: systemText });
+  for (const turn of contents || []) {
+    const role = turn.role === 'model' ? 'assistant' : 'user';
+    const textPieces = [];
+    for (const part of turn.parts || []) {
+      if (typeof part.text === 'string' && part.text.trim()) textPieces.push(part.text);
+      else if (part.inlineData) textPieces.push('[Image attachment omitted in DeepSeek fallback]');
     }
-    body.appendChild(actionBar);
+    if (textPieces.length) messages.push({ role, content: textPieces.join('\n') });
   }
-  el.appendChild(avatar); el.appendChild(body);
-  return el;
+  const opts = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + deepseekKey }, body: JSON.stringify({ model: 'deepseek-chat', messages, max_tokens: 4096, temperature: 0.7, stream: false }) };
+  if (signal) opts.signal = signal;
+  const res = await fetch('https://api.deepseek.com/chat/completions', opts);
+  if (!res.ok) { let errMsg = 'DeepSeek HTTP ' + res.status; try { const e = await res.json(); errMsg = e.error?.message || errMsg; } catch(e){} return { success: false, error: errMsg }; }
+  const data = await res.json(); const reply = data?.choices?.[0]?.message?.content || '';
+  return reply.trim() ? { success: true, reply } : { success: false, error: 'Empty response' };
 }
+window.callDeepSeekFallback = callDeepSeekFallback;
 
-function handleCopyMessage(idx) { const chat = chats.find(function(c) { return c.id === activeChatId; }); if (!chat || !chat.messages[idx]) return; const text = chat.messages[idx].content || ''; if (!text) return showToast('Nothing'); wkCopyToClipboard(text).then(function(ok) { showToast(ok ? '📋 Copied!' : '⚠️ Failed'); }); }
-function handleShareMessage(idx) { const chat = chats.find(function(c) { return c.id === activeChatId; }); if (!chat || !chat.messages[idx]) return; currentShareTarget = { type: 'message', text: chat.messages[idx].content || '' }; openSharePopup(); }
-function handleEditMessage(idx) { const chat = chats.find(function(c) { return c.id === activeChatId; }); if (!chat || !chat.messages[idx]) return; const msg = chat.messages[idx]; if (msg.role !== 'user') return; editingMessageIdx = idx; document.getElementById('editMessageInput').value = msg.content || ''; document.getElementById('editMessageModal').classList.add('show'); }
-function handleDeleteMessage(idx) { deletingMessageIdx = idx; document.getElementById('deleteMessageModal').classList.add('show'); }
-function handleRegenerateMessage(chatId, msgIdx) { const chat = chats.find(function(c) { return c.id === chatId; }); if (!chat || isSending) return; let uIdx = -1; for (let i = msgIdx - 1; i >= 0; i--) { if (chat.messages[i].role === 'user') { uIdx = i; break; } } if (uIdx === -1) return; const userMsg = chat.messages[uIdx]; chat.messages.splice(msgIdx, 1); saveChats(); renderMessages(); triggerResponse(chat, userMsg); }
-function saveEditedMessage() { if (editingMessageIdx < 0) return; const chat = chats.find(function(c) { return c.id === activeChatId; }); if (!chat) return; const newText = document.getElementById('editMessageInput').value.trim(); if (!newText) return showToast('Required'); const msg = chat.messages[editingMessageIdx]; msg.content = newText; msg.edited = true; if (chat.messages[editingMessageIdx + 1] && chat.messages[editingMessageIdx + 1].role === 'ai') chat.messages.splice(editingMessageIdx + 1, 1); closeModal('editMessageModal'); editingMessageIdx = -1; saveChats(); renderMessages(); triggerResponse(chat, msg); }
-function confirmDeleteMessage() { if (deletingMessageIdx < 0) return; const chat = chats.find(function(c) { return c.id === activeChatId; }); if (!chat) return; chat.messages.splice(deletingMessageIdx, 1); closeModal('deleteMessageModal'); deletingMessageIdx = -1; saveChats(); renderMessages(); showToast('🗑️ Deleted'); }
-window.handleCopyMessage = handleCopyMessage; window.handleShareMessage = handleShareMessage; window.handleEditMessage = handleEditMessage; window.handleDeleteMessage = handleDeleteMessage; window.handleRegenerateMessage = handleRegenerateMessage; window.saveEditedMessage = saveEditedMessage; window.confirmDeleteMessage = confirmDeleteMessage;
-
-// ============ AI RESPONSE ============
-async function tryDeepSeekFallback(userText, chatHistory, signal) {
-  try {
-    const dsKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || ENV_DEEPSEEK_KEY;
-    if (!dsKey) return { success: false };
-    const messages = [{ role: 'system', content: SYSTEM_PROMPT }];
-    (chatHistory || []).slice(-6).forEach(function(m) { messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: (m.content || '').slice(0, 6000) }); });
-    messages.push({ role: 'user', content: userText });
-    const opts = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + dsKey }, body: JSON.stringify({ model: 'deepseek-chat', messages: messages, max_tokens: 2000, temperature: 0.7 }) };
-    if (signal) opts.signal = signal;
-    const res = await fetch('https://api.deepseek.com/v1/chat/completions', opts);
-    if (!res.ok) return { success: false };
-    const data = await res.json();
-    const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-    return reply ? { success: true, reply: reply } : { success: false };
-  } catch (e) { return { success: false }; }
-}
-async function sendMessageWithFallback(userText, chatHistory, signal) {
-  chatHistory = chatHistory || [];
-  const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
-  const model = localStorage.getItem('wk_model') || 'gemini-3.5-flash';
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey;
-  const now = new Date();
-  const dateStr = now.toLocaleString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
-  let hijri = '';
-  try { hijri = new Intl.DateTimeFormat('en-TN-u-ca-islamic', { day:'numeric', month:'long', year:'numeric' }).format(now); } catch(e) {}
-  const finalPrompt = '[Today is ' + dateStr + (hijri ? '. Hijri: ' + hijri : '') + '.]\n\nUser: ' + userText;
-  let attempts = 0;
-  while (attempts < 2) {
-    attempts++;
-    try {
-      const contents = [];
-      chatHistory.slice(-6).forEach(function(m) { contents.push({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: (m.content || '').slice(0, 6000) }] }); });
-      contents.push({ role: 'user', parts: [{ text: finalPrompt.slice(0, 25000) }] });
-      const fetchOpts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents: contents }) };
-      if (signal) fetchOpts.signal = signal;
-      const response = await fetch(url, fetchOpts);
-      if (!response.ok) { if (response.status === 429 || response.status >= 500) { await new Promise(function(r) { return setTimeout(r, 200); }); continue; } throw new Error('HTTP ' + response.status); }
-      const data = await response.json();
-      const reply = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
-      if (!reply) throw new Error('Empty');
-      return { success: true, reply: reply };
-    } catch (err) {
-      if (err.name === 'AbortError') throw err;
-      if (attempts >= 2) { const fb = await tryDeepSeekFallback(userText, chatHistory, signal); if (fb.success) return fb; return { success: true, reply: 'Ranka ya dade! I received: "' + userText + '". 👑' }; }
-      await new Promise(function(r) { return setTimeout(r, 200); });
-    }
-  }
-}
-window.sendMessageWithFallback = sendMessageWithFallback;
-  
 /* =========================================================
    WISE KING AI 👑
    RELIABLE MULTI-MODEL FALLBACK ENGINE
@@ -3966,7 +3856,7 @@ function sendMessage(){
   } finally { setTimeout(() => { __sendLock = false; }, 0); }
 }
 window.sendMessage = sendMessage;
-  
+
 async function triggerResponse(chat, userMsg) {
   isSending = true;
   const btn = document.getElementById('sendBtn');
@@ -4080,7 +3970,5 @@ setTimeout(setupProfileButton, 1500);
 </body>
 </html>
 
+
   
-
-
-
