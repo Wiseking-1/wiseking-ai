@@ -755,23 +755,23 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
-<!-- POPUP MENUS -->
+<!-- POPUP MENU -->
 <div class="popup-menu" id="chatPopupMenu">
-  <button class="popup-menu-item" id="chatPinBtn" onclick="togglePinCurrentChat()"><i class="fas fa-thumbtack"></i> <span id="chatPinLabel">Pin chat</span></button>
+  <button class="popup-menu-item pin-item" id="chatPinBtn" onclick="togglePinCurrentChat()"><i class="fas fa-thumbtack"></i> <span id="chatPinLabel">Pin chat</span></button>
   <button class="popup-menu-item" onclick="renameCurrentChat()"><i class="fas fa-pen"></i> Rename</button>
   <button class="popup-menu-item" onclick="deleteCurrentChat()"><i class="fas fa-trash"></i> Delete</button>
   <button class="popup-menu-item" onclick="shareCurrentChat()"><i class="fas fa-share"></i> Share</button>
 </div>
 
+<!-- SHARE POPUP -->
 <div id="sharePopup">
   <div class="share-card">
-    <div class="share-head">
-      <div class="share-title"><i class="fas fa-share-nodes"></i> Share to</div>
-      <button class="share-close" onclick="closeSharePopup()"><i class="fas fa-times"></i></button>
-    </div>
+    <div class="share-head"><div class="share-title"><i class="fas fa-share-nodes"></i> Share to</div><button class="share-close" aria-label="Close share" onclick="closeSharePopup()"><i class="fas fa-times"></i></button></div>
     <div class="share-grid">
       <button class="share-platform" onclick="shareTo('whatsapp')"><div class="sp-icon sp-whatsapp"><i class="fab fa-whatsapp"></i></div><div class="sp-name">WhatsApp</div></button>
       <button class="share-platform" onclick="shareTo('facebook')"><div class="sp-icon sp-facebook"><i class="fab fa-facebook-f"></i></div><div class="sp-name">Facebook</div></button>
+      <button class="share-platform" onclick="shareTo('tiktok')"><div class="sp-icon sp-tiktok"><i class="fab fa-tiktok"></i></div><div class="sp-name">TikTok</div></button>
+      <button class="share-platform" onclick="shareTo('instagram')"><div class="sp-icon sp-instagram"><i class="fab fa-instagram"></i></div><div class="sp-name">Instagram</div></button>
       <button class="share-platform" onclick="shareTo('telegram')"><div class="sp-icon sp-telegram"><i class="fab fa-telegram-plane"></i></div><div class="sp-name">Telegram</div></button>
       <button class="share-platform" onclick="shareTo('x')"><div class="sp-icon sp-x"><i class="fab fa-x-twitter"></i></div><div class="sp-name">X</div></button>
     </div>
@@ -780,388 +780,95 @@ window.__wkCodeBlocks = {};
 </div>
 
 <!-- MODALS -->
-<div class="modal-bg" id="signOutModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">⚠️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px">Sign out?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">Your session will close.</p><div class="modal-actions" style="justify-content:center;gap:12px"><button class="btn ghost" onclick="closeModal('signOutModal')">Cancel</button><button class="btn danger" onclick="confirmSignOut()">Sign Out</button></div></div></div>
-
-<div class="modal-bg" id="deleteChatModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px">Delete chat?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px"><button class="btn ghost" onclick="closeModal('deleteChatModal')">Cancel</button><button class="btn danger" onclick="confirmDeleteChat()">Delete</button></div></div></div>
-
+<div class="modal-bg" id="editMessageModal"><div class="modal" style="max-width:520px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Edit message</div><button class="modal-close" onclick="closeModal('editMessageModal')"><i class="fas fa-times"></i></button></div><textarea class="input-field" id="editMessageInput" rows="4" style="min-height:120px;resize:vertical"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('editMessageModal')">Cancel</button><button class="btn accent" onclick="saveEditedMessage()"><i class="fas fa-check"></i> Save & Regenerate</button></div></div></div>
 <div class="modal-bg" id="renameChatModal"><div class="modal" style="max-width:420px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Rename chat</div><button class="modal-close" onclick="closeModal('renameChatModal')"><i class="fas fa-times"></i></button></div><input type="text" class="input-field" id="renameChatInput" placeholder="Enter new name" maxlength="60"><div class="modal-actions"><button class="btn ghost" onclick="closeModal('renameChatModal')">Cancel</button><button class="btn accent" onclick="saveRenamedChat()"><i class="fas fa-check"></i> Save</button></div></div></div>
+<div class="modal-bg" id="deleteChatModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Delete this chat?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('deleteChatModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmDeleteChat()">Delete</button></div></div></div>
+<div class="modal-bg" id="deleteMessageModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Delete this message?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('deleteMessageModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmDeleteMessage()">Delete</button></div></div></div>
+<div class="modal-bg" id="dislikeModal"><div class="modal" style="max-width:400px"><div class="modal-head"><div class="modal-title"><i class="fas fa-thumbs-down"></i> Tell us more</div><button class="modal-close" onclick="closeModal('dislikeModal')"><i class="fas fa-times"></i></button></div><textarea class="input-field" id="dislikeFeedbackInput" rows="3" placeholder="Type your feedback..." style="min-height:80px;resize:vertical;margin-bottom:0"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('dislikeModal')">Cancel</button><button class="btn accent" onclick="submitDislikeFeedback()"><i class="fas fa-paper-plane"></i> Submit</button></div></div></div>
+<div class="modal-bg" id="signOutModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">⚠️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Sign out?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">Your sync session will be closed on this device.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('signOutModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmSignOut()">Sign Out</button></div></div></div>
+<div class="modal-bg" id="vaultModal"><div class="modal"><div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Permanent locked memories the AI will never forget.</p><div class="settings-card" style="margin-bottom:16px"><textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim Abdullahi..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea><button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock this memory</button></div><div id="vaultList"></div><div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div></div></div>
 
-<div class="modal-bg" id="editMessageModal"><div class="modal" style="max-width:520px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Edit message</div><button class="modal-close" onclick="closeModal('editMessageModal')"><i class="fas fa-times"></i></button></div><textarea class="input-field" id="editMessageInput" rows="4" style="min-height:120px;resize:vertical"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('editMessageModal')">Cancel</button><button class="btn accent" onclick="saveEditedMessage()"><i class="fas fa-check"></i> Save</button></div></div></div>
+<!-- CUSTOM PERSONA MODAL -->
+<div class="modal-bg" id="customPersonaModal">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title"><i class="fas fa-masks-theater"></i> Create Custom Persona</div><button class="modal-close" onclick="closeModal('customPersonaModal')"><i class="fas fa-times"></i></button></div>
+    <p class="modal-text">Give your AI a specific role, tone, and set of rules.</p>
+    <input type="text" class="input-field" id="customPersonaName" placeholder="Persona Name (e.g., Business Coach)" maxlength="30">
+    <textarea class="input-field" id="customPersonaPrompt" placeholder="Instructions (e.g., You are a strict business mentor...)" rows="4" style="resize:none; height:100px; font-family:inherit;"></textarea>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal('customPersonaModal')">Cancel</button><button class="btn accent" onclick="saveCustomPersona()">Save Persona</button></div>
+  </div>
+</div>
 
-<div class="modal-bg" id="deleteMessageModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px">Delete message?</div><div class="modal-actions" style="justify-content:center;gap:12px"><button class="btn ghost" onclick="closeModal('deleteMessageModal')">Cancel</button><button class="btn danger" onclick="confirmDeleteMessage()">Delete</button></div></div></div>
-
-<div class="modal-bg" id="vaultModal"><div class="modal"><div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Permanent memories the AI never forgets.</p><div class="settings-card" style="margin-bottom:16px"><textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea><button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock memory</button></div><div id="vaultList"></div><div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div></div></div>
-
+<!-- SETTINGS MODAL -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-cog"></i> Settings</div><button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-head">
+      <div class="modal-title"><i class="fas fa-cog"></i> Settings</div>
+      <button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button>
+    </div>
+
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-palette"></i> Appearance</div>
       <div class="settings-card">
-        <div class="toggle-row"><div class="toggle-label">Light Mode</div><div class="toggle-switch" id="lightModeToggle" onclick="toggleLightMode()"></div></div>
+        <div class="toggle-row">
+          <div class="toggle-label">Light Mode</div>
+          <div class="toggle-switch" id="lightModeToggle" onclick="toggleLightMode()"></div>
+        </div>
       </div>
     </div>
+
     <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys</div>
+      <div class="settings-group-title"><i class="fas fa-user"></i> Profile & Account</div>
       <div class="settings-card">
-        <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
-        <input type="password" class="input-field" id="deepseekKeyInput" placeholder="DeepSeek API key (optional fallback)" autocomplete="off">
-        <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off">
-        <input type="password" class="input-field" id="paystackKeyInput" placeholder="Paystack public key (optional)" autocomplete="off" style="margin-bottom:0">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar" style="width:52px;height:52px;font-size:20px" id="settingsAvatar">WK</div>
+          <div style="flex:1">
+            <div id="settingsUserEmail" style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">Not signed in</div>
+            <button class="btn accent" style="font-size:12px;padding:6px 12px" onclick="signInWithGoogle()"><i class="fab fa-google"></i> Link Google</button>
+          </div>
+        </div>
       </div>
     </div>
+
     <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
+      <div class="settings-group-title"><i class="fas fa-masks-theater"></i> AI Persona</div>
       <div class="settings-card">
-        <select class="input-field" id="modelSelect" style="margin-bottom:0">
-          <option value="gemini-3.5-flash">Gemini 3.5 Flash  Fastest & Smart Blazing ⚡</option>
-          <option value="gemini-3.1-flash">Gemini 3.8 Flash</option>
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+        <select class="input-field" id="personaSelect" style="margin-bottom:10px">
+          <option value="default">🤖 Wise King (Default)</option>
+          <option value="coder">💻 Strict Senior Developer</option>
+          <option value="teacher">🍎 Patient Teacher</option>
+          <option value="comedian">😂 Funny Nigerian Comedian</option>
         </select>
+        <button class="btn solid" style="width:100%; justify-content:center; font-size:12px;" onclick="openCustomPersonaModal()"><i class="fas fa-plus"></i> Create Custom Persona</button>
       </div>
     </div>
-    <div class="modal-actions" style="justify-content:space-between">
-      <button class="btn ghost" style="color:#f87171" onclick="closeModal('settingsModal'); setTimeout(() => askSignOut(), 150);"><i class="fas fa-sign-out-alt"></i> Sign out</button>
-      <button class="btn accent" onclick="saveSettings()">Save</button>
-    </div>
-  </div>
-</div>
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
-
-<!-- ============ EXTERNAL LIBS ============ -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
-<script src="https://js.paystack.co/v1/inline.js"></script>
-
-<!-- ============ CORE STATE + COPY FUNCTIONS ============ -->
-<script>
-// ============ COPY FUNCTIONS ============
-function fallbackCopy(text) {
-  try {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
-    document.body.appendChild(ta);
-    ta.select();
-    var ok = document.execCommand('copy');
-    ta.remove();
-    return !!ok;
-  } catch (e) { return false; }
-}
-function wkCopyToClipboard(text) {
-  return new Promise(function(resolve) {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(function() { resolve(true); }).catch(function() { resolve(fallbackCopy(text)); });
-      } else { resolve(fallbackCopy(text)); }
-    } catch (e) { resolve(fallbackCopy(text)); }
-  });
-}
-window.wkCopyToClipboard = wkCopyToClipboard;
-window.fallbackCopy = fallbackCopy;
-
-window.__wkCodeBlocks = window.__wkCodeBlocks || {};
-window.wkCopyCode = function(blockId, btn) {
-  var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || '';
-  if (!code) { if (typeof showToast === 'function') showToast('⚠️ Nothing to copy'); return; }
-  wkCopyToClipboard(code).then(function(ok) {
-    if (ok) {
-      var orig = btn.innerHTML;
-      btn.classList.add('copied');
-      btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-      setTimeout(function() { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
-      if (typeof showToast === 'function') showToast('📋 Code copied!');
-    } else { if (typeof showToast === 'function') showToast('⚠️ Copy failed'); }
-  });
-};
-window.wkDownloadCode = function(blockId, filename) {
-  var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || '';
-  if (!code) { if (typeof showToast === 'function') showToast('⚠️ Nothing to download'); return; }
-  try {
-    var blob = new Blob([code], { type: 'text/plain' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-    if (typeof showToast === 'function') showToast('⬇️ Downloaded!');
-  } catch(e) { if (typeof showToast === 'function') showToast('⚠️ Download failed'); }
-};
-
-// ============ SYNTAX HIGHLIGHTING ============
-function highlightCodeBlocks() {
-  if (typeof Prism === 'undefined') return;
-  document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(function(block) {
-    try { Prism.highlightElement(block); } catch(e) {}
-  });
-}
-window.highlightCodeBlocks = highlightCodeBlocks;
-</script>
-
-<!-- ============ FIREBASE ============ -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-  import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU",
-    authDomain: "wise-king-ai-259fc.firebaseapp.com",
-    projectId: "wise-king-ai-259fc",
-    storageBucket: "wise-king-ai-259fc.firebasestorage.app",
-    messagingSenderId: "19851699752",
-    appId: "1:19851699752:web:6735280bf59561e8ffb71d"
-  };
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  setPersistence(auth, browserLocalPersistence).catch(function() {});
-
-  window.WK_CLOUD = {
-    async loadUserData(uid) {
-      try { const ref = doc(db, 'users', uid); const snap = await getDoc(ref); return snap.exists() ? snap.data() : null; } catch (e) { return null; }
-    },
-    async saveUserData(uid, data) {
-      try { await setDoc(doc(db, 'users', uid), Object.assign({}, data, { updatedAt: serverTimestamp() }), { merge: true }); return true; } catch (e) { return false; }
-    }
-  };
-
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      localStorage.setItem('wk_logged_in', '1');
-      localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
-      localStorage.setItem('wk_user_email', user.email || '');
-      localStorage.setItem('wk_user_uid', user.uid);
-      localStorage.removeItem('wk_guest_mode');
-      if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
-
-      const cloud = await window.WK_CLOUD.loadUserData(user.uid);
-      if (cloud) {
-        if (Array.isArray(cloud.chats)) { localStorage.setItem('wk_chats', JSON.stringify(cloud.chats)); try { chats = cloud.chats; } catch(e) {} }
-        if (Array.isArray(cloud.vault)) localStorage.setItem('wk_vault', JSON.stringify(cloud.vault));
-        if (Array.isArray(cloud.memory)) localStorage.setItem('wk_cross_memory', JSON.stringify(cloud.memory));
-        if (Array.isArray(cloud.library)) localStorage.setItem('wk_library', JSON.stringify(cloud.library));
-      }
-
-      if (typeof unlockApp === 'function') unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
-      if (typeof loadChatsFromLocalStorage === 'function') loadChatsFromLocalStorage();
-      setTimeout(() => {
-        activeChatId = null;
-        if (typeof renderMessages === 'function') renderMessages();
-      }, 300);
-    }
-  });
-
-  window.signInWithGoogle = function() {
-    signInWithPopup(auth, provider).then(function(result) {
-      const user = result.user;
-      localStorage.setItem('wk_logged_in', '1');
-      localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
-      localStorage.setItem('wk_user_email', user.email || '');
-      localStorage.setItem('wk_user_uid', user.uid);
-      localStorage.removeItem('wk_guest_mode');
-      window.showToast('Welcome, ' + (user.displayName || 'Wise King User') + '! 🎉');
-    }).catch(function(error) {
-      if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
-      if (typeof showAuthError === 'function') showAuthError("Login failed: " + error.message);
-    });
-  };
-
-  window.emailSignIn = function() {
-    const email = document.getElementById('signInEmail').value.trim();
-    const password = document.getElementById('signInPassword').value.trim();
-    if (!email || !password) return showAuthError("Please enter both email and password.");
-    const btn = document.getElementById('signInBtn'); const orig = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
-    signInWithEmailAndPassword(auth, email, password).then(function(uc) {
-      const user = uc.user;
-      localStorage.setItem('wk_logged_in', '1');
-      localStorage.setItem('wk_user_name', user.displayName || email.split('@')[0]);
-      localStorage.setItem('wk_user_email', user.email);
-      localStorage.setItem('wk_user_uid', user.uid);
-      localStorage.removeItem('wk_guest_mode');
-      window.showToast('Welcome back! 🎉');
-    }).catch(function(error) {
-      let msg = "Login failed. ";
-      if (error.code === 'auth/user-not-found') msg = "No account found.";
-      else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
-      else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
-      else msg += error.message;
-      showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-    });
-  };
-
-  window.emailSignUp = function() {
-    const name = document.getElementById('signUpName').value.trim();
-    const email = document.getElementById('signUpEmail').value.trim();
-    const password = document.getElementById('signUpPassword').value.trim();
-    if (!name || !email || !password) return showAuthError("Please fill in all fields.");
-    if (password.length < 6) return showAuthError("Password must be at least 6 characters.");
-    const btn = document.getElementById('signUpBtn'); const orig = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
-    createUserWithEmailAndPassword(auth, email, password).then(function(uc) {
-      const user = uc.user;
-      localStorage.setItem('wk_logged_in', '1');
-      localStorage.setItem('wk_user_name', name);
-      localStorage.setItem('wk_user_email', user.email);
-      localStorage.setItem('wk_user_uid', user.uid);
-      localStorage.removeItem('wk_guest_mode');
-      window.showToast('Account created! Welcome, ' + name + ' 🎉');
-    }).catch(function(error) {
-      let msg = "Sign up failed. ";
-      if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
-      else if (error.code === 'auth/weak-password') msg = "Password too weak.";
-      else msg += error.message;
-      showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-    });
-  };
-
-  window.sendPasswordReset = function() {
-    const email = document.getElementById('resetEmail').value.trim();
-    if (!email) return showAuthError("Please enter your email.");
-    const btn = document.getElementById('resetBtn'); const orig = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    sendPasswordResetEmail(auth, email).then(function() { showAuthSuccess("Reset email sent!"); btn.disabled = false; btn.innerHTML = orig; }).catch(function(error) { showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
-  };
-
-  window.addAnotherAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(function() { window.signInWithGoogle(); }, 80); };
-  window.switchAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(function() { window.signInWithGoogle(); }, 80); };
-
-  window.askSignOut = function() {
-    closeTopProfileMenu();
-    const m = document.getElementById('settingsModal'); if (m) m.classList.remove('show');
-    try { closeSidebar(); } catch(e) {}
-    setTimeout(function() { const sm = document.getElementById('signOutModal'); if (sm) { sm.classList.add('show'); sm.style.zIndex = '99999'; } }, 100);
-  };
-
-  window.confirmSignOut = function() {
-    document.getElementById('signOutModal').classList.remove('show');
-    window.showToast('Signing out... 👋');
-    signOut(auth).then(function() {
-      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_library'].forEach(function(k) { localStorage.removeItem(k); });
-      try { sessionStorage.clear(); } catch(e) {}
-      if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen();
-    }).catch(function() { if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen(); });
-  };
-
-  window.forceShowLoginScreen = function() {
-    const ls = document.getElementById('loginScreen');
-    const ma = document.getElementById('mainApp');
-    if (ma) { ma.style.opacity = '0'; ma.style.display = 'none'; }
-    if (ls) { ls.classList.remove('hidden'); ls.style.display = 'flex'; ls.style.opacity = '1'; ls.style.pointerEvents = 'auto'; }
-    ['signInEmail','signInPassword','signUpName','signUpEmail','signUpPassword','resetEmail'].forEach(function(id) { const el = document.getElementById(id); if (el) el.value = ''; });
-    const ae = document.getElementById('authError'); if (ae) ae.classList.remove('show');
-    const as = document.getElementById('authSuccess'); if (as) as.classList.remove('show');
-    try { chats = []; activeChatId = null; } catch(e) {}
-    try { renderChats(); renderMessages(); } catch(e) {}
-    try { switchAuthTab('signin'); } catch(e) {}
-  };
-
-  window.openWallet = function() {
-    closeTopProfileMenu();
-    const plan = localStorage.getItem('wk_plan') || 'Free';
-    const credits = localStorage.getItem('wk_credits') || '0';
-    const html = '<div style="text-align:center;margin-bottom:14px"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase">Current Plan</div><div style="font-size:18px;font-weight:700;color:var(--accent-hover)">' + plan + '</div></div>' +
-      '<div style="text-align:center;margin-bottom:14px"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase">Credits</div><div style="font-size:18px;font-weight:700;color:var(--accent-hover)">' + credits + '</div></div>';
-    showGenericModal('walletModal', '<i class="fas fa-wallet"></i> Wallet', html);
-  };
-
-  window.openManageAccount = function() {
-    closeTopProfileMenu();
-    const name = localStorage.getItem('wk_user_name') || 'Not set';
-    const email = localStorage.getItem('wk_user_email') || 'Not signed in';
-    const plan = localStorage.getItem('wk_plan') || 'Free';
-    const joined = localStorage.getItem('wk_joined') || new Date().toLocaleDateString();
-    const html = '<div class="settings-card"><div class="toggle-row"><div class="toggle-label">Name</div><div style="color:var(--text-secondary)">' + (window.escapeHtml ? escapeHtml(name) : name) + '</div></div>' +
-      '<div class="toggle-row"><div class="toggle-label">Email</div><div style="color:var(--text-secondary)">' + (window.escapeHtml ? escapeHtml(email) : email) + '</div></div>' +
-      '<div class="toggle-row"><div class="toggle-label">Plan</div><div style="color:var(--text-secondary)">' + plan + '</div></div>' +
-      '<div class="toggle-row"><div class="toggle-label">Joined</div><div style="color:var(--text-secondary)">' + joined + '</div></div></div>';
-    showGenericModal('accountModal', '<i class="fas fa-user"></i> Manage Account', html);
-  };
-
-  window.showGenericModal = function(id, title, html) {
-    let m = document.getElementById(id);
-    if (!m) {
-      m = document.createElement('div');
-      m.className = 'modal-bg';
-      m.id = id;
-      m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('show'); });
-      document.body.appendChild(m);
-    }
-    m.innerHTML = '<div class="modal"><div class="modal-head"><div class="modal-title">' + title + '</div><button class="modal-close" onclick="closeModal(\'' + id + '\')"><i class="fas fa-times"></i></button></div>' + html + '</div>';
-    m.classList.add('show');
-  };
-</script>
-
-<!-- ============ MAIN APP LOGIC ============ -->
-<script>
-const ENV_GEMINI_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
-const ENV_DEEPSEEK_KEY = (typeof window.__WK_ENV__ !== 'undefined' && window.__WK_ENV__ && window.__WK_ENV__.DEEPSEEK_API_KEY) ? window.__WK_ENV__.DEEPSEEK_API_KEY : '';;
-<!-- POPUP MENUS -->
-<div class="popup-menu" id="chatPopupMenu">
-  <button class="popup-menu-item" id="chatPinBtn" onclick="togglePinCurrentChat()"><i class="fas fa-thumbtack"></i> <span id="chatPinLabel">Pin chat</span></button>
-  <button class="popup-menu-item" onclick="renameCurrentChat()"><i class="fas fa-pen"></i> Rename</button>
-  <button class="popup-menu-item" onclick="deleteCurrentChat()"><i class="fas fa-trash"></i> Delete</button>
-  <button class="popup-menu-item" onclick="shareCurrentChat()"><i class="fas fa-share"></i> Share</button>
-</div>
-
-<div id="sharePopup">
-  <div class="share-card">
-    <div class="share-head">
-      <div class="share-title"><i class="fas fa-share-nodes"></i> Share to</div>
-      <button class="share-close" onclick="closeSharePopup()"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="share-grid">
-      <button class="share-platform" onclick="shareTo('whatsapp')"><div class="sp-icon sp-whatsapp"><i class="fab fa-whatsapp"></i></div><div class="sp-name">WhatsApp</div></button>
-      <button class="share-platform" onclick="shareTo('facebook')"><div class="sp-icon sp-facebook"><i class="fab fa-facebook-f"></i></div><div class="sp-name">Facebook</div></button>
-      <button class="share-platform" onclick="shareTo('telegram')"><div class="sp-icon sp-telegram"><i class="fab fa-telegram-plane"></i></div><div class="sp-name">Telegram</div></button>
-      <button class="share-platform" onclick="shareTo('x')"><div class="sp-icon sp-x"><i class="fab fa-x-twitter"></i></div><div class="sp-name">X</div></button>
-    </div>
-    <button class="share-cancel" onclick="closeSharePopup()">Cancel</button>
-  </div>
-</div>
-
-<!-- MODALS -->
-<div class="modal-bg" id="signOutModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">⚠️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px">Sign out?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">Your session will close.</p><div class="modal-actions" style="justify-content:center;gap:12px"><button class="btn ghost" onclick="closeModal('signOutModal')">Cancel</button><button class="btn danger" onclick="confirmSignOut()">Sign Out</button></div></div></div>
-
-<div class="modal-bg" id="deleteChatModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px">Delete chat?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px"><button class="btn ghost" onclick="closeModal('deleteChatModal')">Cancel</button><button class="btn danger" onclick="confirmDeleteChat()">Delete</button></div></div></div>
-
-<div class="modal-bg" id="renameChatModal"><div class="modal" style="max-width:420px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Rename chat</div><button class="modal-close" onclick="closeModal('renameChatModal')"><i class="fas fa-times"></i></button></div><input type="text" class="input-field" id="renameChatInput" placeholder="Enter new name" maxlength="60"><div class="modal-actions"><button class="btn ghost" onclick="closeModal('renameChatModal')">Cancel</button><button class="btn accent" onclick="saveRenamedChat()"><i class="fas fa-check"></i> Save</button></div></div></div>
-
-<div class="modal-bg" id="editMessageModal"><div class="modal" style="max-width:520px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Edit message</div><button class="modal-close" onclick="closeModal('editMessageModal')"><i class="fas fa-times"></i></button></div><textarea class="input-field" id="editMessageInput" rows="4" style="min-height:120px;resize:vertical"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('editMessageModal')">Cancel</button><button class="btn accent" onclick="saveEditedMessage()"><i class="fas fa-check"></i> Save</button></div></div></div>
-
-<div class="modal-bg" id="deleteMessageModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px">Delete message?</div><div class="modal-actions" style="justify-content:center;gap:12px"><button class="btn ghost" onclick="closeModal('deleteMessageModal')">Cancel</button><button class="btn danger" onclick="confirmDeleteMessage()">Delete</button></div></div></div>
-
-<div class="modal-bg" id="vaultModal"><div class="modal"><div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Permanent memories the AI never forgets.</p><div class="settings-card" style="margin-bottom:16px"><textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea><button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock memory</button></div><div id="vaultList"></div><div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div></div></div>
-
-<div class="modal-bg" id="settingsModal">
-  <div class="modal">
-    <div class="modal-head"><div class="modal-title"><i class="fas fa-cog"></i> Settings</div><button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button></div>
     <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-palette"></i> Appearance</div>
+      <div class="settings-group-title"><i class="fas fa-sliders-h"></i> Features</div>
       <div class="settings-card">
-        <div class="toggle-row"><div class="toggle-label">Light Mode</div><div class="toggle-switch" id="lightModeToggle" onclick="toggleLightMode()"></div></div>
+        <div class="toggle-row">
+          <div class="toggle-label">Enable Web Search</div>
+          <div class="toggle-switch on" id="webSearchToggle" onclick="toggleWebSearchSetting()"></div>
+        </div>
+        <div style="height:1px;background:var(--border-subtle);margin:10px 0"></div>
+        <div class="toggle-row">
+          <div class="toggle-label">Enable Cross-Chat Memory</div>
+          <div class="toggle-switch on" id="memoryToggle" onclick="toggleMemorySetting()"></div>
+        </div>
+        <div style="height:1px;background:var(--border-subtle);margin:10px 0"></div>
+        <div class="toggle-row">
+          <div class="toggle-label">Enable Streaming</div>
+          <div class="toggle-switch on" id="streamingToggle" onclick="toggleStreamingSetting()"></div>
+        </div>
       </div>
     </div>
+
     <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys</div>
+      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys (optional)</div>
       <div class="settings-card">
         <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
         <input type="password" class="input-field" id="deepseekKeyInput" placeholder="DeepSeek API key (optional fallback)" autocomplete="off">
-        <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off">
-        <input type="password" class="input-field" id="paystackKeyInput" placeholder="Paystack public key (optional)" autocomplete="off" style="margin-bottom:0">
+        <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off" style="margin-bottom:0">
       </div>
     </div>
     <div class="settings-group">
@@ -3709,7 +3416,7 @@ async function tryDeepSeekFallback(userText, chatHistory, signal) {
 async function sendMessageWithFallback(userText, chatHistory, signal) {
   chatHistory = chatHistory || [];
   const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
-  const model = localStorage.getItem('wk_model') || 'gemini-2.5-flash';
+  const model = localStorage.getItem('wk_model') || 'gemini-3.5-flash';
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey;
   const now = new Date();
   const dateStr = now.toLocaleString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
@@ -3739,7 +3446,527 @@ async function sendMessageWithFallback(userText, chatHistory, signal) {
   }
 }
 window.sendMessageWithFallback = sendMessageWithFallback;
+  
+/* =========================================================
+   WISE KING AI 👑
+   RELIABLE MULTI-MODEL FALLBACK ENGINE
+   Preserves existing memory, persona and attachment systems.
+   ========================================================= */
 
+async function sendMessageWithFallback(userText, chatHistory, signal) {
+
+  if (!__canCallApi()) {
+    return {
+      success: false,
+      error: 'Slow down — sending too fast.'
+    };
+  }
+
+  if (typeof userText !== 'string' || !userText.trim()) {
+    return { success: false, error: 'Please enter a message.' };
+  }
+
+  chatHistory = Array.isArray(chatHistory) ? chatHistory : [];
+
+  if (signal?.aborted) {
+    throw new DOMException('Request cancelled', 'AbortError');
+  }
+
+  // 1. API KEYS
+  const apiKey =
+    (localStorage.getItem('wk_api_key') || '').trim() ||
+    (typeof ENV_GEMINI_KEY === 'string' ? ENV_GEMINI_KEY.trim() : '');
+
+  const deepseekKey =
+    (localStorage.getItem('wk_deepseek_key') || '').trim() ||
+    (typeof ENV_DEEPSEEK_KEY === 'string'
+      ? ENV_DEEPSEEK_KEY.trim()
+      : '');
+
+  // 2. MODEL QUEUE — stable documented IDs
+  const modelQueue = [
+    'gemini-3.8-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3-flash-preview'
+  ];
+
+  // 3. REQUEST CLASSIFICATION
+  const needsWeb = Boolean(
+    window.searchMode ||
+    /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText)
+  );
+
+  // 4. DATE AND TIME
+  const now = new Date().toLocaleString('en-NG', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+
+  // 5. MEMORY
+  const memoryBlock = getMemoryEnabled()
+    ? buildMemoryContext()
+    : '';
+
+  // 6. PERSONA
+  const activePersona =
+    localStorage.getItem('wk_persona') || 'default';
+
+  let personaBlock = PERSONAS[activePersona] || '';
+
+  if (
+    activePersona.startsWith('custom_') &&
+    customPersonas[activePersona]
+  ) {
+    personaBlock =
+      `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  }
+
+  const systemText =
+    SYSTEM_PROMPT +
+    personaBlock +
+    (memoryBlock ? '\n\n' + memoryBlock : '');
+
+  // 7. PREVENT DUPLICATE CURRENT USER MESSAGE
+  // If the caller already appended the current message to history,
+  // remove it from history and send it exactly once below.
+
+  const history = [...chatHistory];
+  const lastMsg = history[history.length - 1];
+
+  const currentAlreadyInHistory =
+    lastMsg?.role === 'user' &&
+    lastMsg.content === userText;
+
+  const currentAttachments =
+    currentAlreadyInHistory && Array.isArray(lastMsg.attachments)
+      ? lastMsg.attachments
+      : [];
+
+  if (currentAlreadyInHistory) {
+    history.pop();
+  }
+
+  // 8. BUILD GEMINI CONTENTS
+  const contents = [];
+
+  history.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
+
+    if (!m || !['user', 'assistant', 'model'].includes(m.role)) {
+      return;
+    }
+
+    const role = m.role === 'user' ? 'user' : 'model';
+
+    const parts = [{
+      text: String(m.content || '').slice(0, 6000)
+    }];
+
+    if (role === 'user' && Array.isArray(m.attachments)) {
+      m.attachments.forEach(att => {
+
+        if (att.type === 'image' && att.dataUrl) {
+          const parsed = parseDataUrl(att.dataUrl);
+
+          if (parsed) {
+            parts.push({
+              inlineData: {
+                mimeType: parsed.mime,
+                data: parsed.base64
+              }
+            });
+          }
+
+        } else if (att.text) {
+          parts.push({
+            text:
+              '\n[Attached: ' + (att.name || 'File') + ']\n' +
+              att.text.slice(0, 30000)
+          });
+        }
+      });
+    }
+
+    contents.push({ role, parts });
+  });
+
+  // 9. CURRENT MESSAGE AND ATTACHMENTS
+  const currentParts = [{
+    text: '[Today is ' + now + ']\n\nUser: ' + userText
+  }];
+
+  currentAttachments.forEach(att => {
+
+    if (att.type === 'image' && att.dataUrl) {
+      const parsed = parseDataUrl(att.dataUrl);
+
+      if (parsed) {
+        currentParts.push({
+          inlineData: {
+            mimeType: parsed.mime,
+            data: parsed.base64
+          }
+        });
+      }
+
+    } else if (att.text) {
+      currentParts.push({
+        text:
+          '\n[Attached: ' + (att.name || 'File') + ']\n' +
+          att.text.slice(0, 30000)
+      });
+    }
+  });
+
+  contents.push({
+    role: 'user',
+    parts: currentParts
+  });
+
+  // 10. GENERATION SETTINGS
+  const generationConfig = {
+    maxOutputTokens: 8192,
+    temperature: 0.7,
+    topP: 0.95
+  };
+
+  const buildBody = (targetContents, enableSearch = needsWeb) => {
+
+    const payload = {
+      systemInstruction: {
+        parts: [{ text: systemText }]
+      },
+      contents: targetContents,
+      generationConfig
+    };
+
+    if (enableSearch) {
+      payload.tools = [{ googleSearch: {} }];
+    }
+
+    return payload;
+  };
+
+  // 11. RESPONSE EXTRACTION
+  const extractText = data =>
+    (data?.candidates?.[0]?.content?.parts || [])
+      .map(p => p.text || '')
+      .join('')
+      .trim();
+
+  // 12. ABORTABLE WAIT
+  const wait = (ms) => new Promise((resolve, reject) => {
+
+    if (signal?.aborted) {
+      reject(new DOMException('Request cancelled', 'AbortError'));
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+
+    function onAbort() {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      reject(new DOMException('Request cancelled', 'AbortError'));
+    }
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+
+  // 13. ERROR CLASSIFICATION
+  function isTemporaryError(status) {
+    return [
+      408, 425, 429, 500, 502, 503, 504
+    ].includes(status);
+  }
+
+  // 14. DEEPSEEK FALLBACK
+  async function tryDeepSeek(originalError) {
+
+    if (!deepseekKey) {
+      return {
+        success: false,
+        error: originalError +
+          ' | DeepSeek API key is not configured.'
+      };
+    }
+
+    if (signal?.aborted) {
+      throw new DOMException('Request cancelled', 'AbortError');
+    }
+
+    try {
+
+      // Uses your existing DeepSeek helper.
+      // It must convert Gemini inlineData parts to DeepSeek's
+      // supported image format when images are attached.
+
+      const result = await callDeepSeekFallback({
+        deepseekKey,
+        systemText,
+        contents,
+        signal,
+        needsWeb
+      });
+
+      if (result?.success && result.reply?.trim()) {
+        return {
+          success: true,
+          reply: result.reply.trim(),
+          provider: 'deepseek',
+          fallbackUsed: true,
+          webSearchRequested: needsWeb
+        };
+      }
+
+      return {
+        success: false,
+        error: originalError +
+          ' | DeepSeek failed: ' +
+          (result?.error || 'Empty response')
+      };
+
+    } catch (error) {
+
+      if (error.name === 'AbortError' || signal?.aborted) {
+        throw error;
+      }
+
+      return {
+        success: false,
+        error: originalError +
+          ' | DeepSeek failed: ' + error.message
+      };
+    }
+  }
+
+  // 15. CHECK GEMINI CONFIGURATION
+  if (!apiKey) {
+    return await tryDeepSeek(
+      'Gemini API key is missing.'
+    );
+  }
+
+  let lastGeminiError = 'All Gemini models are temporarily unavailable.';
+
+  // 16. AUTOMATIC GEMINI MODEL RECOVERY
+  for (const currentModel of modelQueue) {
+
+    if (signal?.aborted) {
+      throw new DOMException('Request cancelled', 'AbortError');
+    }
+
+    const url =
+      'https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(currentModel) +
+      ':generateContent';
+
+    // One retry for temporary failures per model.
+    for (let attempt = 0; attempt < 2; attempt++) {
+
+      try {
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(buildBody(contents)),
+          signal
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+
+          const status = response.status;
+
+          lastGeminiError =
+            data?.error?.message ||
+            'Gemini HTTP ' + status;
+
+          // Invalid credentials or permissions:
+          // do not waste time repeating the same request.
+          if (status === 401 || status === 403) {
+            return await tryDeepSeek(lastGeminiError);
+          }
+
+          // Retry temporary provider errors.
+          if (isTemporaryError(status)) {
+
+            if (attempt === 0) {
+              await wait(1000 * (attempt + 1));
+              continue;
+            }
+
+            break;
+          }
+
+          // 404 can mean this model is unavailable.
+          // Move to the next documented model.
+          if (status === 404) {
+            break;
+          }
+
+          // Other permanent request errors:
+          // move to the alternative provider.
+          return await tryDeepSeek(lastGeminiError);
+        }
+
+        const candidate = data?.candidates?.[0];
+        let reply = extractText(data);
+
+        if (!reply) {
+          lastGeminiError =
+            'Gemini returned an empty response from ' +
+            currentModel;
+          break;
+        }
+
+        const finishReason = candidate?.finishReason;
+
+        // 17. SAFE CONTINUATION
+        // Only continue when the provider explicitly reports
+        // that the output reached its token limit.
+
+        if (finishReason === 'MAX_TOKENS') {
+
+          try {
+
+            const continuationContents = [
+              ...contents,
+              {
+                role: 'model',
+                parts: [{ text: reply }]
+              },
+              {
+                role: 'user',
+                parts: [{
+                  text: 'Continue exactly where you stopped. Do not repeat previous content.'
+                }]
+              }
+            ];
+
+            const continuationResponse = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify(
+                buildBody(continuationContents, false)
+              ),
+              signal
+            });
+
+            if (continuationResponse.ok) {
+
+              const continuationData =
+                await continuationResponse.json();
+
+              const continuationText =
+                extractText(continuationData);
+
+              if (continuationText) {
+                reply += '\n' + continuationText;
+              } else {
+                lastGeminiError =
+                  'Response continuation returned empty text.';
+                break;
+              }
+
+            } else {
+              lastGeminiError =
+                'Gemini response continuation failed: HTTP ' +
+                continuationResponse.status;
+
+              break;
+            }
+
+          } catch (continuationError) {
+
+            if (
+              continuationError.name === 'AbortError' ||
+              signal?.aborted
+            ) {
+              throw continuationError;
+            }
+
+            lastGeminiError = continuationError.message;
+            break;
+          }
+        }
+
+        // 18. SUCCESS
+        return {
+          success: true,
+          reply,
+          provider: 'gemini',
+          model: currentModel,
+          fallbackUsed: false,
+          webSearchRequested: needsWeb,
+          incomplete: false
+        };
+
+      } catch (error) {
+
+        if (
+          error.name === 'AbortError' ||
+          signal?.aborted
+        ) {
+          throw error;
+        }
+
+        lastGeminiError =
+          error.message || 'Gemini network error';
+
+        // Network failures: try again, then next model.
+        if (attempt === 0) {
+          await wait(1000);
+          continue;
+        }
+
+        break;
+      }
+    }
+  }
+
+  // 19. ALL GEMINI MODELS FAILED
+  // Automatically switch to DeepSeek.
+  return await tryDeepSeek(lastGeminiError);
+}
+
+// 20. GLOBAL EXPORT
+window.sendMessageWithFallback = sendMessageWithFallback;
+
+let __sendLock = false;
+function sendMessage(){
+  if (__sendLock || isSending) return; __sendLock = true;
+  try {
+    const input = $('messageInput'); const text = input.value.trim(); if (!text && !uploadedFiles.length) return;
+    let chat = window.chats.find(c => c.id === window.activeChatId);
+    if (!chat){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now()}); window.activeChatId = id; chat = window.chats.find(c => c.id === id); }
+    if (chat.title === 'New chat' && text) chat.title = text.slice(0, 32);
+    const isImageReq = text.toLowerCase().includes('generate image') || text.toLowerCase().includes('create image') || text.toLowerCase().includes('draw ');
+    if (isImageReq && text.length > 15) { chat.messages.push({role:'user', content: text, createdAt: Date.now()}); input.value = ''; saveChats(); renderMessages(); const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(text)}?width=1024&height=1024&nologo=true`; const aiMsg = { role: 'ai', content: `Here is your generated image for: *"${text}"*`, imageUrl: imageUrl, createdAt: Date.now() }; chat.messages.push(aiMsg); saveChats(); renderMessages(); showToast('🎨 Generating image...'); return; }
+    const attachments = uploadedFiles.slice(); uploadedFiles = []; updatePreview();
+    const userMsg = {role:'user', content: text || '📎 Attachment', attachments, createdAt: Date.now()}; chat.messages.push(userMsg);
+    input.value = ''; input.style.height = 'auto';
+    if (thinkMode){ thinkMode = false; $('chipThink').classList.remove('active'); }
+    if (searchMode){ searchMode = false; $('chipSearch').classList.remove('active'); }
+    saveChats(); renderMessages(); triggerResponse(chat, userMsg);
+  } finally { setTimeout(() => { __sendLock = false; }, 0); }
+}
+window.sendMessage = sendMessage;
+  
 async function triggerResponse(chat, userMsg) {
   isSending = true;
   const btn = document.getElementById('sendBtn');
