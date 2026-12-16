@@ -428,6 +428,91 @@ window.WK_LOGO_INLINE = function(size){
   '</svg>';
 };
 window.__wkCodeBlocks = {};
+
+// ==========================================
+// FINAL OVERRIDE FIX — Ask AI + Green Checklist
+// ==========================================
+
+// 1. Override askAiToSearch so Search Web -> Ask AI works properly
+window.askAiToSearch = async function(query) {
+  const q = (query || '').trim();
+  if (!q) return showToast('⚠️ Please enter a search query');
+  const results = $('searchWebResults');
+  results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
+
+  const prevSearchMode = window.searchMode;
+  window.searchMode = true;
+
+  try {
+    const prompt = 'Search the web for: "' + q + '". Provide a clear summary of the latest facts, news, and details. Include source website names (e.g., BBC, Wikipedia, CNN) where this information is typically found.';
+    const res = await sendMessageWithFallback(prompt);
+    if (res && res.success) {
+      results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
+      highlightCodeBlocks();
+    } else {
+      results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res?.error || 'AI Failed to process.') + '</p><button class="btn accent" style="margin-top:10px" onclick="askAiToSearch(\'' + q.replace(/'/g, "\\'") + '\')"><i class="fas fa-sync-alt"></i> Try Again</button></div>';
+    }
+  } catch (err) {
+    results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(err.message || 'Network error') + '</p></div>';
+  } finally {
+    window.searchMode = prevSearchMode;
+  }
+};
+
+// 2. Force Green ✅ Checklist style into SYSTEM_PROMPT
+if (typeof SYSTEM_PROMPT !== 'undefined') {
+  window.SYSTEM_PROMPT = SYSTEM_PROMPT + `
+
+FORMATTING RULES:
+1. When listing features, checklists, completed items, or summaries, ALWAYS use green checkmarks like this:
+   - ✅ **Bold Title** — short description
+2. Use clear section headings (###) and bold text for emphasis.
+3. Use fenced code blocks with language tags for code.
+4. Use inline backticks for variables, files, and API endpoints.
+5. Keep explanations clear, structured, and professional like Google Gemini / ChatGPT.`;
+  }
+// ==========================================
+// FINAL OVERRIDE FIX — Ask AI + Green Checklist
+// ==========================================
+
+// 1. Override askAiToSearch so Search Web -> Ask AI works properly
+window.askAiToSearch = async function(query) {
+  const q = (query || '').trim();
+  if (!q) return showToast('⚠️ Please enter a search query');
+  const results = $('searchWebResults');
+  results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
+
+  const prevSearchMode = window.searchMode;
+  window.searchMode = true;
+
+  try {
+    const prompt = 'Search the web for: "' + q + '". Provide a clear summary of the latest facts, news, and details. Include source website names (e.g., BBC, Wikipedia, CNN) where this information is typically found.';
+    const res = await sendMessageWithFallback(prompt);
+    if (res && res.success) {
+      results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
+      highlightCodeBlocks();
+    } else {
+      results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res?.error || 'AI Failed to process.') + '</p><button class="btn accent" style="margin-top:10px" onclick="askAiToSearch(\'' + q.replace(/'/g, "\\'") + '\')"><i class="fas fa-sync-alt"></i> Try Again</button></div>';
+    }
+  } catch (err) {
+    results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(err.message || 'Network error') + '</p></div>';
+  } finally {
+    window.searchMode = prevSearchMode;
+  }
+};
+
+// 2. Force Green ✅ Checklist style into SYSTEM_PROMPT
+if (typeof SYSTEM_PROMPT !== 'undefined') {
+  window.SYSTEM_PROMPT = SYSTEM_PROMPT + `
+
+FORMATTING RULES:
+1. When listing features, checklists, completed items, or summaries, ALWAYS use green checkmarks like this:
+   - ✅ **Bold Title** — short description
+2. Use clear section headings (###) and bold text for emphasis.
+3. Use fenced code blocks with language tags for code.
+4. Use inline backticks for variables, files, and API endpoints.
+5. Keep explanations clear, structured, and professional like Google Gemini / ChatGPT.`;
+}
 </script>
 
 <!-- LOGIN SCREEN -->
@@ -1205,15 +1290,6 @@ languages, professions, and educational levels.
 Your intelligence must be demonstrated through
 the QUALITY of your results, not exaggerated claims.
 
-FORMATTING RULES:
-1. When listing completed features, checklists, or summaries, ALWAYS use green checkmarks like this:
-   - ✅ **Bold Title** — short description
-2. Use clear section headings (###) and bold text for emphasis.
-3. Always wrap code in fenced code blocks with the exact language tag (e.g. \`\`\`javascript ... \`\`\`).
-4. Use inline code formatting (backticks) for variables, file names, and API endpoints.
-5. Keep explanations clear, structured, and professional like Google Gemini / ChatGPT.
-6. Never say you are a generic AI model; always speak as Wise King AI.`;
-  
 CORE PRINCIPLES:
 
 ACCURACY over confidence.
@@ -3313,39 +3389,7 @@ function handleRegenerateMessage(msgIdx){ const chat = window.chats.find(c => c.
 function handleCopyMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; const text = c.messages[idx].content || ''; if (!text) return; navigator.clipboard.writeText(text).then(() => showToast('📋 Copied!')).catch(() => showToast('⚠️ Failed')); }
 function handleShareMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; currentShareTarget = {type:'message', text: c.messages[idx].content || ''}; openSharePopup(); }
 function handleEditMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx] || c.messages[idx].role !== 'user') return; editingMessageIdx = idx; $('editMessageInput').value = c.messages[idx].content || ''; $('editMessageModal').classList.add('show'); }
-function handleDeleteMessage(idx){ deletingMessageIdx = idx; $('deleteMessageModal').classList.add('show'); }
-function saveEditedMessage(){ if (editingMessageIdx < 0) return; const c = window.chats.find(x => x.id === window.activeChatId); if (!c) return; const newText = $('editMessageInput').value.trim(); if (!newText) return showToast('Message required'); const msg = c.messages[editingMessageIdx]; msg.content = newText; msg.edited = true; if (c.messages[editingMessageIdx+1]?.role === 'ai') c.messages.splice(editingMessageIdx+1, 1); closeModal('editMessageModal'); editingMessageIdx = -1; saveChats(); renderMessages(); triggerResponse(c, msg); }
-function confirmDeleteMessage(){ if (deletingMessageIdx < 0) return; const c = window.chats.find(x => x.id === window.activeChatId); if (!c) return; const msg = c.messages[deletingMessageIdx]; if (!msg){ closeModal('deleteMessageModal'); deletingMessageIdx = -1; return; } if (msg.role === 'user' && c.messages[deletingMessageIdx+1]?.role === 'ai') c.messages.splice(deletingMessageIdx, 2); else c.messages.splice(deletingMessageIdx, 1); closeModal('deleteMessageModal'); deletingMessageIdx = -1; saveChats(); renderMessages(); showToast('🗑️ Deleted'); }
-window.handleLikeMessage = handleLikeMessage; window.handleDislikeMessage = handleDislikeMessage; window.submitDislikeFeedback = submitDislikeFeedback; window.handleRegenerateMessage = handleRegenerateMessage; window.handleCopyMessage = handleCopyMessage; window.handleShareMessage = handleShareMessage; window.handleEditMessage = handleEditMessage; window.handleDeleteMessage = handleDeleteMessage; window.saveEditedMessage = saveEditedMessage;
 
-async function askAiToSearch(query) {
-  const q = (query || '').trim();
-  if (!q) return showToast('⚠️ Please enter a search query');
-  const results = $('searchWebResults');
-  results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
-
-  // Force searchMode ON temporarily so Gemini uses Google Search grounding
-  const prevSearchMode = window.searchMode;
-  window.searchMode = true;
-
-  try {
-    const prompt = 'Search the web for: "' + q + '". Provide a clear summary of the latest facts, news, and details. Include source website names (e.g., BBC, Wikipedia, CNN) where this information is typically found.';
-    const res = await sendMessageWithFallback(prompt);
-    if (res && res.success) {
-      results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
-      highlightCodeBlocks();
-    } else {
-      // If Gemini busy and no DeepSeek key, show a friendlier retry option
-      results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res?.error || 'AI Failed to process.') + '</p><button class="btn accent" style="margin-top:10px" onclick="askAiToSearch(\'' + q.replace(/'/g, "\\'") + '\')"><i class="fas fa-sync-alt"></i> Try Again</button></div>';
-    }
-  } catch (err) {
-    results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(err.message || 'Network error') + '</p></div>';
-  } finally {
-    window.searchMode = prevSearchMode;
-  }
-}
-window.askAiToSearch = askAiToSearch;
-  
 // ---- API ----
 function parseDataUrl(dataUrl){ try { const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); return m ? {mime: m[1], base64: m[2]} : null; } catch(e){ return null; } }
 function buildMemoryContext(){ const parts = []; if (vaultMemories.length){ parts.push('<USER_VAULT>'); vaultMemories.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</USER_VAULT>'); } if (crossChatMemory.length){ parts.push('<CROSS_CHAT_MEMORY>'); crossChatMemory.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</CROSS_CHAT_MEMORY>'); } return parts.join('\n'); }
