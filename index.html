@@ -3396,7 +3396,155 @@ window.callDeepSeekFallback = callDeepSeekFallback;
    RELIABLE MULTI-MODEL FALLBACK ENGINE
    Preserves existing memory, persona and attachment systems.
    ========================================================= */
+  
+async function sendMessageWithFallback(userText, chatHistory, signal, onChunk) {
+  if (!__canCallApi()) return { success: false, error: 'Slow down — sending too fast.' };
+  chatHistory = chatHistory || [];
 
+  const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
+  const deepseekKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || (typeof ENV_DEEPSEEK_KEY === 'string' ? ENV_DEEPSEEK_KEY.trim() : '');
+
+  const needsWeb = Boolean(window.searchMode || /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText));
+
+  // ONLY TWO FASTEST MODELS — no long waits
+  const modelQueue = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+
+  const now = new Date().toLocaleString('en-NG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+  const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
+  const activePersona = localStorage.getItem('wk_persona') || 'default';
+  let personaBlock = PERSONAS[activePersona] || '';
+  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) {
+    personaBlock = `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  }
+
+  const systemText = (typeof SYSTEM_PROMPT !== 'undefined' ? SYSTEM_PROMPT : '') + personaBlock + (memoryBlock ? '\n\n' + memoryBlock : '');
+  const contents = [];
+
+  chatHistory.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
+    const role = m.role === 'user' ? 'user' : 'model';
+    const parts = [{ text: (m.content || '').slice(0, 6000) }];
+    if (m.role === 'user' && Array.isArray(m.attachments)) {
+      m.attachments.forEach(att => {
+        if (att.type === 'image' && att.dataUrl) {
+          const p = parseDataUrl(att.dataUrl);
+          if (p) parts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
+        } else if (att.text) parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+      });
+    }
+    contents.push({ role, parts });
+  });
+
+  const currentParts = [{ text: '[Today is ' + now + ']\n\nUser: ' + userText }];
+  const lastMsg = chatHistory[chatHistory.length - 1];
+  if (lastMsg?.role === 'user' && Array.isArray(lastMsg.attachments)) {
+    lastMsg.attachments.forEach(att => {
+      if (att.type === 'image' && att.dataUrl) {
+        const p = parseDataUrl(att.dataUrl);
+        if (p) currentParts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
+      } else if (att.text) parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+    });
+  }
+  contents.push({ role: 'user', parts: currentParts });
+
+  const generationConfig = { maxOutputTokens: 8192, temperature: 0.7, topP: 0.95 };
+  const tools = needsWeb ? [{ googleSearch: {} }] : undefined;
+
+  const buildBody = (targetContents) => {
+    const payload = { systemInstruction: { parts: [{ text: systemText }] }, contents: targetContents, generationConfig };
+    if (tools) payload.tools = tools;
+    return payload;
+  };
+
+  const extractText = (data) => (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+
+  async function tryDeepSeek(geminiError) {
+    if (!deepseekKey) return { success: false, error: geminiError };
+    try {
+      const dsRes = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal });
+      if (dsRes.success) return { success: true, reply: dsRes.reply, provider: 'deepseek' };
+      return { success: false, error: geminiError + ' | DeepSeek failed: ' + dsRes.error };
+    } catch (dsErr) {
+      if (dsErr.name === 'AbortError') throw dsErr;
+      return { success: false, error: geminiError };
+    }
+  }
+
+  // Try each model with REAL-TIME STREAMING
+  for (const currentModel of modelQueue) {
+    const streamUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
+    const normalUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
+
+    try {
+      // If we have onChunk (streaming UI), use real streaming
+      if (typeof onChunk === 'function') {
+        const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(contents)) };
+        if (signal) opts.signal = signal;
+
+        const res = await fetch(streamUrl, opts);
+
+        if (!res.ok) {
+          if (res.status === 503 || res.status === 429 || res.status === 404) continue;
+          let errMsg = 'HTTP ' + res.status;
+          try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
+          return await tryDeepSeek(errMsg);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let fullReply = '';
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const dataStr = trimmed.slice(5).trim();
+            if (!dataStr || dataStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(dataStr);
+              const chunkText = extractText(parsed);
+              if (chunkText) {
+                fullReply += chunkText;
+                onChunk(fullReply); // Update UI instantly!
+              }
+            } catch(e) {}
+          }
+        }
+
+        if (fullReply.trim()) return { success: true, reply: fullReply, provider: 'gemini', model: currentModel };
+      }
+
+      // Fallback: non-streaming if onChunk not available
+      const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(contents)) };
+      if (signal) opts.signal = signal;
+      const res = await fetch(normalUrl, opts);
+
+      if (!res.ok) {
+        if (res.status === 503 || res.status === 429 || res.status === 404) continue;
+        let errMsg = 'HTTP ' + res.status;
+        try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
+        return await tryDeepSeek(errMsg);
+      }
+
+      const data = await res.json();
+      const reply = extractText(data);
+      if (reply.trim()) return { success: true, reply, provider: 'gemini', model: currentModel };
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      continue;
+    }
+  }
+
+  return await tryDeepSeek('All Gemini models busy.');
+}
+window.sendMessageWithFallback = sendMessageWithFallback;
+  
 async function sendMessageWithFallback(userText, chatHistory, signal) {
 
   if (!__canCallApi()) {
@@ -3914,20 +4062,45 @@ window.sendMessage = sendMessage;
 async function triggerResponse(chat, userMsg) {
   isSending = true;
   const btn = document.getElementById('sendBtn');
-  btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>';
+  if (btn) { btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
   currentAbortController = new AbortController();
-  const aiMsg = { role:'ai', content:'', createdAt: Date.now(), streaming: true };
-  chat.messages.push(aiMsg); renderMessages();
-  try {
-    const history = chat.messages.filter(function(m) { return m !== aiMsg; }).slice(-8);
-    const result = await sendMessageWithFallback(userMsg.content, history, currentAbortController.signal);
-    if (result.success && result.reply && result.reply.trim().length > 0) aiMsg.content = result.reply;
-    else { aiMsg.error = true; aiMsg.content = '⚠️ No response. Try again.'; }
-  } catch (err) { if (err.name !== 'AbortError') { aiMsg.error = true; aiMsg.content = aiMsg.content || '⚠️ Connection error.'; } }
-  finally { aiMsg.streaming = false; isSending = false; currentAbortController = null; btn.classList.remove('stop'); btn.classList.add('hidden'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; handleInputChange(); saveChats(); renderMessages(); }
-}
-window.triggerResponse = triggerResponse;
 
+  const aiMsg = { role: 'ai', content: '', createdAt: Date.now(), streaming: true };
+  chat.messages.push(aiMsg);
+  renderMessages();
+
+  // Live update callback
+  const onChunk = (currentText) => {
+    aiMsg.content = currentText;
+    const chatArea = document.getElementById('messagesArea');
+    const mdDivs = chatArea.querySelectorAll('.message.ai .md');
+    if (mdDivs.length > 0) {
+      const lastDiv = mdDivs[mdDivs.length - 1];
+      lastDiv.innerHTML = renderMarkdown(currentText);
+      const cs = document.getElementById('chatScroll');
+      if (cs) cs.scrollTop = cs.scrollHeight;
+    }
+  };
+
+  try {
+    const history = chat.messages.filter(m => m !== aiMsg);
+    const result = await sendMessageWithFallback(userMsg.content, history, currentAbortController.signal, onChunk);
+    if (result.success) aiMsg.content = result.reply;
+    else { aiMsg.error = true; aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response'); }
+  } catch(err) {
+    if (err.name !== 'AbortError') { aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); }
+  } finally {
+    aiMsg.streaming = false;
+    isSending = false;
+    currentAbortController = null;
+    if (btn) { btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
+    handleInputChange();
+    saveChats();
+    renderMessages();
+  }
+}
+window.triggerResponse = triggerResponse;  
+  
 // ==========================================
 // ARTIFACTS LOGIC
 // ==========================================
