@@ -862,26 +862,26 @@ window.__wkCodeBlocks = {};
         </div>
       </div>
     </div>
-
     <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys (optional)</div>
+      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys <span style="color:#a1a1aa;font-size:11px;font-weight:400">(optional)</span></div>
       <div class="settings-card">
         <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
-        <input type="password" class="input-field" id="deepseekKeyInput" placeholder="DeepSeek API key (optional fallback)" autocomplete="off">
-        <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off" style="margin-bottom:0">
+        <p style="font-size:11px;color:var(--text-tertiary);margin-top:-6px;margin-bottom:14px">Get free Gemini key: <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent-hover)">aistudio.google.com</a></p>
+        <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off">
+        <p style="font-size:11px;color:var(--text-tertiary);margin-top:-6px">Get Replicate key: <a href="https://replicate.com/account/api-tokens" target="_blank" style="color:var(--accent-hover)">replicate.com</a></p>
       </div>
     </div>
-    
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
       <div class="settings-card">
         <select class="input-field" id="modelSelect" style="margin-bottom:0">
-          <option value="gemini-3.5-flash">Gemini 3.5 Flash  Fastest & Smart Blazing ⚡</option>
-          <option value="gemini-3.1-flash">Gemini 3.8 Flash</option>
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-lite — Blazing Fast &amp; Reliable ✅</option>
+          <option value="gemini-3.1-flash">Gemini 3.8 Flash — Best for Web Search 🔍</option>
+          <option value="gemini-3.8-flash">Gemini 2.5 Flash — Instant Responses</option>
+          <option value="gemini-3.1-pro-preview">Gemini 3.6 Pro — Advanced Logic</option>
         </select>
       </div>
-    </div>
+    </div>     
     <div class="modal-actions" style="justify-content:space-between">
       <button class="btn ghost" style="color:#f87171" onclick="closeModal('settingsModal'); setTimeout(() => askSignOut(), 150);"><i class="fas fa-sign-out-alt"></i> Sign out</button>
       <button class="btn accent" onclick="saveSettings()">Save</button>
@@ -2907,6 +2907,65 @@ function handleProfilePhotoUpload(e){
 }
 window.handleProfilePhotoUpload = handleProfilePhotoUpload;
 
+// ============================================================
+// CLIPBOARD HELPER
+// ============================================================
+function wkCopyToClipboard(text) {
+  return new Promise((resolve) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => resolve(true)).catch(() => resolve(fallbackCopy(text)));
+      } else resolve(fallbackCopy(text));
+    } catch (e) { resolve(fallbackCopy(text)); }
+  });
+}
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch (e) { return false; }
+}
+
+// ============================================================
+// INTENT DETECTION
+// ============================================================
+function isImageRequest(text) {
+  if (!text) return false;
+  const l = text.toLowerCase().trim();
+  if (/\b(prompt|script|scene|story|text|poem|essay|code|email|song|lyrics)\b/.test(l) && !/\b(image|picture|photo|logo)\b/.test(l)) return false;
+  return /^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)/i.test(l)
+    || /^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i.test(l)
+    || /\b(image|picture|photo|logo)\s+of\b/i.test(l)
+    || /\b(generate|create|make|draw|design)\s+(a\s+)?(photorealistic|realistic|cinematic|anime|3d|cartoon|logo)/i.test(l);
+}
+function isBgRemoval(text) { return text && /remove\s+(the\s+)?background|background\s+removal|remove\s+bg|cut\s+out|transparent\s+background/i.test(text); }
+function detectLogoIntent(text) {
+  if (!text) return false;
+  const l = text.toLowerCase();
+  return /\b(logo|brandmark|brand\s*mark|emblem|crest|monogram|wordmark|icon\s*design|branding)\b/.test(l);
+}
+function extractImagePrompt(text) {
+  let t = text.trim();
+  t = t.replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(me\s+)?(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)\s*(of\s+)?/i, '');
+  t = t.replace(/^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i, '');
+  t = t.replace(/^(an?\s+)?(image|picture|photo|logo)\s+of\s+/i, '');
+  return t.trim() || text;
+}
+
+// ============================================================
+// PROMPT ENHANCER
+// ============================================================
+function buildEnhancedPrompt(rawPrompt, mode) {
+  const p = String(rawPrompt || '').trim();
+  if (mode === 'logo') {
+    return `Professional minimalist vector logo of ${p}, flat design, clean background, branding, corporate identity, high-quality vector, sharp edges, centered composition, modern typography, scalable, professional studio quality`;
+  }
+  return `${p}, hyper-realistic, 8k resolution, photorealistic, professional photography, cinematic lighting, ultra-detailed, sharp focus, natural skin texture, realistic lighting, depth of field, shot on DSLR, award-winning photography, high fidelity`;
+}
 function renderMarkdown(src){
   let s = esc(src || '');
   const SENTINEL = '\u0001WKCB' + Math.random().toString(36).slice(2,6) + '\u0001';
@@ -3253,7 +3312,7 @@ function toggleSection(h){ h.classList.toggle('open'); h.nextElementSibling.clas
 function toggleSidebar(){ $('sidebar').classList.toggle('open'); }
 function closeSidebar(){ $('sidebar').classList.remove('open'); }
 window.toggleSection = toggleSection; window.toggleSidebar = toggleSidebar; window.closeSidebar = closeSidebar;
-
+  
 function renderMessages(){
   const area = $('messagesArea'); if (!area) return; area.innerHTML = '';
   const chat = window.chats.find(c => c.id === window.activeChatId);
