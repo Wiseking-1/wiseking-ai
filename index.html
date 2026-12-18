@@ -48,6 +48,7 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.shar
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes crownPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(212,175,55,0.6))}50%{transform:scale(1.15);filter:drop-shadow(0 0 14px rgba(245,214,123,0.95))}}
 @keyframes thinkBounce{0%,80%,100%{transform:translateY(0) scale(0.7);opacity:0.5}40%{transform:translateY(-6px) scale(1);opacity:1}}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(240,71,71,0.5)}70%{box-shadow:0 0 0 16px rgba(240,71,71,0)}100%{box-shadow:0 0 0 0 rgba(240,71,71,0)}}
 .brand-logo{width:34px;height:34px;border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center;overflow:visible}
 .welcome-logo{background:transparent!important;box-shadow:none!important;width:96px!important;height:96px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
 .login-logo{background:transparent!important;box-shadow:none!important;width:84px!important;height:84px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
@@ -371,9 +372,16 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .popup-menu-item i{width:20px;text-align:center;font-size:15px;color:var(--accent)}
 .popup-menu-item.danger{color:#f87171}
 .popup-menu-item.danger i{color:#f87171}
-.theme-swatches{display:flex;gap:10px;flex-wrap:wrap}
-.theme-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all var(--transition-fast)}
-.theme-swatch:hover{transform:scale(1.1);border-color:var(--text-primary);box-shadow:0 0 12px rgba(212,175,55,0.4)}
+/* AI CALL OVERLAY */
+#aiCallOverlay{position:fixed;inset:0;background:rgba(8,8,12,0.95);backdrop-filter:blur(16px);z-index:99990;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#aiCallOverlay .call-crown{width:110px;height:110px;border-radius:50%;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 0 50px rgba(212,175,55,0.5);animation:crownPulse 2s infinite}
+#callStatus{font-size:14px;color:var(--accent-hover);font-weight:600;margin-bottom:18px}
+#callUserText{font-size:14px;color:#a89a7c;max-width:460px;margin-bottom:12px;min-height:20px}
+#callAIText{font-size:16px;color:#f5f0e1;max-width:520px;line-height:1.6;margin-bottom:30px;min-height:60px}
+.call-controls{display:flex;gap:20px;align-items:center}
+.call-btn{width:60px;height:60px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:rgba(255,255,255,0.1);transition:all 0.2s}
+.call-btn.end{background:#ef4444;animation:pulseRing 1.6s infinite}
+.call-btn:hover{transform:scale(1.08)}
 @media(max-width:900px){.suggestions{grid-template-columns:1fr}}
 @media(max-width:768px){
   .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);box-shadow:var(--shadow-lg)}
@@ -394,13 +402,14 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
   .welcome h1{font-size:22px}
   .login-title{font-size:22px}
 }
-@media (max-width: 768px) {
-  #artifactsPanel .panel-body > div { flex-direction: column !important; }
-  #artifactsPanel .panel-body > div > div { flex: 1; min-height: 50vh; }
-}
+#artifactsPanel .panel-body{padding:0!important;overflow:hidden}
+.artifacts-wrap{display:flex;flex-direction:row;height:100%;width:100%}
+@media(max-width:768px){.artifacts-wrap{flex-direction:column}}
 </style>
+</head>
+<body>
 
-<!-- SVG LOGO GRADIENTS -->
+<!-- SVG GRADIENTS -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="wkGold" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -413,14 +422,14 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 window.WK_LOGO_INLINE = function(size){
   size = size || 38;
   var id = 'g' + Math.random().toString(36).slice(2,8);
-  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" style="filter:drop-shadow(0 0 12px rgba(212,175,55,0.7)); display: block; margin: 0 auto;">'+
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" style="filter:drop-shadow(0 0 12px rgba(212,175,55,0.7)); display:block; margin:0 auto;">'+
     '<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b8942f"/><stop offset="40%" stop-color="#d4af37"/><stop offset="70%" stop-color="#f5d67b"/><stop offset="100%" stop-color="#d4af37"/></linearGradient></defs>'+
     '<rect x="5" y="5" width="90" height="90" rx="22" fill="url(#'+id+')" opacity="0.12"/>'+
     '<rect x="5" y="5" width="90" height="90" rx="22" fill="none" stroke="url(#'+id+')" stroke-width="1.5" opacity="0.5"/>'+
     '<path d="M22 71 L15 37 L33 49 L50 22 L67 49 L85 37 L78 71 Z" fill="url(#'+id+')" style="transform-origin:center;animation:logoPulse 2.6s ease-in-out infinite"/>'+
     '<rect x="22" y="73" width="56" height="6.5" rx="3.25" fill="#f5f0e1"/>'+
     '<circle cx="50" cy="17" r="3.2" fill="url(#'+id+')" style="transform-origin:center;animation:sparkTwinkle 2s ease-in-out infinite"/>'+
-    '<circle cx="14" cy="32" r="2.4gin:center;animation:sparkTwinkle 2s ease-in-out infinite;animation-delay:0.45s"/>'+
+    '<circle cx="14" cy="32" r="2.4" fill="url(#'+id+')" style="transform-origin:center;animation:sparkTwinkle 2s ease-in-out infinite;animation-delay:0.45s"/>'+
     '<circle cx="86" cy="32" r="2.4" fill="url(#'+id+')" style="transform-origin:center;animation:sparkTwinkle 2s ease-in-out infinite;animation-delay:0.9s"/>'+
     '<circle cx="50" cy="88" r="1.6" fill="url(#'+id+')" opacity="0.9"/>'+
     '<circle cx="42" cy="88" r="1" fill="url(#'+id+')" opacity="0.6"/>'+
@@ -465,16 +474,6 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
-<!-- WELCOME POPUP -->
-<div id="welcomePopup" style="position:fixed;inset:0;background:rgba(5,5,8,0.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:99998;padding:20px">
-  <div style="background:linear-gradient(180deg,#14141a,#1c1c24);color:#f5f0e1;border:1px solid rgba(212,175,55,0.3);border-radius:24px;max-width:420px;width:100%;padding:40px 32px;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,0.7),0 0 60px rgba(212,175,55,0.15)">
-    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#b8942f,#f5d67b);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:#1a1408;font-size:40px;font-weight:700;box-shadow:0 0 30px rgba(212,175,55,0.5)" id="wpAvatar"></div>
-    <h2 style="font-size:22px;font-weight:700;margin-bottom:12px;font-family:'Cinzel',serif;color:#f5d67b">Welcome, <span id="wpName">Friend</span>! 👑</h2>
-    <p style="font-size:14.5px;color:#a89a7c;margin-bottom:26px">You are now signed in to <strong style="color:#f5d67b">Wise King AI</strong>.<br>Your chats and memories will sync across devices.</p>
-    <button style="width:100%;padding:14px;background:linear-gradient(135deg,#b8942f,#d4af37,#f5d67b);border:none;border-radius:14px;color:#1a1408;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 18px rgba(212,175,55,0.4)" onclick="closeWelcomePopup()"><i class="fas fa-comments"></i> Start Chatting</button>
-  </div>
-</div>
-
 <!-- MAIN APP -->
 <div class="app" id="mainApp" style="opacity:0;transition:opacity .4s;display:none">
   <aside class="sidebar" id="sidebar">
@@ -487,7 +486,7 @@ window.__wkCodeBlocks = {};
       <div class="sidebar-search"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search chats" oninput="filterChats()"></div>
     </div>
     <div class="sidebar-scrollable">
-      <button class="nav-btn" onclick="openCoachPanel()"><span class="nav-icon" style="color:#f5d67b"><i class="fas fa-lightbulb"></i></span>Coach 💡</button>      
+      <button class="nav-btn" onclick="openCoachPanel()"><span class="nav-icon" style="color:#f5d67b"><i class="fas fa-lightbulb"></i></span>Coach 💡</button>
       <button class="nav-btn" onclick="openMusicPanel()"><span class="nav-icon gradient-8"><i class="fas fa-music"></i></span>Music<span class="nav-badge" id="musicCountBadge">0</span></button>
       <button class="nav-btn" onclick="openPdfChatPanel()"><span class="nav-icon gradient-9"><i class="fas fa-file-pdf"></i></span>PDF Chat</button>
       <button class="nav-btn" onclick="openTranslatePanel()"><span class="nav-icon gradient-3"><i class="fas fa-language"></i></span>Translate</button>
@@ -515,7 +514,7 @@ window.__wkCodeBlocks = {};
       <button class="menu-btn" aria-label="Open menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
       <div class="chat-title-wrap">
         <span class="chat-title" id="chatTitle">New chat</span>
-        <span class="chat-model-badge"><i class="fas fa-circle"></i> <span id="modelBadgeText">Gemini 3 Flash</span></span>
+        <span class="chat-model-badge"><i class="fas fa-circle"></i> <span id="modelBadgeText">Gemini 3.5 Flash-Lite</span></span>
       </div>
       <div class="chat-actions">
         <button class="top-btn install-btn" id="installAppBtn" onclick="promptInstallApp()" style="display:none"><i class="fas fa-download"></i><span class="label"> Install</span></button>
@@ -592,7 +591,7 @@ window.__wkCodeBlocks = {};
             <div class="gk-options-spacer"></div>
             <button class="gk-input-btn" aria-label="Attach file" onclick="document.getElementById('fileInput').click()" title="Attach"><i class="fas fa-plus"></i></button>
             <button class="gk-input-btn" aria-label="Voice input" onclick="startVoiceInput()" title="Voice input"><i class="fas fa-microphone"></i></button>
-            <button class="gk-input-btn" id="voiceCallBtn" onclick="toggleVoiceCallMode()" title="Hands-free Voice Call" style="color:var(--accent);"><i class="fas fa-headset"></i></button>
+            <button class="gk-input-btn" id="voiceCallBtn" onclick="startAICall()" title="Hands-free Voice Call" style="color:var(--accent);"><i class="fas fa-headset"></i></button>
           </div>
         </div>
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx" style="display:none" multiple onchange="handleFiles(event)">
@@ -603,29 +602,42 @@ window.__wkCodeBlocks = {};
 </div>
 
 <!-- ARTIFACTS WORKSPACE -->
-<div class="full-panel" id="artifactsPanel" style="z-index: 9000; background: #0d0d10;">
-  <div class="panel-header" style="border-bottom: 1px solid #2a2a30; background: #14141a;">
+<div class="full-panel" id="artifactsPanel" style="z-index:9000;background:#0d0d10">
+  <div class="panel-header" style="border-bottom:1px solid #2a2a30;background:#14141a">
     <div class="panel-title"><i class="fas fa-cube"></i> Artifact Workspace</div>
-    <div style="display:flex; gap:10px;">
-      <button class="btn ghost" style="color:#f5d67b; border-color:#f5d67b;" onclick="downloadArtifact()"><i class="fas fa-download"></i> Download</button>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" style="color:#f5d67b;border-color:#f5d67b" onclick="downloadArtifact()"><i class="fas fa-download"></i> Download</button>
       <button class="btn ghost" onclick="closePanel('artifactsPanel')"><i class="fas fa-times"></i> Close</button>
     </div>
   </div>
-  <div class="panel-body" style="padding: 0; overflow: hidden;">
-    <div style="display: flex; height: 100%; width: 100%; flex-direction: column; md:flex-row;">
-      <div style="flex: 1; display: flex; flex-direction: column; border-right: 1px solid #2a2a30; overflow: hidden;">
-        <div style="padding: 8px 16px; background: #14141a; font-size: 12px; font-weight: bold; color: #a89a7c; letter-spacing: 1px; text-transform: uppercase;">Source Code</div>
-        <textarea id="artifactCodeEditor" style="flex: 1; width: 100%; background: #0d0d10; color: #e6edf3; border: none; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px; resize: none; outline: none; line-height: 1.5;" spellcheck="false"></textarea>
+  <div class="panel-body">
+    <div class="artifacts-wrap">
+      <div style="flex:1;display:flex;flex-direction:column;border-right:1px solid #2a2a30;overflow:hidden;min-height:0">
+        <div style="padding:8px 16px;background:#14141a;font-size:12px;font-weight:bold;color:#a89a7c;letter-spacing:1px;text-transform:uppercase">Source Code</div>
+        <textarea id="artifactCodeEditor" style="flex:1;width:100%;background:#0d0d10;color:#e6edf3;border:none;padding:16px;font-family:'JetBrains Mono',monospace;font-size:14px;resize:none;outline:none;line-height:1.5" spellcheck="false"></textarea>
       </div>
-      <div style="flex: 1; display: flex; flex-direction: column; background: #fff; overflow: hidden;">
-        <div style="padding: 8px 16px; background: #14141a; font-size: 12px; font-weight: bold; color: #a89a7c; letter-spacing: 1px; text-transform: uppercase;">Live Preview</div>
-        <iframe id="artifactPreview" style="flex: 1; width: 100%; height: 100%; border: none; background: #fff;"></iframe>
+      <div style="flex:1;display:flex;flex-direction:column;background:#fff;overflow:hidden;min-height:0">
+        <div style="padding:8px 16px;background:#14141a;font-size:12px;font-weight:bold;color:#a89a7c;letter-spacing:1px;text-transform:uppercase">Live Preview</div>
+        <iframe id="artifactPreview" style="flex:1;width:100%;height:100%;border:none;background:#fff"></iframe>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 1. MUSIC PANEL -->
+<!-- AI CALL OVERLAY -->
+<div id="aiCallOverlay">
+  <div class="call-crown" id="callCrown"></div>
+  <div id="callStatus">📞 Connecting...</div>
+  <div id="callUserText"></div>
+  <div id="callAIText"></div>
+  <div class="call-controls">
+    <button class="call-btn" id="callMuteBtn" onclick="toggleCallMute()" aria-label="Mute"><i class="fas fa-microphone"></i></button>
+    <button class="call-btn" id="callSpeakerBtn" onclick="toggleCallSpeaker()" aria-label="Speaker"><i class="fas fa-volume-up"></i></button>
+    <button class="call-btn end" onclick="endAICall()" aria-label="End call"><i class="fas fa-phone-slash"></i></button>
+  </div>
+</div>
+
+<!-- MUSIC PANEL -->
 <div class="full-panel" id="musicPanel">
   <div class="panel-header">
     <div class="panel-title"><i class="fas fa-music"></i> AI Music Studio 🎵</div>
@@ -648,7 +660,7 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
-<!-- 2. PDF CHAT PANEL -->
+<!-- PDF CHAT PANEL -->
 <div class="full-panel" id="pdfChatPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-file-pdf"></i> PDF Chat 📄</div><button class="btn ghost" onclick="closePanel('pdfChatPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner">
@@ -661,7 +673,7 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
-<!-- 3. TRANSLATE PANEL -->
+<!-- TRANSLATE PANEL -->
 <div class="full-panel" id="translatePanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-language"></i> Real-time Translation 2027 🌍</div><button class="btn ghost" onclick="closePanel('translatePanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner">
@@ -676,7 +688,7 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
-<!-- 4. DATA ANALYSIS PANEL -->
+<!-- DATA ANALYSIS PANEL -->
 <div class="full-panel" id="dataAnalysisPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-line"></i> Data Analysis 2027 📊</div><button class="btn ghost" onclick="closePanel('dataAnalysisPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner">
@@ -687,13 +699,13 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
-<!-- 5. DOWNLOAD HUB PANEL -->
+<!-- DOWNLOAD HUB PANEL -->
 <div class="full-panel" id="downloadHubPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-cloud-arrow-down"></i> Downloads Hub 2027 📥</div><button class="btn ghost" onclick="closePanel('downloadHubPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner"><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px">📱 Everything you create — download directly to your phone. Fully 2027-ready.</p><div class="download-grid" id="downloadHubGrid"></div></div></div>
 </div>
 
-<!-- 6. PRICING PANEL -->
+<!-- PRICING PANEL -->
 <div class="full-panel" id="pricingPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-crown"></i> Wise King Plans</div><button class="btn ghost" onclick="closePanel('pricingPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner">
@@ -706,33 +718,33 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
-<!-- 7. SEARCH WEB PANEL -->
+<!-- SEARCH WEB PANEL -->
 <div class="full-panel" id="searchWebPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-globe"></i> Search the web</div><button class="btn ghost" onclick="closePanel('searchWebPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner">
-    <select id="searchEngineSelect" class="input-field" style="margin-bottom:12px;padding:12px;"><option value="google">🔍 Google</option><option value="bing">🦆 Bing</option><option value="duckduckgo">🦆 DuckDuckGo</option></select>
-    <input type="text" class="search-big" id="searchWebInput" placeholder="What do you want to search for?" onkeydown="if(event.key==='Enter'){doSearchWeb(this.value)}">
-    <div style="display:flex; gap:10px; margin-bottom:16px;">
-      <button class="btn accent" style="flex:1; justify-content:center;" onclick="openSearchEngine()"><i class="fas fa-external-link-alt"></i> Open in Browser</button>
-      <button class="btn solid" style="flex:1; justify-content:center;" onclick="askAiToSearch(document.getElementById('searchWebInput').value)"><i class="fas fa-robot"></i> Ask AI</button>
+    <select id="searchEngineSelect" class="input-field" style="margin-bottom:12px;padding:12px"><option value="google">🔍 Google</option><option value="bing">🦆 Bing</option><option value="duckduckgo">🦆 DuckDuckGo</option></select>
+    <input type="text" class="search-big" id="searchWebInput" placeholder="What do you want to search for?" onkeydown="if(event.key==='Enter'){askAiToSearch(this.value)}">
+    <div style="display:flex;gap:10px;margin-bottom:16px">
+      <button class="btn accent" style="flex:1;justify-content:center" onclick="openSearchEngine()"><i class="fas fa-external-link-alt"></i> Open in Browser</button>
+      <button class="btn solid" style="flex:1;justify-content:center" onclick="askAiToSearch(document.getElementById('searchWebInput').value)"><i class="fas fa-robot"></i> Ask AI</button>
     </div>
     <div id="searchWebResults"></div>
   </div></div>
 </div>
 
-<!-- 8. BUILD APP PANEL -->
+<!-- BUILD APP PANEL -->
 <div class="full-panel" id="buildAppPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-code"></i> Build an app</div><button class="btn ghost" onclick="closePanel('buildAppPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner"><input type="text" class="search-big" id="buildAppInput" placeholder="Search or describe your app idea..." oninput="filterBuildIdeas(this.value)"><div id="buildAppIdeas"></div></div></div>
 </div>
 
-<!-- 9. MEMORY PANEL -->
+<!-- MEMORY PANEL -->
 <div class="full-panel" id="memoryPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-brain"></i> Cross-Chat Memory</div><button class="btn ghost" onclick="closePanel('memoryPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner"><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px">Wise King remembers facts from your vault and chats.</p><div id="memoryPanelResults"></div></div></div>
 </div>
 
-<!-- 10. COACH PANEL -->
+<!-- COACH PANEL -->
 <div class="full-panel" id="coachPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-lightbulb"></i> Wise King Coach 💡</div><button class="btn ghost" onclick="closePanel('coachPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
   <div class="panel-body"><div class="panel-inner">
@@ -794,7 +806,7 @@ window.__wkCodeBlocks = {};
     <div class="modal-head"><div class="modal-title"><i class="fas fa-masks-theater"></i> Create Custom Persona</div><button class="modal-close" onclick="closeModal('customPersonaModal')"><i class="fas fa-times"></i></button></div>
     <p class="modal-text">Give your AI a specific role, tone, and set of rules.</p>
     <input type="text" class="input-field" id="customPersonaName" placeholder="Persona Name (e.g., Business Coach)" maxlength="30">
-    <textarea class="input-field" id="customPersonaPrompt" placeholder="Instructions (e.g., You are a strict business mentor...)" rows="4" style="resize:none; height:100px; font-family:inherit;"></textarea>
+    <textarea class="input-field" id="customPersonaPrompt" placeholder="Instructions (e.g., You are a strict business mentor...)" rows="4" style="resize:none;height:100px;font-family:inherit"></textarea>
     <div class="modal-actions"><button class="btn ghost" onclick="closeModal('customPersonaModal')">Cancel</button><button class="btn accent" onclick="saveCustomPersona()">Save Persona</button></div>
   </div>
 </div>
@@ -806,17 +818,12 @@ window.__wkCodeBlocks = {};
       <div class="modal-title"><i class="fas fa-cog"></i> Settings</div>
       <button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button>
     </div>
-
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-palette"></i> Appearance</div>
       <div class="settings-card">
-        <div class="toggle-row">
-          <div class="toggle-label">Light Mode</div>
-          <div class="toggle-switch" id="lightModeToggle" onclick="toggleLightMode()"></div>
-        </div>
+        <div class="toggle-row"><div class="toggle-label">Light Mode</div><div class="toggle-switch" id="lightModeToggle" onclick="toggleLightMode()"></div></div>
       </div>
     </div>
-
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-user"></i> Profile & Account</div>
       <div class="settings-card">
@@ -829,7 +836,6 @@ window.__wkCodeBlocks = {};
         </div>
       </div>
     </div>
-
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-masks-theater"></i> AI Persona</div>
       <div class="settings-card">
@@ -839,27 +845,17 @@ window.__wkCodeBlocks = {};
           <option value="teacher">🍎 Patient Teacher</option>
           <option value="comedian">😂 Funny Nigerian Comedian</option>
         </select>
-        <button class="btn solid" style="width:100%; justify-content:center; font-size:12px;" onclick="openCustomPersonaModal()"><i class="fas fa-plus"></i> Create Custom Persona</button>
+        <button class="btn solid" style="width:100%;justify-content:center;font-size:12px" onclick="openCustomPersonaModal()"><i class="fas fa-plus"></i> Create Custom Persona</button>
       </div>
     </div>
-
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-sliders-h"></i> Features</div>
       <div class="settings-card">
-        <div class="toggle-row">
-          <div class="toggle-label">Enable Web Search</div>
-          <div class="toggle-switch on" id="webSearchToggle" onclick="toggleWebSearchSetting()"></div>
-        </div>
+        <div class="toggle-row"><div class="toggle-label">Enable Web Search</div><div class="toggle-switch on" id="webSearchToggle" onclick="toggleWebSearchSetting()"></div></div>
         <div style="height:1px;background:var(--border-subtle);margin:10px 0"></div>
-        <div class="toggle-row">
-          <div class="toggle-label">Enable Cross-Chat Memory</div>
-          <div class="toggle-switch on" id="memoryToggle" onclick="toggleMemorySetting()"></div>
-        </div>
+        <div class="toggle-row"><div class="toggle-label">Enable Cross-Chat Memory</div><div class="toggle-switch on" id="memoryToggle" onclick="toggleMemorySetting()"></div></div>
         <div style="height:1px;background:var(--border-subtle);margin:10px 0"></div>
-        <div class="toggle-row">
-          <div class="toggle-label">Enable Streaming</div>
-          <div class="toggle-switch on" id="streamingToggle" onclick="toggleStreamingSetting()"></div>
-        </div>
+        <div class="toggle-row"><div class="toggle-label">Enable Streaming</div><div class="toggle-switch on" id="streamingToggle" onclick="toggleStreamingSetting()"></div></div>
       </div>
     </div>
     <div class="settings-group">
@@ -867,28 +863,29 @@ window.__wkCodeBlocks = {};
       <div class="settings-card">
         <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
         <p style="font-size:11px;color:var(--text-tertiary);margin-top:-6px;margin-bottom:14px">Get free Gemini key: <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent-hover)">aistudio.google.com</a></p>
+        <input type="password" class="input-field" id="deepseekKeyInput" placeholder="DeepSeek API key (optional)" autocomplete="off">
         <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off">
-        <p style="font-size:11px;color:var(--text-tertiary);margin-top:-6px">Get Replicate key: <a href="https://replicate.com/account/api-tokens" target="_blank" style="color:var(--accent-hover)">replicate.com</a></p>
+        <input type="password" class="input-field" id="paystackKeyInput" placeholder="Paystack public key (optional)" autocomplete="off" style="margin-bottom:0">
       </div>
     </div>
     <div class="settings-group">
       <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
       <div class="settings-card">
         <select class="input-field" id="modelSelect" style="margin-bottom:0">
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-lite — Blazing Fast &amp; Reliable ✅</option>
-          <option value="gemini-3.5-flash">Gemini 3.8 Flash — Best for Web Search 🔍</option>
-          <option value="gemini-3.1-flash">Gemini 2.5 Flash — Instant Responses</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite — Blazing Fast ✅</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash — Best for Web Search 🔍</option>
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash — Instant Responses</option>
           <option value="gemini-2.5-pro-preview">Gemini 3.6 Pro — Advanced Logic</option>
         </select>
       </div>
-    </div>     
+    </div>
     <div class="modal-actions" style="justify-content:space-between">
       <button class="btn ghost" style="color:#f87171" onclick="closeModal('settingsModal'); setTimeout(() => askSignOut(), 150);"><i class="fas fa-sign-out-alt"></i> Sign out</button>
       <button class="btn accent" onclick="saveSettings()">Save</button>
     </div>
   </div>
 </div>
-  
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -978,14 +975,6 @@ function highlightCodeBlocks() {
   });
 }
 window.highlightCodeBlocks = highlightCodeBlocks; 
-
-// ============ SYNTAX HIGHLIGHTING ============
-function highlightCodeBlocks() {
-  if (typeof Prism === 'undefined') return;
-  document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(block => {
-    try { Prism.highlightElement(block); } catch(e) {}
-  });
-}
 </script>
 
 <!-- ============ FIREBASE ============ -->
@@ -3288,113 +3277,6 @@ function toggleThinkMode(){ thinkMode = !thinkMode; $('chipThink').classList.tog
 function toggleSearchMode(){ searchMode = !searchMode; $('chipSearch').classList.toggle('active', searchMode); showToast(searchMode ? '🌐 ON' : '🌐 OFF'); }
 function startVoiceInput(){ const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return showToast('⚠️ Voice not supported'); const rec = new SR(); rec.lang = 'en-NG'; rec.interimResults = false; rec.onresult = ev => { const t = ev.results[0][0].transcript; const inp = $('messageInput'); inp.value = (inp.value + ' ' + t).trim(); handleInputChange(); }; rec.onerror = () => showToast('⚠️ Voice error'); rec.start(); showToast('🎙️ Listening...'); }
 
-// ============ LIVE AI CALL ============
-let callRecognition = null, callActive = false, callMuted = false, callSpeaking = false, callRestartTimer = null;
-
-function startAICall() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { showToast('⚠️ Voice calling not supported. Use Chrome.'); return; }
-  if (!('speechSynthesis' in window)) { showToast('⚠️ Speech not supported.'); return; }
-  callActive = true; callMuted = false; callSpeaking = false;
-  document.getElementById('aiCallOverlay').style.display = 'flex';
-  document.getElementById('callStatus').textContent = '📞 Connecting...';
-  document.getElementById('callUserText').textContent = '';
-  document.getElementById('callAIText').textContent = '';
-  const muteBtn = document.getElementById('callMuteBtn');
-  muteBtn.innerHTML = '<i class="fas fa-microphone"></i>';
-  muteBtn.style.background = 'rgba(255,255,255,0.1)';
-  document.getElementById('callSpeakerBtn').style.background = 'rgba(255,255,255,0.1)';
-  setTimeout(() => {
-    if (!callActive) return;
-    const greeting = 'Sannu! Na gaishe ka. I am Wise King AI. How can I help you today?';
-    document.getElementById('callAIText').textContent = greeting;
-    document.getElementById('callStatus').textContent = '🔊 Speaking...';
-    speakCallText(greeting, () => {
-      if (callActive) { document.getElementById('callStatus').textContent = '🎙️ Listening...'; startCallListening(); }
-    });
-  }, 800);
-}
-window.startAICall = startAICall;
-
-function startCallListening() {
-  if (!callActive || callMuted) return;
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return;
-  try {
-    callRecognition = new SR();
-    callRecognition.lang = 'en-NG';
-    callRecognition.continuous = false;
-    callRecognition.interimResults = false;
-    callRecognition.maxAlternatives = 1;
-    document.getElementById('callStatus').textContent = '🎙️ Listening...';
-    callRecognition.onresult = async (ev) => {
-      const transcript = ev.results[0][0].transcript;
-      if (!transcript || transcript.trim().length < 1) return;
-      document.getElementById('callUserText').textContent = '👤 You: ' + transcript;
-      document.getElementById('callStatus').textContent = '🤔 Thinking...';
-      try {
-        const res = await sendMessageWithFallback(transcript);
-        if (!callActive) return;
-        if (res.success && res.reply) {
-          const cleanReply = res.reply.replace(/```[\s\S]*?```/g, '').replace(/[#*_`>\[\]()]/g, '').replace(/\n+/g, '. ').replace(/\s+/g, ' ').trim().slice(0, 400);
-          document.getElementById('callAIText').textContent = cleanReply;
-          document.getElementById('callStatus').textContent = '🔊 Speaking...';
-          speakCallText(cleanReply, () => {
-            if (callActive && !callMuted) { document.getElementById('callStatus').textContent = '🎙️ Listening...'; callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 400); }
-          });
-        } else { document.getElementById('callStatus').textContent = '⚠️ Try again...'; callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 1500); }
-      } catch (err) { document.getElementById('callStatus').textContent = '⚠️ Error'; callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 1500); }
-    };
-    callRecognition.onerror = (e) => {
-      if (e.error === 'no-speech' || e.error === 'aborted') { if (callActive && !callMuted && !callSpeaking) { callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 500); } }
-      else if (e.error === 'not-allowed') { document.getElementById('callStatus').textContent = '⚠️ Mic denied'; showToast('Allow microphone access'); }
-      else { document.getElementById('callStatus').textContent = '⚠️ ' + e.error; }
-    };
-    callRecognition.onend = () => { if (callActive && !callMuted && !callSpeaking) { callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 300); } };
-    callRecognition.start();
-  } catch (err) { console.warn('Call error:', err); }
-}
-window.startCallListening = startCallListening;
-
-function speakCallText(text, onDone) {
-  if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
-  callSpeaking = true;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-NG'; u.rate = 1; u.pitch = 1; u.volume = 1;
-  u.onend = () => { callSpeaking = false; if (onDone) onDone(); };
-  u.onerror = () => { callSpeaking = false; if (onDone) onDone(); };
-  window.speechSynthesis.speak(u);
-}
-window.speakCallText = speakCallText;
-
-function toggleCallMute() {
-  callMuted = !callMuted;
-  const btn = document.getElementById('callMuteBtn');
-  if (callMuted) { btn.innerHTML = '<i class="fas fa-microphone-slash"></i>'; btn.style.background = '#ef4444'; try { if (callRecognition) callRecognition.stop(); } catch(e) {} clearTimeout(callRestartTimer); document.getElementById('callStatus').textContent = '🔇 Muted'; }
-  else { btn.innerHTML = '<i class="fas fa-microphone"></i>'; btn.style.background = 'rgba(255,255,255,0.1)'; document.getElementById('callStatus').textContent = '🎙️ Listening...'; startCallListening(); }
-}
-window.toggleCallMute = toggleCallMute;
-
-function toggleCallSpeaker() {
-  const btn = document.getElementById('callSpeakerBtn');
-  const isOn = btn.style.background.indexOf('16, 185, 129') >= 0 || btn.style.background.indexOf('#10b981') >= 0;
-  btn.style.background = isOn ? 'rgba(255,255,255,0.1)' : '#10b981';
-}
-window.toggleCallSpeaker = toggleCallSpeaker;
-
-function endAICall() {
-  callActive = false; callSpeaking = false; callMuted = false;
-  clearTimeout(callRestartTimer);
-  try { if (callRecognition) callRecognition.stop(); } catch(e) {}
-  try { if (callRecognition) callRecognition.abort(); } catch(e) {}
-  try { window.speechSynthesis.cancel(); } catch(e) {}
-  callRecognition = null;
-  document.getElementById('aiCallOverlay').style.display = 'none';
-  showToast('📞 Call ended');
-}
-window.endAICall = endAICall;
-
 // Upgraded speakText (Pause/Play/Resume)
 let currentUtterance = null;
 let isSpeakingPaused = false;
@@ -3551,679 +3433,326 @@ function handleCopyMessage(idx){ const c = window.chats.find(x => x.id === windo
 function handleShareMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; currentShareTarget = {type:'message', text: c.messages[idx].content || ''}; openSharePopup(); }
 function handleEditMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx] || c.messages[idx].role !== 'user') return; editingMessageIdx = idx; $('editMessageInput').value = c.messages[idx].content || ''; $('editMessageModal').classList.add('show'); }
 
-// ---- API ----
+// LIVE AI CALL
+let callRecognition = null, callActive = false, callMuted = false, callSpeaking = false, callRestartTimer = null;
+function startAICall(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('⚠️ Voice calling not supported. Use Chrome.'); return; }
+  if (!('speechSynthesis' in window)) { showToast('⚠️ Speech not supported.'); return; }
+  callActive = true; callMuted = false; callSpeaking = false;
+  $('aiCallOverlay').style.display = 'flex';
+  $('callStatus').textContent = '📞 Connecting...'; $('callUserText').textContent = ''; $('callAIText').textContent = '';
+  $('callMuteBtn').innerHTML = '<i class="fas fa-microphone"></i>'; $('callMuteBtn').style.background = 'rgba(255,255,255,0.1)';
+  $('callSpeakerBtn').style.background = 'rgba(255,255,255,0.1)';
+  setTimeout(() => {
+    if (!callActive) return;
+    const greeting = 'Sannu! Na gaishe ka. I am Wise King AI. How can I help you today?';
+    $('callAIText').textContent = greeting; $('callStatus').textContent = '🔊 Speaking...';
+    speakCallText(greeting, () => { if (callActive) { $('callStatus').textContent = '🎙️ Listening...'; startCallListening(); } });
+  }, 600);
+}
+window.startAICall = startAICall;
+function startCallListening(){
+  if (!callActive || callMuted) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  try {
+    callRecognition = new SR(); callRecognition.lang = 'en-NG'; callRecognition.continuous = false; callRecognition.interimResults = false; callRecognition.maxAlternatives = 1;
+    $('callStatus').textContent = '🎙️ Listening...';
+    callRecognition.onresult = async (ev) => {
+      const transcript = ev.results[0][0].transcript; if (!transcript || transcript.trim().length < 1) return;
+      $('callUserText').textContent = '👤 You: ' + transcript; $('callStatus').textContent = '🤔 Thinking...';
+      try {
+        const res = await sendMessageWithFallback(transcript);
+        if (!callActive) return;
+        if (res.success && res.reply) {
+          const cleanReply = res.reply.replace(/```[\s\S]*?```/g, '').replace(/[#*_`>\[\]()]/g, '').replace(/\n+/g, '. ').replace(/\s+/g, ' ').trim().slice(0, 400);
+          $('callAIText').textContent = cleanReply; $('callStatus').textContent = '🔊 Speaking...';
+          speakCallText(cleanReply, () => { if (callActive && !callMuted) { $('callStatus').textContent = '🎙️ Listening...'; callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 400); } });
+        } else { $('callStatus').textContent = '⚠️ Try again...'; callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 1500); }
+      } catch(err){ $('callStatus').textContent = '⚠️ Error'; callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 1500); }
+    };
+    callRecognition.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') { if (callActive && !callMuted && !callSpeaking) callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 500); }
+      else if (e.error === 'not-allowed') { $('callStatus').textContent = '⚠️ Mic denied'; showToast('Allow microphone access'); }
+      else $('callStatus').textContent = '⚠️ ' + e.error;
+    };
+    callRecognition.onend = () => { if (callActive && !callMuted && !callSpeaking) callRestartTimer = setTimeout(() => { if (callActive) startCallListening(); }, 300); };
+    callRecognition.start();
+  } catch(err){ console.warn('Call error:', err); }
+}
+window.startCallListening = startCallListening;
+function speakCallText(text, onDone){ if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; } callSpeaking = true; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-NG'; u.rate = 1; u.pitch = 1; u.volume = 1; u.onend = () => { callSpeaking = false; if (onDone) onDone(); }; u.onerror = () => { callSpeaking = false; if (onDone) onDone(); }; window.speechSynthesis.speak(u); }
+window.speakCallText = speakCallText;
+function toggleCallMute(){ callMuted = !callMuted; const btn = $('callMuteBtn'); if (callMuted){ btn.innerHTML = '<i class="fas fa-microphone-slash"></i>'; btn.style.background = '#ef4444'; try { if (callRecognition) callRecognition.stop(); } catch(e){} clearTimeout(callRestartTimer); $('callStatus').textContent = '🔇 Muted'; } else { btn.innerHTML = '<i class="fas fa-microphone"></i>'; btn.style.background = 'rgba(255,255,255,0.1)'; $('callStatus').textContent = '🎙️ Listening...'; startCallListening(); } }
+function toggleCallSpeaker(){ const btn = $('callSpeakerBtn'); const isOn = btn.style.background.indexOf('16, 185, 129') >= 0 || btn.style.background.indexOf('#10b981') >= 0; btn.style.background = isOn ? 'rgba(255,255,255,0.1)' : '#10b981'; }
+function endAICall(){ callActive = false; callSpeaking = false; callMuted = false; clearTimeout(callRestartTimer); try { if (callRecognition) callRecognition.stop(); } catch(e){} try { if (callRecognition) callRecognition.abort(); } catch(e){} try { window.speechSynthesis.cancel(); } catch(e){} callRecognition = null; $('aiCallOverlay').style.display = 'none'; showToast('📞 Call ended'); }
+window.toggleCallMute = toggleCallMute; window.toggleCallSpeaker = toggleCallSpeaker; window.endAICall = endAICall;
+
+// TEXT TO SPEECH
+let currentUtterance = null, isSpeakingPaused = false, currentSpeakingBtn = null;
+function speakText(text, btn){
+  if (!('speechSynthesis' in window)) return showToast('⚠️ Text-to-Speech not supported');
+  if (currentSpeakingBtn === btn && window.speechSynthesis.speaking){
+    if (window.speechSynthesis.paused){ window.speechSynthesis.resume(); isSpeakingPaused = false; btn.innerHTML = '<i class="fas fa-pause"></i>'; showToast('▶️ Resumed'); }
+    else { window.speechSynthesis.pause(); isSpeakingPaused = true; btn.innerHTML = '<i class="fas fa-play"></i>'; showToast('⏸️ Paused'); }
+    return;
+  }
+  window.speechSynthesis.cancel();
+  if (currentSpeakingBtn) currentSpeakingBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+  const cleanText = String(text || '').replace(/[*#_`>~]/g, '').trim(); if (!cleanText) return;
+  const utterance = new SpeechSynthesisUtterance(cleanText); utterance.lang = 'en-NG'; utterance.rate = 1.0; utterance.pitch = 1.0;
+  currentUtterance = utterance; currentSpeakingBtn = btn; isSpeakingPaused = false;
+  utterance.onend = () => { if (currentSpeakingBtn === btn){ btn.innerHTML = '<i class="fas fa-volume-up"></i>'; currentSpeakingBtn = null; currentUtterance = null; isSpeakingPaused = false; } };
+  utterance.onerror = () => { if (currentSpeakingBtn === btn){ btn.innerHTML = '<i class="fas fa-volume-up"></i>'; currentSpeakingBtn = null; } };
+  btn.innerHTML = '<i class="fas fa-pause"></i>'; window.speechSynthesis.speak(utterance); showToast('🔊 Reading aloud...');
+}
+window.speakText = speakText;
+
+function initHoldToSpeak(){ /* placeholder for hold-to-speak if needed */ }
+window.initHoldToSpeak = initHoldToSpeak;
+
+function handleInputChange(){ const input = $('messageInput'), btn = $('sendBtn'); if (!input || !btn) return; const has = input.value.trim().length > 0 || uploadedFiles.length > 0; if (isSending) btn.classList.remove('hidden'); else btn.classList.toggle('hidden', !has); input.style.height = 'auto'; const max = window.innerHeight * 0.7; input.style.height = Math.min(input.scrollHeight, max) + 'px'; input.style.overflowY = input.scrollHeight > max ? 'auto' : 'hidden'; }
+function handleKeyDown(e){ if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); if (!isSending) sendMessage(); } }
+function handleSendOrCancel(){ if (isSending) cancelRequest(); else sendMessage(); }
+function cancelRequest(){ if (currentAbortController) currentAbortController.abort(); isSending = false; }
+window.handleInputChange = handleInputChange; window.handleKeyDown = handleKeyDown; window.handleSendOrCancel = handleSendOrCancel;
+
+async function handleFiles(e){
+  const files = Array.from(e.target.files || []); if (!files.length) return; showToast('📎 Processing '+files.length+' file(s)...');
+  await Promise.all(files.map(async file => {
+    const fname = file.name.toLowerCase(), ftype = file.type || '';
+    try {
+      if (ftype.startsWith('image/')){ const dataUrl = await new Promise((resolve, reject) => { const fr = new FileReader(); fr.onload = ev => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const MAX = 1280; let w = img.width, h = img.height; if (w > h && w > MAX){ h = Math.round(h*MAX/w); w = MAX; } else if (h > MAX){ w = Math.round(w*MAX/h); h = MAX; } canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); resolve(canvas.toDataURL('image/jpeg', 0.85)); }; img.onerror = () => resolve(ev.target.result); img.src = ev.target.result; }; fr.onerror = reject; fr.readAsDataURL(file); }); uploadedFiles.push({type:'image', dataUrl, mime:'image/jpeg', name:file.name}); }
+      else if (fname.endsWith('.pdf')){ if (typeof pdfjsLib === 'undefined'){ showToast('⚠️ PDF lib loading'); return; } const buf = await file.arrayBuffer(); const pdf = await pdfjsLib.getDocument({data: buf}).promise; let text = ''; const max = Math.min(pdf.numPages, 30); for (let i=1; i<=max; i++){ const p = await pdf.getPage(i); const c = await p.getTextContent(); text += c.items.map(it => it.str).join(' ') + '\n\n'; } uploadedFiles.push({type:'pdf', dataUrl:null, mime:'application/pdf', name:file.name, text: text.trim(), pages: pdf.numPages}); }
+      else if (ftype.startsWith('text/') || /\.(txt|md|json|csv|js|html|css|py)$/i.test(fname)){ const text = await file.text(); uploadedFiles.push({type:'text', dataUrl:null, mime:ftype||'text/plain', name:file.name, text: text.slice(0,50000)}); }
+      else showToast('⚠️ Unsupported: '+file.name);
+    } catch(err){ showToast('⚠️ '+file.name+' failed'); }
+  }));
+  updatePreview(); e.target.value = '';
+}
+window.handleFiles = handleFiles;
+function updatePreview(){ const area = $('previewArea'); area.innerHTML = ''; area.classList.toggle('show', uploadedFiles.length > 0); uploadedFiles.forEach((f, i) => { const d = document.createElement('div'); d.className = 'preview-item'; const inner = f.type === 'image' ? '<img src="'+f.dataUrl+'" alt="attachment">' : '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1a24;font-size:22px">📄<span style="font-size:9px;color:#a1a1aa;padding:0 4px;text-align:center;overflow:hidden">'+esc(f.name.slice(0,12))+'</span></div>'; d.innerHTML = inner + '<button class="remove" aria-label="Remove attachment" onclick="removeFile('+i+')">×</button>'; area.appendChild(d); }); }
+window.updatePreview = updatePreview;
+function removeFile(i){ uploadedFiles.splice(i, 1); updatePreview(); handleInputChange(); }
+window.removeFile = removeFile;
+function insertQuickPrompt(t){ $('messageInput').value = t; handleInputChange(); sendMessage(); }
+function useSuggestion(t){ insertQuickPrompt(t); }
+window.useSuggestion = useSuggestion; window.insertQuickPrompt = insertQuickPrompt;
+
+function goToWelcome(){ window.activeChatId = null; saveChats(); renderMessages(); }
+window.goToWelcome = goToWelcome;
+function closeModal(id){ $(id)?.classList.remove('show'); }
+window.closeModal = closeModal;
+function toggleSection(h){ h.classList.toggle('open'); h.nextElementSibling.classList.toggle('open'); }
+function toggleSidebar(){ $('sidebar').classList.toggle('open'); }
+function closeSidebar(){ $('sidebar').classList.remove('open'); }
+window.toggleSection = toggleSection; window.toggleSidebar = toggleSidebar; window.closeSidebar = closeSidebar;
+
+function renderMessages(){
+  const area = $('messagesArea'); if (!area) return; area.innerHTML = '';
+  const chat = window.chats.find(c => c.id === window.activeChatId);
+  if (!chat){ $('welcomeScreen').style.display = 'flex'; $('chatTitle').textContent = 'New chat'; return; }
+  const hasMsgs = chat.messages.length > 0; $('welcomeScreen').style.display = hasMsgs ? 'none' : 'flex'; $('chatTitle').textContent = chat.title;
+  chat.messages.forEach((msg, idx) => area.appendChild(buildMessageEl(msg, idx, chat.id)));
+  const cs = $('chatScroll'); setTimeout(() => { cs.scrollTop = cs.scrollHeight; }, 50); highlightCodeBlocks();
+}
+window.renderMessages = renderMessages;
+
+function buildMessageEl(msg, idx, chatId){
+  const el = document.createElement('div'); el.className = 'message ' + msg.role;
+  const isAI = msg.role === 'ai'; const isThinking = isAI && msg.streaming === true && !msg.content;
+  const body = document.createElement('div'); body.className = 'msg-body';
+  if (isAI){ const n = document.createElement('div'); n.className = 'msg-name'; n.textContent = 'Wise King AI'; body.appendChild(n); }
+  const wrap = document.createElement('div'); wrap.className = 'msg-content-wrap';
+  const content = document.createElement('div'); content.className = 'msg-content ' + (isAI ? 'ai' : 'user') + (msg.error ? ' error' : '');
+  if (isThinking){ content.classList.add('thinking'); content.innerHTML = '<span class="thinking-crown">'+window.WK_LOGO_INLINE(26)+'</span><span class="thinking-text">Wise King is thinking</span><span class="thinking-dots"><span></span><span></span><span></span></span>'; }
+  else {
+    let htmlContent = '<div class="md">' + renderMarkdown(msg.content || '') + '</div>';
+    if (msg.imageUrl) htmlContent += `<div style="margin-top:12px"><img src="${msg.imageUrl}" alt="AI Generated" style="max-width:100%;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.3)"><br><a href="${msg.imageUrl}" target="_blank" download class="btn solid" style="margin-top:8px;font-size:12px;padding:6px 12px"><i class="fas fa-download"></i> Download Image</a></div>`;
+    if (msg.attachments && msg.attachments.length){ const aHtml = msg.attachments.map(att => { if (att.type === 'image') return '<img src="'+att.dataUrl+'" style="max-width:220px;border-radius:10px;margin-top:8px;display:block" alt="attachment">'; if (att.type === 'pdf') return '<div style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg-elevated);border:1px solid var(--border-default);border-radius:10px;margin-top:8px;font-size:13px"><i class="fas fa-file-pdf" style="color:#ef4444"></i><span>'+esc(att.name)+'</span></div>'; if (att.type === 'text') return '<div style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg-elevated);border:1px solid var(--border-default);border-radius:10px;margin-top:8px;font-size:13px"><i class="fas fa-file-alt" style="color:#60a5fa"></i><span>'+esc(att.name)+'</span></div>'; return ''; }).join(''); htmlContent = aHtml + htmlContent; }
+    content.innerHTML = htmlContent;
+  }
+  wrap.appendChild(content); body.appendChild(wrap);
+  if (!isThinking){
+    const bar = document.createElement('div'); bar.className = 'msg-action-bar';
+    if (isAI) bar.innerHTML = '<button class="msg-action-btn '+(msg.feedback==='up'?'active':'')+'" aria-label="Like" onclick="handleLikeMessage('+idx+')"><i class="fas fa-thumbs-up"></i></button>'
+      + '<button class="msg-action-btn '+(msg.feedback==='down'?'active':'')+'" aria-label="Dislike" onclick="handleDislikeMessage('+idx+')"><i class="fas fa-thumbs-down"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Read Aloud" onclick="speakText(document.getElementById(\'msg-text-'+idx+'\').innerText, this)"><i class="fas fa-volume-up"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Copy" onclick="handleCopyMessage('+idx+')"><i class="fas fa-copy"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Regenerate" onclick="handleRegenerateMessage('+idx+')"><i class="fas fa-sync-alt"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Share" onclick="handleShareMessage('+idx+')"><i class="fas fa-share"></i></button>';
+    else bar.innerHTML = '<button class="msg-action-btn" aria-label="Edit" onclick="handleEditMessage('+idx+')"><i class="fas fa-pen"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Copy" onclick="handleCopyMessage('+idx+')"><i class="fas fa-copy"></i></button>'
+      + '<button class="msg-action-btn danger" aria-label="Delete" onclick="handleDeleteMessage('+idx+')"><i class="fas fa-trash"></i></button>';
+    body.appendChild(bar);
+  }
+  el.appendChild(body);
+  const mdDiv = el.querySelector('.md'); if (mdDiv) mdDiv.id = 'msg-text-' + idx;
+  return el;
+}
+
+function handleLikeMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; c.messages[idx].feedback = 'up'; saveChats(); renderMessages(); showToast('Thank you! ✅'); }
+function handleDislikeMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; c.messages[idx].feedback = 'down'; saveChats(); renderMessages(); $('dislikeModal').classList.add('show'); }
+function submitDislikeFeedback(){ closeModal('dislikeModal'); showToast('👎 Noted'); }
+function handleRegenerateMessage(msgIdx){ const chat = window.chats.find(c => c.id === window.activeChatId); if (!chat || isSending) return; let uIdx = -1; for (let i = msgIdx-1; i >= 0; i--){ if (chat.messages[i].role === 'user'){ uIdx = i; break; } } if (uIdx === -1) return; const userMsg = chat.messages[uIdx]; chat.messages.splice(msgIdx, 1); saveChats(); renderMessages(); triggerResponse(chat, userMsg); }
+function handleCopyMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; const text = c.messages[idx].content || ''; if (!text) return; wkCopyToClipboard(text).then(() => showToast('📋 Copied!')); }
+function handleShareMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; currentShareTarget = {type:'message', text: c.messages[idx].content || ''}; openSharePopup(); }
+function handleEditMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx] || c.messages[idx].role !== 'user') return; editingMessageIdx = idx; $('editMessageInput').value = c.messages[idx].content || ''; $('editMessageModal').classList.add('show'); }
+function saveEditedMessage(){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c || editingMessageIdx < 0) return; const newText = $('editMessageInput').value.trim(); if (!newText) return showToast('Message required'); c.messages[editingMessageIdx].content = newText; c.messages.splice(editingMessageIdx + 1); closeModal('editMessageModal'); saveChats(); renderMessages(); triggerResponse(c, c.messages[editingMessageIdx]); editingMessageIdx = -1; }
+function handleDeleteMessage(idx){ deletingMessageIdx = idx; $('deleteMessageModal').classList.add('show'); }
+function confirmDeleteMessage(){ const c = window.chats.find(x => x.id === window.activeChatId); if (c && deletingMessageIdx >= 0){ c.messages.splice(deletingMessageIdx, 1); saveChats(); renderMessages(); } closeModal('deleteMessageModal'); deletingMessageIdx = -1; }
+window.handleLikeMessage = handleLikeMessage; window.handleDislikeMessage = handleDislikeMessage; window.submitDislikeFeedback = submitDislikeFeedback; window.handleRegenerateMessage = handleRegenerateMessage; window.handleCopyMessage = handleCopyMessage; window.handleShareMessage = handleShareMessage; window.handleEditMessage = handleEditMessage; window.saveEditedMessage = saveEditedMessage; window.handleDeleteMessage = handleDeleteMessage; window.confirmDeleteMessage = confirmDeleteMessage;
+
+// ============ API ENGINE ============
 function parseDataUrl(dataUrl){ try { const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); return m ? {mime: m[1], base64: m[2]} : null; } catch(e){ return null; } }
 function buildMemoryContext(){ const parts = []; if (vaultMemories.length){ parts.push('<USER_VAULT>'); vaultMemories.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</USER_VAULT>'); } if (crossChatMemory.length){ parts.push('<CROSS_CHAT_MEMORY>'); crossChatMemory.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</CROSS_CHAT_MEMORY>'); } return parts.join('\n'); }
+const PERSONAS = { default:"", coder:"\n\n[PERSONA: Strict senior software engineer. Code + concise technical explanation only.]", teacher:"\n\n[PERSONA: Patient teacher. Simple analogies, step-by-step, encouraging.]", comedian:"\n\n[PERSONA: Funny Nigerian comedian. Humour + pidgin while still being accurate and useful.]" };
 
-const PERSONAS = { default: "", coder: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a strict, highly efficient senior software engineer. Only provide code and brief, technical explanations. No fluff, no motivational talk.]", teacher: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a patient primary school teacher. Explain things using simple analogies, step-by-step, and always encourage the user.]", comedian: "\n\n[IMPORTANT PERSONA OVERRIDE: You are a funny Nigerian stand-up comedian. Answer the user's questions with humour, pidgin slang, and jokes while still giving the correct, useful answer.]" };
-
-async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal }) {
+async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal }){
   const messages = [];
-  if (systemText) messages.push({ role: 'system', content: systemText });
-  for (const turn of contents || []) {
+  if (systemText) messages.push({ role:'system', content: systemText });
+  for (const turn of contents || []){
     const role = turn.role === 'model' ? 'assistant' : 'user';
     const textPieces = [];
-    for (const part of turn.parts || []) {
-      if (typeof part.text === 'string' && part.text.trim()) textPieces.push(part.text);
-      else if (part.inlineData) textPieces.push('[Image attachment omitted in DeepSeek fallback]');
-    }
+    for (const part of turn.parts || []){ if (typeof part.text === 'string' && part.text.trim()) textPieces.push(part.text); else if (part.inlineData) textPieces.push('[Image omitted in fallback]'); }
     if (textPieces.length) messages.push({ role, content: textPieces.join('\n') });
   }
-  const opts = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + deepseekKey }, body: JSON.stringify({ model: 'deepseek-chat', messages, max_tokens: 4096, temperature: 0.7, stream: false }) };
+  const opts = { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + deepseekKey }, body: JSON.stringify({ model:'deepseek-chat', messages, max_tokens:4096, temperature:0.7, stream:false }) };
   if (signal) opts.signal = signal;
   const res = await fetch('https://api.deepseek.com/chat/completions', opts);
-  if (!res.ok) { let errMsg = 'DeepSeek HTTP ' + res.status; try { const e = await res.json(); errMsg = e.error?.message || errMsg; } catch(e){} return { success: false, error: errMsg }; }
+  if (!res.ok){ let errMsg = 'DeepSeek HTTP ' + res.status; try { const e = await res.json(); errMsg = e.error?.message || errMsg; } catch(e){} return { success:false, error:errMsg }; }
   const data = await res.json(); const reply = data?.choices?.[0]?.message?.content || '';
-  return reply.trim() ? { success: true, reply } : { success: false, error: 'Empty response' };
+  return reply.trim() ? { success:true, reply } : { success:false, error:'Empty response' };
 }
-window.callDeepSeekFallback = callDeepSeekFallback;
 
-/* =========================================================
-   WISE KING AI 👑
-   RELIABLE MULTI-MODEL FALLBACK ENGINE
-   Preserves existing memory, persona and attachment systems.
-   ========================================================= */
-  
-async function sendMessageWithFallback(userText, chatHistory, signal, onChunk) {
-  if (!__canCallApi()) return { success: false, error: 'Slow down — sending too fast.' };
-  chatHistory = chatHistory || [];
+async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
+  if (!__canCallApi()) return { success:false, error:'Slow down — sending too fast.' };
+  if (typeof userText !== 'string' || !userText.trim()) return { success:false, error:'Please enter a message.' };
+  if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
+  chatHistory = Array.isArray(chatHistory) ? chatHistory : [];
 
   const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
-  const deepseekKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || (typeof ENV_DEEPSEEK_KEY === 'string' ? ENV_DEEPSEEK_KEY.trim() : '');
+  const deepseekKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || ENV_DEEPSEEK_KEY;
 
   const needsWeb = Boolean(window.searchMode || /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText));
+  const preferred = localStorage.getItem('wk_model');
+  const modelQueue = preferred ? [preferred, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'] : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
 
-  // ONLY TWO FASTEST MODELS — no long waits
-  const modelQueue = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-
-  const now = new Date().toLocaleString('en-NG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+  const now = new Date().toLocaleString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
   const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
   const activePersona = localStorage.getItem('wk_persona') || 'default';
   let personaBlock = PERSONAS[activePersona] || '';
-  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) {
-    personaBlock = `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
-  }
+  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) personaBlock = `\n\n[PERSONA: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
 
-  const systemText = (typeof SYSTEM_PROMPT !== 'undefined' ? SYSTEM_PROMPT : '') + personaBlock + (memoryBlock ? '\n\n' + memoryBlock : '');
+  const systemText = SYSTEM_PROMPT + personaBlock + (memoryBlock ? '\n\n' + memoryBlock : '');
+
+  const history = [...chatHistory];
+  const lastMsg = history[history.length - 1];
+  const currentAlreadyInHistory = lastMsg?.role === 'user' && lastMsg.content === userText;
+  const currentAttachments = currentAlreadyInHistory && Array.isArray(lastMsg.attachments) ? lastMsg.attachments : [];
+  if (currentAlreadyInHistory) history.pop();
+
   const contents = [];
-
-  chatHistory.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
+  history.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
+    if (!m || !['user', 'assistant', 'model'].includes(m.role)) return;
     const role = m.role === 'user' ? 'user' : 'model';
-    const parts = [{ text: (m.content || '').slice(0, 6000) }];
-    if (m.role === 'user' && Array.isArray(m.attachments)) {
+    const parts = [{ text: String(m.content || '').slice(0, 6000) }];
+    if (role === 'user' && Array.isArray(m.attachments)){
       m.attachments.forEach(att => {
-        if (att.type === 'image' && att.dataUrl) {
-          const p = parseDataUrl(att.dataUrl);
-          if (p) parts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
-        } else if (att.text) parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+        if (att.type === 'image' && att.dataUrl){ const parsed = parseDataUrl(att.dataUrl); if (parsed) parts.push({ inlineData:{ mimeType: parsed.mime, data: parsed.base64 } }); }
+        else if (att.text) parts.push({ text: '\n[Attached: ' + (att.name || 'File') + ']\n' + att.text.slice(0, 30000) });
       });
     }
     contents.push({ role, parts });
   });
 
   const currentParts = [{ text: '[Today is ' + now + ']\n\nUser: ' + userText }];
-  const lastMsg = chatHistory[chatHistory.length - 1];
-  if (lastMsg?.role === 'user' && Array.isArray(lastMsg.attachments)) {
-    lastMsg.attachments.forEach(att => {
-      if (att.type === 'image' && att.dataUrl) {
-        const p = parseDataUrl(att.dataUrl);
-        if (p) currentParts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
-      } else if (att.text) parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
-    });
-  }
-  contents.push({ role: 'user', parts: currentParts });
+  currentAttachments.forEach(att => {
+    if (att.type === 'image' && att.dataUrl){ const parsed = parseDataUrl(att.dataUrl); if (parsed) currentParts.push({ inlineData:{ mimeType: parsed.mime, data: parsed.base64 } }); }
+    else if (att.text) currentParts.push({ text: '\n[Attached: ' + (att.name || 'File') + ']\n' + att.text.slice(0, 30000) });
+  });
+  contents.push({ role:'user', parts: currentParts });
 
   const generationConfig = { maxOutputTokens: 8192, temperature: 0.7, topP: 0.95 };
-  const tools = needsWeb ? [{ googleSearch: {} }] : undefined;
-
-  const buildBody = (targetContents) => {
-    const payload = { systemInstruction: { parts: [{ text: systemText }] }, contents: targetContents, generationConfig };
-    if (tools) payload.tools = tools;
+  const buildBody = (targetContents, enableSearch = needsWeb) => {
+    const payload = { systemInstruction:{ parts:[{ text: systemText }] }, contents: targetContents, generationConfig };
+    if (enableSearch) payload.tools = [{ googleSearch: {} }];
     return payload;
   };
+  const extractText = data => (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
 
-  const extractText = (data) => (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-
-  async function tryDeepSeek(geminiError) {
-    if (!deepseekKey) return { success: false, error: geminiError };
+  async function tryDeepSeek(originalError){
+    if (!deepseekKey) return { success:false, error: originalError + ' | No DeepSeek key.' };
+    if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
     try {
-      const dsRes = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal });
-      if (dsRes.success) return { success: true, reply: dsRes.reply, provider: 'deepseek' };
-      return { success: false, error: geminiError + ' | DeepSeek failed: ' + dsRes.error };
-    } catch (dsErr) {
-      if (dsErr.name === 'AbortError') throw dsErr;
-      return { success: false, error: geminiError };
-    }
+      const result = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal });
+      if (result?.success && result.reply?.trim()) return { success:true, reply: result.reply.trim(), provider:'deepseek' };
+      return { success:false, error: originalError + ' | DeepSeek failed: ' + (result?.error || 'Empty') };
+    } catch(error){ if (error.name === 'AbortError' || signal?.aborted) throw error; return { success:false, error: originalError + ' | DeepSeek failed: ' + error.message }; }
   }
 
-  // Try each model with REAL-TIME STREAMING
-  for (const currentModel of modelQueue) {
+  if (!apiKey) return await tryDeepSeek('Gemini API key missing.');
+  let lastGeminiError = 'All Gemini models temporarily unavailable.';
+
+  for (const currentModel of modelQueue){
+    if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
     const streamUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
     const normalUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
 
-    try {
-      // If we have onChunk (streaming UI), use real streaming
-      if (typeof onChunk === 'function') {
-        const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(contents)) };
-        if (signal) opts.signal = signal;
-
-        const res = await fetch(streamUrl, opts);
-
-        if (!res.ok) {
-          if (res.status === 503 || res.status === 429 || res.status === 404) continue;
-          let errMsg = 'HTTP ' + res.status;
-          try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
-          return await tryDeepSeek(errMsg);
-        }
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder('utf-8');
-        let fullReply = '';
-        let buffer = '';
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith('data:')) continue;
-            const dataStr = trimmed.slice(5).trim();
-            if (!dataStr || dataStr === '[DONE]') continue;
-            try {
-              const parsed = JSON.parse(dataStr);
-              const chunkText = extractText(parsed);
-              if (chunkText) {
-                fullReply += chunkText;
-                onChunk(fullReply); // Update UI instantly!
-              }
-            } catch(e) {}
-          }
-        }
-
-        if (fullReply.trim()) return { success: true, reply: fullReply, provider: 'gemini', model: currentModel };
-      }
-
-      // Fallback: non-streaming if onChunk not available
-      const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(contents)) };
-      if (signal) opts.signal = signal;
-      const res = await fetch(normalUrl, opts);
-
-      if (!res.ok) {
-        if (res.status === 503 || res.status === 429 || res.status === 404) continue;
-        let errMsg = 'HTTP ' + res.status;
-        try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
-        return await tryDeepSeek(errMsg);
-      }
-
-      const data = await res.json();
-      const reply = extractText(data);
-      if (reply.trim()) return { success: true, reply, provider: 'gemini', model: currentModel };
-    } catch (err) {
-      if (err.name === 'AbortError') throw err;
-      continue;
-    }
-  }
-
-  return await tryDeepSeek('All Gemini models busy.');
-}
-window.sendMessageWithFallback = sendMessageWithFallback;
-  
-async function sendMessageWithFallback(userText, chatHistory, signal) {
-
-  if (!__canCallApi()) {
-    return {
-      success: false,
-      error: 'Slow down — sending too fast.'
-    };
-  }
-
-  if (typeof userText !== 'string' || !userText.trim()) {
-    return { success: false, error: 'Please enter a message.' };
-  }
-
-  chatHistory = Array.isArray(chatHistory) ? chatHistory : [];
-
-  if (signal?.aborted) {
-    throw new DOMException('Request cancelled', 'AbortError');
-  }
-
-  // 1. API KEYS
-  const apiKey =
-    (localStorage.getItem('wk_api_key') || '').trim() ||
-    (typeof ENV_GEMINI_KEY === 'string' ? ENV_GEMINI_KEY.trim() : '');
-
-  const deepseekKey =
-    (localStorage.getItem('wk_deepseek_key') || '').trim() ||
-    (typeof ENV_DEEPSEEK_KEY === 'string'
-      ? ENV_DEEPSEEK_KEY.trim()
-      : '');
-
-  // 2. MODEL QUEUE — stable documented IDs
-  const modelQueue = [
-    'gemini-3.8-flash',
-    'gemini-3.5-flash-lite',
-    'gemini-3-flash-preview'
-  ];
-
-  // 3. REQUEST CLASSIFICATION
-  const needsWeb = Boolean(
-    window.searchMode ||
-    /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText)
-  );
-
-  // 4. DATE AND TIME
-  const now = new Date().toLocaleString('en-NG', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  });
-
-  // 5. MEMORY
-  const memoryBlock = getMemoryEnabled()
-    ? buildMemoryContext()
-    : '';
-
-  // 6. PERSONA
-  const activePersona =
-    localStorage.getItem('wk_persona') || 'default';
-
-  let personaBlock = PERSONAS[activePersona] || '';
-
-  if (
-    activePersona.startsWith('custom_') &&
-    customPersonas[activePersona]
-  ) {
-    personaBlock =
-      `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
-  }
-
-  const systemText =
-    SYSTEM_PROMPT +
-    personaBlock +
-    (memoryBlock ? '\n\n' + memoryBlock : '');
-
-  // 7. PREVENT DUPLICATE CURRENT USER MESSAGE
-  // If the caller already appended the current message to history,
-  // remove it from history and send it exactly once below.
-
-  const history = [...chatHistory];
-  const lastMsg = history[history.length - 1];
-
-  const currentAlreadyInHistory =
-    lastMsg?.role === 'user' &&
-    lastMsg.content === userText;
-
-  const currentAttachments =
-    currentAlreadyInHistory && Array.isArray(lastMsg.attachments)
-      ? lastMsg.attachments
-      : [];
-
-  if (currentAlreadyInHistory) {
-    history.pop();
-  }
-
-  // 8. BUILD GEMINI CONTENTS
-  const contents = [];
-
-  history.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
-
-    if (!m || !['user', 'assistant', 'model'].includes(m.role)) {
-      return;
-    }
-
-    const role = m.role === 'user' ? 'user' : 'model';
-
-    const parts = [{
-      text: String(m.content || '').slice(0, 6000)
-    }];
-
-    if (role === 'user' && Array.isArray(m.attachments)) {
-      m.attachments.forEach(att => {
-
-        if (att.type === 'image' && att.dataUrl) {
-          const parsed = parseDataUrl(att.dataUrl);
-
-          if (parsed) {
-            parts.push({
-              inlineData: {
-                mimeType: parsed.mime,
-                data: parsed.base64
-              }
-            });
-          }
-
-        } else if (att.text) {
-          parts.push({
-            text:
-              '\n[Attached: ' + (att.name || 'File') + ']\n' +
-              att.text.slice(0, 30000)
-          });
-        }
-      });
-    }
-
-    contents.push({ role, parts });
-  });
-
-  // 9. CURRENT MESSAGE AND ATTACHMENTS
-  const currentParts = [{
-    text: '[Today is ' + now + ']\n\nUser: ' + userText
-  }];
-
-  currentAttachments.forEach(att => {
-
-    if (att.type === 'image' && att.dataUrl) {
-      const parsed = parseDataUrl(att.dataUrl);
-
-      if (parsed) {
-        currentParts.push({
-          inlineData: {
-            mimeType: parsed.mime,
-            data: parsed.base64
-          }
-        });
-      }
-
-    } else if (att.text) {
-      currentParts.push({
-        text:
-          '\n[Attached: ' + (att.name || 'File') + ']\n' +
-          att.text.slice(0, 30000)
-      });
-    }
-  });
-
-  contents.push({
-    role: 'user',
-    parts: currentParts
-  });
-
-  // 10. GENERATION SETTINGS
-  const generationConfig = {
-    maxOutputTokens: 8192,
-    temperature: 0.7,
-    topP: 0.95
-  };
-
-  const buildBody = (targetContents, enableSearch = needsWeb) => {
-
-    const payload = {
-      systemInstruction: {
-        parts: [{ text: systemText }]
-      },
-      contents: targetContents,
-      generationConfig
-    };
-
-    if (enableSearch) {
-      payload.tools = [{ googleSearch: {} }];
-    }
-
-    return payload;
-  };
-
-  // 11. RESPONSE EXTRACTION
-  const extractText = data =>
-    (data?.candidates?.[0]?.content?.parts || [])
-      .map(p => p.text || '')
-      .join('')
-      .trim();
-
-  // 12. ABORTABLE WAIT
-  const wait = (ms) => new Promise((resolve, reject) => {
-
-    if (signal?.aborted) {
-      reject(new DOMException('Request cancelled', 'AbortError'));
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      signal?.removeEventListener('abort', onAbort);
-      resolve();
-    }, ms);
-
-    function onAbort() {
-      clearTimeout(timer);
-      signal?.removeEventListener('abort', onAbort);
-      reject(new DOMException('Request cancelled', 'AbortError'));
-    }
-
-    signal?.addEventListener('abort', onAbort, { once: true });
-  });
-
-  // 13. ERROR CLASSIFICATION
-  function isTemporaryError(status) {
-    return [
-      408, 425, 429, 500, 502, 503, 504
-    ].includes(status);
-  }
-
-  // 14. DEEPSEEK FALLBACK
-  async function tryDeepSeek(originalError) {
-
-    if (!deepseekKey) {
-      return {
-        success: false,
-        error: originalError +
-          ' | DeepSeek API key is not configured.'
-      };
-    }
-
-    if (signal?.aborted) {
-      throw new DOMException('Request cancelled', 'AbortError');
-    }
-
-    try {
-
-      // Uses your existing DeepSeek helper.
-      // It must convert Gemini inlineData parts to DeepSeek's
-      // supported image format when images are attached.
-
-      const result = await callDeepSeekFallback({
-        deepseekKey,
-        systemText,
-        contents,
-        signal,
-        needsWeb
-      });
-
-      if (result?.success && result.reply?.trim()) {
-        return {
-          success: true,
-          reply: result.reply.trim(),
-          provider: 'deepseek',
-          fallbackUsed: true,
-          webSearchRequested: needsWeb
-        };
-      }
-
-      return {
-        success: false,
-        error: originalError +
-          ' | DeepSeek failed: ' +
-          (result?.error || 'Empty response')
-      };
-
-    } catch (error) {
-
-      if (error.name === 'AbortError' || signal?.aborted) {
-        throw error;
-      }
-
-      return {
-        success: false,
-        error: originalError +
-          ' | DeepSeek failed: ' + error.message
-      };
-    }
-  }
-
-  // 15. CHECK GEMINI CONFIGURATION
-  if (!apiKey) {
-    return await tryDeepSeek(
-      'Gemini API key is missing.'
-    );
-  }
-
-  let lastGeminiError = 'All Gemini models are temporarily unavailable.';
-
-  // 16. AUTOMATIC GEMINI MODEL RECOVERY
-  for (const currentModel of modelQueue) {
-
-    if (signal?.aborted) {
-      throw new DOMException('Request cancelled', 'AbortError');
-    }
-
-    const url =
-      'https://generativelanguage.googleapis.com/v1beta/models/' +
-      encodeURIComponent(currentModel) +
-      ':generateContent';
-
-    // One retry for temporary failures per model.
-    for (let attempt = 0; attempt < 2; attempt++) {
-
+    for (let attempt = 0; attempt < 2; attempt++){
       try {
-
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify(buildBody(contents)),
-          signal
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-
-          const status = response.status;
-
-          lastGeminiError =
-            data?.error?.message ||
-            'Gemini HTTP ' + status;
-
-          // Invalid credentials or permissions:
-          // do not waste time repeating the same request.
-          if (status === 401 || status === 403) {
+        if (typeof onChunk === 'function' && getStreamingEnabled()){
+          const opts = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(buildBody(contents)) };
+          if (signal) opts.signal = signal;
+          const res = await fetch(streamUrl, opts);
+          if (!res.ok){
+            let errMsg = 'HTTP ' + res.status; try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
+            lastGeminiError = errMsg;
+            if (res.status === 401 || res.status === 403) return await tryDeepSeek(lastGeminiError);
+            if ([408,425,429,500,502,503,504].includes(res.status) && attempt === 0){ await new Promise(r => setTimeout(r, 700)); continue; }
+            if (res.status === 404 || res.status === 503 || res.status === 429) break;
             return await tryDeepSeek(lastGeminiError);
           }
-
-          // Retry temporary provider errors.
-          if (isTemporaryError(status)) {
-
-            if (attempt === 0) {
-              await wait(1000 * (attempt + 1));
-              continue;
+          const reader = res.body.getReader(); const decoder = new TextDecoder('utf-8');
+          let fullReply = '', buffer = '';
+          while (true){
+            const { done, value } = await reader.read(); if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n'); buffer = lines.pop() || '';
+            for (const line of lines){
+              const trimmed = line.trim(); if (!trimmed.startsWith('data:')) continue;
+              const dataStr = trimmed.slice(5).trim(); if (!dataStr || dataStr === '[DONE]') continue;
+              try { const parsed = JSON.parse(dataStr); const chunk = extractText(parsed); if (chunk){ fullReply += chunk; onChunk(fullReply); } } catch(e){}
             }
-
-            break;
           }
-
-          // 404 can mean this model is unavailable.
-          // Move to the next documented model.
-          if (status === 404) {
-            break;
-          }
-
-          // Other permanent request errors:
-          // move to the alternative provider.
-          return await tryDeepSeek(lastGeminiError);
-        }
-
-        const candidate = data?.candidates?.[0];
-        let reply = extractText(data);
-
-        if (!reply) {
-          lastGeminiError =
-            'Gemini returned an empty response from ' +
-            currentModel;
+          if (fullReply.trim()) return { success:true, reply: fullReply, provider:'gemini', model: currentModel };
           break;
         }
-
-        const finishReason = candidate?.finishReason;
-
-        // 17. SAFE CONTINUATION
-        // Only continue when the provider explicitly reports
-        // that the output reached its token limit.
-
-        if (finishReason === 'MAX_TOKENS') {
-
-          try {
-
-            const continuationContents = [
-              ...contents,
-              {
-                role: 'model',
-                parts: [{ text: reply }]
-              },
-              {
-                role: 'user',
-                parts: [{
-                  text: 'Continue exactly where you stopped. Do not repeat previous content.'
-                }]
-              }
-            ];
-
-            const continuationResponse = await fetch(url, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey
-              },
-              body: JSON.stringify(
-                buildBody(continuationContents, false)
-              ),
-              signal
-            });
-
-            if (continuationResponse.ok) {
-
-              const continuationData =
-                await continuationResponse.json();
-
-              const continuationText =
-                extractText(continuationData);
-
-              if (continuationText) {
-                reply += '\n' + continuationText;
-              } else {
-                lastGeminiError =
-                  'Response continuation returned empty text.';
-                break;
-              }
-
-            } else {
-              lastGeminiError =
-                'Gemini response continuation failed: HTTP ' +
-                continuationResponse.status;
-
-              break;
-            }
-
-          } catch (continuationError) {
-
-            if (
-              continuationError.name === 'AbortError' ||
-              signal?.aborted
-            ) {
-              throw continuationError;
-            }
-
-            lastGeminiError = continuationError.message;
-            break;
-          }
+        const opts = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(buildBody(contents)) };
+        if (signal) opts.signal = signal;
+        const response = await fetch(normalUrl, opts);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok){
+          lastGeminiError = data?.error?.message || 'Gemini HTTP ' + response.status;
+          if (response.status === 401 || response.status === 403) return await tryDeepSeek(lastGeminiError);
+          if ([408,425,429,500,502,503,504].includes(response.status) && attempt === 0){ await new Promise(r => setTimeout(r, 700)); continue; }
+          if (response.status === 404) break;
+          return await tryDeepSeek(lastGeminiError);
         }
-
-        // 18. SUCCESS
-        return {
-          success: true,
-          reply,
-          provider: 'gemini',
-          model: currentModel,
-          fallbackUsed: false,
-          webSearchRequested: needsWeb,
-          incomplete: false
-        };
-
-      } catch (error) {
-
-        if (
-          error.name === 'AbortError' ||
-          signal?.aborted
-        ) {
-          throw error;
-        }
-
-        lastGeminiError =
-          error.message || 'Gemini network error';
-
-        // Network failures: try again, then next model.
-        if (attempt === 0) {
-          await wait(1000);
-          continue;
-        }
-
+        let reply = extractText(data);
+        if (!reply){ lastGeminiError = 'Empty response from ' + currentModel; break; }
+        if (data?.candidates?.[0]?.finishReason === 'MAX_TOKENS') reply += '\n…';
+        return { success:true, reply, provider:'gemini', model: currentModel };
+      } catch(error){
+        if (error.name === 'AbortError' || signal?.aborted) throw error;
+        lastGeminiError = error.message || 'Network error';
+        if (attempt === 0){ await new Promise(r => setTimeout(r, 700)); continue; }
         break;
       }
     }
   }
-
-  // 19. ALL GEMINI MODELS FAILED
-  // Automatically switch to DeepSeek.
   return await tryDeepSeek(lastGeminiError);
 }
-
-// 20. GLOBAL EXPORT
 window.sendMessageWithFallback = sendMessageWithFallback;
 
 let __sendLock = false;
@@ -4234,8 +3763,16 @@ function sendMessage(){
     let chat = window.chats.find(c => c.id === window.activeChatId);
     if (!chat){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now()}); window.activeChatId = id; chat = window.chats.find(c => c.id === id); }
     if (chat.title === 'New chat' && text) chat.title = text.slice(0, 32);
-    const isImageReq = text.toLowerCase().includes('generate image') || text.toLowerCase().includes('create image') || text.toLowerCase().includes('draw ');
-    if (isImageReq && text.length > 15) { chat.messages.push({role:'user', content: text, createdAt: Date.now()}); input.value = ''; saveChats(); renderMessages(); const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(text)}?width=1024&height=1024&nologo=true`; const aiMsg = { role: 'ai', content: `Here is your generated image for: *"${text}"*`, imageUrl: imageUrl, createdAt: Date.now() }; chat.messages.push(aiMsg); saveChats(); renderMessages(); showToast('🎨 Generating image...'); return; }
+
+    // Fast image generation
+    if (isImageRequest(text) && text.length > 8){
+      chat.messages.push({role:'user', content: text, createdAt: Date.now()}); input.value = ''; saveChats(); renderMessages();
+      const prompt = extractImagePrompt(text);
+      const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random()*999999)}`;
+      const aiMsg = { role:'ai', content:`✅ Here is your generated image for: *"${prompt}"*`, imageUrl, createdAt:Date.now() };
+      chat.messages.push(aiMsg); saveChats(); renderMessages(); showToast('🎨 Image generated!'); return;
+    }
+
     const attachments = uploadedFiles.slice(); uploadedFiles = []; updatePreview();
     const userMsg = {role:'user', content: text || '📎 Attachment', attachments, createdAt: Date.now()}; chat.messages.push(userMsg);
     input.value = ''; input.style.height = 'auto';
@@ -4246,27 +3783,26 @@ function sendMessage(){
 }
 window.sendMessage = sendMessage;
 
-async function triggerResponse(chat, userMsg) {
+async function triggerResponse(chat, userMsg){
   isSending = true;
-  const btn = document.getElementById('sendBtn');
-  if (btn) { btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
+  const btn = $('sendBtn');
+  if (btn){ btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
   currentAbortController = new AbortController();
 
-  const aiMsg = { role: 'ai', content: '', createdAt: Date.now(), streaming: true };
+  const aiMsg = { role:'ai', content:'', createdAt:Date.now(), streaming:true };
   chat.messages.push(aiMsg);
   renderMessages();
 
-  // Live update callback
+  // Find the AI message DOM node for direct streaming
+  const getLastAIMd = () => {
+    const all = $('messagesArea').querySelectorAll('.message.ai .md');
+    return all.length ? all[all.length - 1] : null;
+  };
+
   const onChunk = (currentText) => {
     aiMsg.content = currentText;
-    const chatArea = document.getElementById('messagesArea');
-    const mdDivs = chatArea.querySelectorAll('.message.ai .md');
-    if (mdDivs.length > 0) {
-      const lastDiv = mdDivs[mdDivs.length - 1];
-      lastDiv.innerHTML = renderMarkdown(currentText);
-      const cs = document.getElementById('chatScroll');
-      if (cs) cs.scrollTop = cs.scrollHeight;
-    }
+    const mdDiv = getLastAIMd();
+    if (mdDiv){ mdDiv.innerHTML = renderMarkdown(currentText); const cs = $('chatScroll'); if (cs) cs.scrollTop = cs.scrollHeight; }
   };
 
   try {
@@ -4274,154 +3810,107 @@ async function triggerResponse(chat, userMsg) {
     const result = await sendMessageWithFallback(userMsg.content, history, currentAbortController.signal, onChunk);
     if (result.success) aiMsg.content = result.reply;
     else { aiMsg.error = true; aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response'); }
-  } catch(err) {
-    if (err.name !== 'AbortError') { aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); }
+  } catch(err){
+    if (err.name !== 'AbortError'){ aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); }
   } finally {
-    aiMsg.streaming = false;
-    isSending = false;
-    currentAbortController = null;
-    if (btn) { btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
-    handleInputChange();
-    saveChats();
-    renderMessages();
+    aiMsg.streaming = false; isSending = false; currentAbortController = null;
+    if (btn){ btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
+    handleInputChange(); saveChats(); renderMessages();
   }
 }
-window.triggerResponse = triggerResponse;  
-  
-// ==========================================
-// ARTIFACTS LOGIC
-// ==========================================
+window.triggerResponse = triggerResponse;
+
+// ARTIFACTS
 let currentArtifactCode = '';
-window.openArtifact = function(code) { let cleanCode = code.replace(/^```html\n/, '').replace(/```$/, '').trim(); currentArtifactCode = cleanCode; document.getElementById('artifactCodeEditor').value = cleanCode; updateArtifactPreview(cleanCode); document.getElementById('artifactsPanel').classList.add('show'); };
-function updateArtifactPreview(code) { const iframe = document.getElementById('artifactPreview'); const iframeDoc = iframe.contentDocument || iframe.contentWindow.document; iframeDoc.open(); iframeDoc.write(code); iframeDoc.close(); }
-document.addEventListener('input', function(e) { if (e.target && e.target.id === 'artifactCodeEditor') { currentArtifactCode = e.target.value; updateArtifactPreview(currentArtifactCode); } });
-window.downloadArtifact = function() { if (!currentArtifactCode) return; const blob = new Blob([currentArtifactCode], {type: 'text/html'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wiseking-artifact.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('✅ Artifact Downloaded!'); };
+window.openArtifact = function(code){ let cleanCode = code.replace(/^```html\n/, '').replace(/```$/, '').trim(); currentArtifactCode = cleanCode; $('artifactCodeEditor').value = cleanCode; updateArtifactPreview(cleanCode); $('artifactsPanel').classList.add('show'); };
+function updateArtifactPreview(code){ const iframe = $('artifactPreview'); const iframeDoc = iframe.contentDocument || iframe.contentWindow.document; iframeDoc.open(); iframeDoc.write(code); iframeDoc.close(); }
+document.addEventListener('input', function(e){ if (e.target && e.target.id === 'artifactCodeEditor'){ currentArtifactCode = e.target.value; updateArtifactPreview(currentArtifactCode); } });
+window.downloadArtifact = function(){ if (!currentArtifactCode) return; const blob = new Blob([currentArtifactCode], {type:'text/html'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wiseking-artifact.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Artifact Downloaded!'); };
 
-// ==========================================
-// HANDS-FREE VOICE CALL MODE
-// ==========================================
-let isVoiceCallActive = false; let voiceRecognition = null;
-window.toggleVoiceCallMode = function() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return showToast('⚠️ Voice not supported on this browser.');
-  isVoiceCallActive = !isVoiceCallActive; const btn = document.getElementById('voiceCallBtn');
-  if (isVoiceCallActive) {
-    btn.classList.add('active'); btn.style.background = 'var(--danger)'; btn.style.color = '#fff'; showToast('🎙️ Call Mode ON...');
-    if (!voiceRecognition) {
-      voiceRecognition = new SR(); voiceRecognition.lang = 'en-NG'; voiceRecognition.continuous = false; voiceRecognition.interimResults = false;
-      voiceRecognition.onresult = async (ev) => { const text = ev.results[0][0].transcript; if (!text.trim()) return; const input = document.getElementById('messageInput'); input.value = text; handleInputChange(); sendMessage(); setTimeout(() => { const chat = window.chats.find(c => c.id === window.activeChatId); if (chat && chat.messages.length > 0) { const lastMsg = chat.messages[chat.messages.length - 1]; if (lastMsg.role === 'ai' && lastMsg.content) { const utterance = new SpeechSynthesisUtterance(lastMsg.content.replace(/[*#_`]/g, '')); utterance.lang = 'en-NG'; utterance.rate = 1.0; utterance.onend = () => { if (isVoiceCallActive) { try { voiceRecognition.start(); } catch(e){} } }; window.speechSynthesis.speak(utterance); } } }, 5000); };
-      voiceRecognition.onend = () => { if (isVoiceCallActive) { try { voiceRecognition.start(); } catch(e){} } };
-      voiceRecognition.onerror = (e) => { if (e.error !== 'no-speech') console.log('Voice error:', e.error); };
-    }
-    try { voiceRecognition.start(); } catch(e){}
-  } else { btn.classList.remove('active'); btn.style.background = 'transparent'; btn.style.color = 'var(--accent)'; showToast('🛑 Call Mode OFF'); if (voiceRecognition) voiceRecognition.stop(); window.speechSynthesis.cancel(); }
-};
+// CUSTOM PERSONAS
+function loadCustomPersonas(){ try { const saved = localStorage.getItem('wk_custom_personas'); if (saved) customPersonas = JSON.parse(saved); renderCustomPersonasInDropdown(); } catch(e){ console.error(e); } }
+function renderCustomPersonasInDropdown(){ const select = $('personaSelect'); if (!select) return; Array.from(select.options).forEach(opt => { if (opt.value.startsWith('custom_')) opt.remove(); }); Object.keys(customPersonas).forEach(key => { const option = document.createElement('option'); option.value = key; option.textContent = '✨ ' + customPersonas[key].name; select.appendChild(option); }); const activePersona = localStorage.getItem('wk_persona') || 'default'; if (Array.from(select.options).some(o => o.value === activePersona)) select.value = activePersona; }
+window.openCustomPersonaModal = function(){ $('customPersonaName').value = ''; $('customPersonaPrompt').value = ''; $('customPersonaModal').classList.add('show'); };
+window.saveCustomPersona = function(){ const name = $('customPersonaName').value.trim(), prompt = $('customPersonaPrompt').value.trim(); if (!name || !prompt) return showToast('⚠️ Fill both fields.'); const key = 'custom_' + Date.now(); customPersonas[key] = { name, prompt }; localStorage.setItem('wk_custom_personas', JSON.stringify(customPersonas)); localStorage.setItem('wk_persona', key); renderCustomPersonasInDropdown(); closeModal('customPersonaModal'); showToast('✅ Persona created!'); };
 
-// ==========================================
-// CUSTOM PERSONAS LOGIC
-// ==========================================
-let customPersonas = {};
-function loadCustomPersonas() { try { const saved = localStorage.getItem('wk_custom_personas'); if (saved) customPersonas = JSON.parse(saved); renderCustomPersonasInDropdown(); } catch(e) { console.error("Error loading custom personas", e); } }
-function renderCustomPersonasInDropdown() { const select = document.getElementById('personaSelect'); if (!select) return; Array.from(select.options).forEach(opt => { if (opt.value.startsWith('custom_')) opt.remove(); }); Object.keys(customPersonas).forEach(key => { const option = document.createElement('option'); option.value = key; option.textContent = '✨ ' + customPersonas[key].name; select.appendChild(option); }); const activePersona = localStorage.getItem('wk_persona') || 'default'; if (Array.from(select.options).some(o => o.value === activePersona)) select.value = activePersona; }
-window.openCustomPersonaModal = function() { document.getElementById('customPersonaName').value = ''; document.getElementById('customPersonaPrompt').value = ''; document.getElementById('customPersonaModal').classList.add('show'); };
-window.saveCustomPersona = function() { const name = document.getElementById('customPersonaName').value.trim(); const prompt = document.getElementById('customPersonaPrompt').value.trim(); if (!name || !prompt) return showToast('⚠️ Please fill both fields.'); const key = 'custom_' + Date.now(); customPersonas[key] = { name, prompt }; localStorage.setItem('wk_custom_personas', JSON.stringify(customPersonas)); localStorage.setItem('wk_persona', key); renderCustomPersonasInDropdown(); closeModal('customPersonaModal'); showToast('✅ Persona created and selected!'); };
-
-function downloadChatAsPDF() { const chat = window.chats.find(c => c.id === window.activeChatId); if (!chat || chat.messages.length === 0) return showToast('No chat to export'); showToast('📄 Generating PDF...'); const element = document.createElement('div'); element.style.padding = '20px'; element.style.fontFamily = 'Arial, sans-serif'; element.innerHTML = `<h1 style="text-align:center; color:#6366f1;">Wise King AI Chat</h1><hr>`; chat.messages.forEach(msg => { element.innerHTML += `<div style="margin-bottom: 20px; page-break-inside: avoid;"><strong style="color: ${msg.role === 'user' ? '#6366f1' : '#10b981'}">${msg.role === 'user' ? 'User' : 'Wise King AI'}:</strong><p style="white-space: pre-wrap; font-size: 14px; line-height: 1.6;">${msg.content}</p></div>`; }); html2pdf().from(element).set({ margin: 1, filename: 'WiseKing-Chat.pdf', html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' } }).save().then(() => showToast('✅ PDF Downloaded!')); }
+// EXPORT PDF
+function downloadChatAsPDF(){
+  const chat = window.chats.find(c => c.id === window.activeChatId);
+  if (!chat || chat.messages.length === 0) return showToast('No chat to export');
+  showToast('📄 Generating PDF...');
+  const element = document.createElement('div'); element.style.padding = '20px'; element.style.fontFamily = 'Arial, sans-serif';
+  element.innerHTML = `<h1 style="text-align:center;color:#b8942f">Wise King AI Chat</h1><hr>`;
+  chat.messages.forEach(msg => { element.innerHTML += `<div style="margin-bottom:20px;page-break-inside:avoid"><strong style="color:${msg.role==='user'?'#b8942f':'#12c48b'}">${msg.role==='user'?'User':'Wise King AI'}:</strong><p style="white-space:pre-wrap;font-size:14px;line-height:1.6">${esc(msg.content)}</p></div>`; });
+  html2pdf().from(element).set({ margin:1, filename:'WiseKing-Chat.pdf', htmlcanvas:{scale:2}, jsPDF:{ unit:'in', format:'letter', orientation:'portrait' } }).save().then(() => showToast('✅ PDF Downloaded!'));
+}
 window.downloadChatAsPDF = downloadChatAsPDF;
 
-function exportData(){ const data = {chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary, exportedAt: new Date().toISOString()}; const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wiseking-backup-'+Date.now()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('✅ Exported'); }
-window.exportData = exportData;
-function importData(e){ const file = e.target.files[0]; if (!file) return; const fr = new FileReader(); fr.onload = ev => { try { const data = JSON.parse(ev.target.result); if (data.chats) { window.chats = data.chats; saveChats(); renderMessages(); } if (data.vault) { vaultMemories = data.vault; saveVault(); } if (data.memory) { crossChatMemory = data.memory; saveCrossChatMemory(); } if (data.music) { musicLibrary = data.music; saveMusic(); } showToast('✅ Imported'); } catch(err){ showToast('⚠️ Invalid file'); } }; fr.readAsText(file); e.target.value = ''; }
-window.importData = importData;
+// IMPORT / EXPORT DATA
+function exportData(){ const data = {chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary, exportedAt: new Date().toISOString()}; const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wiseking-backup-'+Date.now()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Exported'); }
+function importData(e){ const file = e.target.files[0]; if (!file) return; const fr = new FileReader(); fr.onload = ev => { try { const data = JSON.parse(ev.target.result); if (data.chats){ window.chats = data.chats; saveChats(); renderMessages(); } if (data.vault){ vaultMemories = data.vault; saveVault(); } if (data.memory){ crossChatMemory = data.memory; saveCrossChatMemory(); } if (data.music){ musicLibrary = data.music; saveMusic(); } showToast('✅ Imported'); } catch(err){ showToast('⚠️ Invalid file'); } }; fr.readAsText(file); e.target.value = ''; }
+window.exportData = exportData; window.importData = importData;
 
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; $('installAppBtn').style.display = 'inline-flex'; });
 window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; $('installAppBtn').style.display = 'none'; showToast('✅ Installed!'); });
 async function promptInstallApp(){ if (!deferredInstallPrompt) return showToast('Menu → "Add to Home Screen"'); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
 window.promptInstallApp = promptInstallApp;
 window.addEventListener('beforeunload', () => { try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){} });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){} } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){} } });
 
-// WISE KING COACH
-function openCoachPanel(){ document.getElementById('coachPanel').classList.add('show'); closeSidebar(); generateDailyTip(); }
+// COACH
+function openCoachPanel(){ $('coachPanel').classList.add('show'); closeSidebar(); generateDailyTip(); }
 window.openCoachPanel = openCoachPanel;
-async function generateDailyTip(){ const box = document.getElementById('coachDailyTip'); if (!box) return; box.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Crafting your tip...'; const pillars = ['Knowledge','Skill','Wealth','Health','Character']; const pillar = pillars[Math.floor(Math.random() * pillars.length)]; const day = new Date().toLocaleDateString('en-NG', {weekday:'long', month:'short', day:'numeric'}); const prompt = 'Give me ONE Daily Tip in this exact format:\n\n🌅 TIP OF THE DAY\nPillar: ' + pillar + '\nTip: [2–3 practical sentences for a user in Nigeria. ' + day + '.]\nAction: [one thing to do in the next 24 hours]\nBismillah. Go and become better.'; const res = await sendMessageWithFallback(prompt); if (res.success){ box.innerHTML = '<div class="md">' + renderMarkdown(res.reply) + '</div>'; highlightCodeBlocks(); } else box.innerHTML = '<span style="color:#fca5a5">⚠️ ' + esc(res.error||'Try again') + '</span>'; }
+async function generateDailyTip(){ const box = $('coachDailyTip'); if (!box) return; box.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Crafting your tip...'; const pillars = ['Knowledge','Skill','Wealth','Health','Character']; const pillar = pillars[Math.floor(Math.random() * pillars.length)]; const day = new Date().toLocaleDateString('en-NG', {weekday:'long', month:'short', day:'numeric'}); const prompt = 'Give me ONE Daily Tip in this exact format:\n\n🌅 TIP OF THE DAY\nPillar: ' + pillar + '\nTip: [2–3 practical sentences for a user in Nigeria. ' + day + '.]\nAction: [one thing to do in the next 24 hours]\nBismillah. Go and become better.'; const res = await sendMessageWithFallback(prompt); if (res.success){ box.innerHTML = '<div class="md">' + renderMarkdown(res.reply) + '</div>'; highlightCodeBlocks(); } else box.innerHTML = '<span style="color:#fca5a5">⚠️ ' + esc(res.error||'Try again') + '</span>'; }
 window.generateDailyTip = generateDailyTip;
-async function coachAskPillar(pillar){ const out = document.getElementById('coachAnswerOutput'); if (!out) return; out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is thinking...</div>'; const prompt = 'You are Wise King Coach. Teach me one improvement in the ' + pillar + ' pillar.\nFormat:\n🎯 PILLAR: ' + pillar + '\nINSIGHT: [2 sentences]\nTODAY\'S ACTION: [one concrete step]\nCOMMON MISTAKE: [one warning]\nKeep it short, practical, Nigeria-aware.'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
+async function coachAskPillar(pillar){ const out = $('coachAnswerOutput'); if (!out) return; out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is thinking...</div>'; const prompt = 'You are Wise King Coach. Teach me one improvement in the ' + pillar + ' pillar.\nFormat:\n🎯 PILLAR: ' + pillar + '\nINSIGHT: [2 sentences]\nTODAY\'S ACTION: [one concrete step]\nCOMMON MISTAKE: [one warning]\nKeep it short, practical, Nigeria-aware.'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
 window.coachAskPillar = coachAskPillar;
-async function generate7DayPlan(){ const goal = document.getElementById('coachGoalInput').value.trim(); if (!goal) return showToast('Type your goal first'); const out = document.getElementById('coachPlanOutput'); out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Building your 7-day plan...</div>'; const prompt = 'Create a 7-Day Improvement Plan for this goal: "' + goal + '".\nFormat each day:\nDAY 1 — [Theme]\n  • Action: [one clear task]\n  • Time: [minutes]\n  • Success marker: [how I know it is done]\n\n...continue for Days 2–7.\nEnd with: "Bismillah. Consistency beats intensity."'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); showToast('✅ Plan ready!'); } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
+async function generate7DayPlan(){ const goal = $('coachGoalInput').value.trim(); if (!goal) return showToast('Type your goal first'); const out = $('coachPlanOutput'); out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Building your 7-day plan...</div>'; const prompt = 'Create a 7-Day Improvement Plan for this goal: "' + goal + '".\nFormat each day:\nDAY 1 — [Theme]\n  • Action: [one clear task]\n  • Time: [minutes]\n  • Success marker: [how I know it is done]\n\n...continue for Days 2–7.\nEnd with: "Bismillah. Consistency beats intensity."'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); showToast('✅ Plan ready!'); } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
 window.generate7DayPlan = generate7DayPlan;
-async function coachAskFree(){ const q = document.getElementById('coachAskInput').value.trim(); if (!q) return showToast('Type your question'); const out = document.getElementById('coachAnswerOutput'); out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is answering...</div>'; const prompt = 'As Wise King Coach, answer:\n\n' + q + '\n\nFormat:\n💬 ANSWER: [clear, direct]\n💡 TIP: [one insight]\n➡️ NEXT STEP: [one action today]'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); document.getElementById('coachAskInput').value = ''; } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
+async function coachAskFree(){ const q = $('coachAskInput').value.trim(); if (!q) return showToast('Type your question'); const out = $('coachAnswerOutput'); out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is answering...</div>'; const prompt = 'As Wise King Coach, answer:\n\n' + q + '\n\nFormat:\n💬 ANSWER: [clear, direct]\n💡 TIP: [one insight]\n➡️ NEXT STEP: [one action today]'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); $('coachAskInput').value = ''; } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
 window.coachAskFree = coachAskFree;
 
-// ============ INIT ============
-function init() {
+// INIT
+function init(){
   try {
-    loadVault(); loadLibrary(); loadCrossChatMemory(); loadTheme();
+    $('loginLogo').innerHTML = window.WK_LOGO_INLINE(84);
+    $('brandLogo').innerHTML = window.WK_LOGO_INLINE(34);
+    $('welcomeLogo').innerHTML = window.WK_LOGO_INLINE(96);
+    $('callCrown').innerHTML = window.WK_LOGO_INLINE(70);
+
+    loadVault(); loadLibrary(); loadCrossChatMemory(); loadTheme(); loadCustomPersonas();
     loadChatsFromLocalStorage();
-    const savedName = localStorage.getItem('wk_user_name'); if (savedName) document.getElementById('sidebarName').textContent = savedName;
-    const av = localStorage.getItem('wk_user_avatar'); if (av) applyAvatar(av);
-    const k1 = localStorage.getItem('wk_api_key'); if (k1) document.getElementById('apiKeyInput').value = k1;
-    const dk = localStorage.getItem('wk_deepseek_key'); if (dk) document.getElementById('deepseekKeyInput').value = dk;
-    const rk = localStorage.getItem('wk_replicate_key'); if (rk) document.getElementById('replicateKeyInput').value = rk;
-    const pk = localStorage.getItem('wk_paystack_key'); if (pk) document.getElementById('paystackKeyInput').value = pk;
-    const m = localStorage.getItem('wk_model'); if (m) document.getElementById('modelSelect').value = m;
+    const savedName = localStorage.getItem('wk_user_name'); if (savedName){ $('sidebarName').textContent = savedName; $('pmName').textContent = savedName; }
+    const savedEmail = localStorage.getItem('wk_user_email'); if (savedEmail){ $('pmEmail').textContent = savedEmail; $('settingsUserEmail').textContent = savedEmail; }
+    const av = localStorage.getItem('wk_user_avatar'); if (av) applyAvatar(av); else applyAvatar(savedName || 'WK');
+    const k1 = localStorage.getItem('wk_api_key'); if (k1) $('apiKeyInput').value = k1;
+    const dk = localStorage.getItem('wk_deepseek_key'); if (dk) $('deepseekKeyInput').value = dk;
+    const rk = localStorage.getItem('wk_replicate_key'); if (rk) $('replicateKeyInput').value = rk;
+    const pk = localStorage.getItem('wk_paystack_key'); if (pk) $('paystackKeyInput').value = pk;
+    const m = localStorage.getItem('wk_model'); if (m) $('modelSelect').value = m;
     updateModelBadge(); updatePlanBadge(); handleInputChange();
-    initHoldToSpeak(); setupProfileButton();
+    setupProfileButton();
     if (typeof pdfjsLib !== 'undefined') pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    if (localStorage.getItem('wk_guest_mode') === '1') unlockApp('Guest', 'Guest Mode', null);
-    currentVoiceLang = localStorage.getItem('wk_voice_lang') || 'en-NG';
-    activeChatId = null;
+    if (localStorage.getItem('wk_guest_mode') === '1'){ unlockApp('Guest', 'Guest Mode', null); }
+    else if (localStorage.getItem('wk_logged_in') === '1'){ unlockApp(savedName || 'Wise King User', savedEmail || '', av || null); }
     renderMessages();
-  } catch(e) { console.warn('Init error', e); }
+  } catch(e){ console.warn('Init error', e); }
 }
-document.addEventListener('click', function(e) { const sw = e.target.closest('.theme-swatch'); if (sw) { const c = sw.dataset.color; localStorage.setItem('wk_theme', c); applyTheme(c); } });
-document.querySelectorAll('.modal-bg').forEach(function(m) { m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('show'); }); });
-const sp = document.getElementById('sharePopup'); if (sp) sp.addEventListener('click', function(e) { if (e.target.id === 'sharePopup') closeSharePopup(); });
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-else init();
-setTimeout(setupProfileButton, 500);
-setTimeout(setupProfileButton, 1500);
-// ==========================================
-// FINAL OVERRIDE FIX — Ask AI + Green Checklist
-// ==========================================
-window.askAiToSearch = async function(query) {
-  const q = (query || '').trim();
-  if (!q) return showToast('⚠️ Please enter a search query');
-  const results = $('searchWebResults');
-  results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
+document.querySelectorAll('.modal-bg').forEach(m => { m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }); });
+const sp = $('sharePopup'); if (sp) sp.addEventListener('click', e => { if (e.target.id === 'sharePopup') closeSharePopup(); });
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+setTimeout(setupProfileButton, 400);
+setTimeout(setupProfileButton, 1200);
 
-  const prevSearchMode = window.searchMode;
-  window.searchMode = true;
-
-  try {
-    const prompt = 'Search the web for: "' + q + '". Provide a clear summary of the latest facts, news, and details. Include source website names (e.g., BBC, Wikipedia, CNN) where this information is typically found.';
-    const res = await sendMessageWithFallback(prompt);
-    if (res && res.success) {
-      results.innerHTML = '<div class="result-card"><h4>🤖 AI Knowledge Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
-      highlightCodeBlocks();
-    } else {
-      results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res?.error || 'AI Failed to process.') + '</p><button class="btn accent" style="margin-top:10px" onclick="askAiToSearch(\'' + q.replace(/'/g, "\\'") + '\')"><i class="fas fa-sync-alt"></i> Try Again</button></div>';
-    }
-  } catch (err) {
-    results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(err.message || 'Network error') + '</p></div>';
-  } finally {
-    window.searchMode = prevSearchMode;
-  }
-};
-
+// keep SYSTEM_PROMPT formatted
 if (typeof SYSTEM_PROMPT !== 'undefined') {
-  window.SYSTEM_PROMPT = SYSTEM_PROMPT + `
-
-FORMATTING RULES:
-1. When listing features, checklists, completed items, or summaries, ALWAYS use green checkmarks like this:
-   - ✅ **Bold Title** — short description
-2. Use clear section headings (###) and bold text for emphasis.
-3. Use fenced code blocks with language tags for code.
-4. Use inline backticks for variables, files, and API endpoints.
-5. Keep explanations clear, structured, and professional like Google Gemini / ChatGPT.`;
+  window.SYSTEM_PROMPT = SYSTEM_PROMPT + `\n\nFORMATTING RULES:\n1. Use ✅ green checkmarks for checklists/features.\n2. Use ### headings and **bold** for emphasis.\n3. Use fenced code blocks with language tags for code.\n4. Use inline backticks for variables/files.\n5. Keep explanations clear, structured, and professional.`;
 }
 </script>
 </body>
 </html>
+
+  
+
 
 
   
