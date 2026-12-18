@@ -2683,6 +2683,12 @@ correct the response before delivering it.
 When the task is complete, stop.
 Do not continue adding unnecessary material.
 
+ALWAYS END EVERY ANSWER WITH THIS EXACT STRUCTURE:
+---
+📌 SUMMARY: [1–2 sentence summary]
+💡 QUICK TIPS: [2–3 bullet tips using ✅]
+➡️ NEXT STEP: [one clear action the user should take now]
+
 ============================================================
 33. FINAL IDENTITY & OPERATING STANDARD
 ============================================================
@@ -2762,27 +2768,21 @@ window.chats = [];
 window.activeChatId = null;
 let uploadedFiles = [];
 let isSending = false, currentAbortController = null;
-let vaultMemories = [], crossChatMemory = [];
-let musicLibrary = [];
+let vaultMemories = [], crossChatMemory = [], musicLibrary = [];
 let deferredInstallPrompt = null;
 let editingMessageIdx = -1, deletingMessageIdx = -1;
 let renamingChatId = null, deletingChatId = null, popupMenuChatId = null;
 let currentShareTarget = null;
 let thinkMode = false, searchMode = false;
+let customPersonas = {};
 const MEMORY_HISTORY_LIMIT = 60;
 
-const __rateLimit = { timestamps: [], maxPerMinute: 20 };
-function __canCallApi() {
-  const now = Date.now();
-  __rateLimit.timestamps = __rateLimit.timestamps.filter(t => now - t < 60000);
-  if (__rateLimit.timestamps.length >= __rateLimit.maxPerMinute) return false;
-  __rateLimit.timestamps.push(now);
-  return true;
-}
+const __rateLimit = { timestamps: [], maxPerMinute: 30 };
+function __canCallApi(){ const now = Date.now(); __rateLimit.timestamps = __rateLimit.timestamps.filter(t => now - t < 60000); if (__rateLimit.timestamps.length >= __rateLimit.maxPerMinute) return false; __rateLimit.timestamps.push(now); return true; }
 
 const $ = id => document.getElementById(id);
 const esc = t => { const d = document.createElement('div'); d.textContent = String(t==null?'':t); return d.innerHTML; };
-function showToast(msg){ const t = $('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2000); }
+function showToast(msg){ const t = $('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2200); }
 window.showToast = showToast;
 function showAuthError(msg){ const el = $('authError'); if (!el) return; el.textContent = msg; el.classList.add('show'); $('authSuccess')?.classList.remove('show'); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 6000); }
 function showAuthSuccess(msg){ const el = $('authSuccess'); if (!el) return; el.textContent = msg; el.classList.add('show'); $('authError')?.classList.remove('show'); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 6000); }
@@ -2887,16 +2887,7 @@ function extractImagePrompt(text) {
   t = t.replace(/^(an?\s+)?(image|picture|photo|logo)\s+of\s+/i, '');
   return t.trim() || text;
 }
-// ============================================================
-// PROMPT ENHANCER
-// ============================================================
-function buildEnhancedPrompt(rawPrompt, mode) {
-  const p = String(rawPrompt || '').trim();
-  if (mode === 'logo') {
-    return `Professional minimalist vector logo of ${p}, flat design, clean background, branding, corporate identity, high-quality vector, sharp edges, centered composition, modern typography, scalable, professional studio quality`;
-  }
-  return `${p}, hyper-realistic, 8k resolution, photorealistic, professional photography, cinematic lighting, ultra-detailed, sharp focus, natural skin texture, realistic lighting, depth of field, shot on DSLR, award-winning photography, high fidelity`;
-}
+// MARKDOWN
 function renderMarkdown(src){
   let s = esc(src || '');
   const SENTINEL = '\u0001WKCB' + Math.random().toString(36).slice(2,6) + '\u0001';
@@ -2928,7 +2919,7 @@ function renderMarkdown(src){
 }
 window.renderMarkdown = renderMarkdown;
 
-window.wkCopyCode = async function(blockId, btn){ const code = window.__wkCodeBlocks[blockId] || ''; try { await navigator.clipboard.writeText(code); if (btn){ const old = btn.innerHTML; btn.innerHTML = '<i class="fas fa-check"></i> Copied'; btn.classList.add('copied'); setTimeout(()=>{btn.innerHTML = old; btn.classList.remove('copied');}, 1400); } showToast('📋 Code copied'); } catch(e){ const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('📋 Code copied'); } };
+window.wkCopyCode = async function(blockId, btn){ const code = window.__wkCodeBlocks[blockId] || ''; try { await navigator.clipboard.writeText(code); if (btn){ const old = btn.innerHTML; btn.innerHTML = '<i class="fas fa-check"></i> Copied'; btn.classList.add('copied'); setTimeout(()=>{btn.innerHTML = old; btn.classList.remove('copied');}, 1400); } showToast('📋 Code copied'); } catch(e){ fallbackCopy(code); showToast('📋 Code copied'); } };
 window.wkDownloadCode = function(blockId, filename){ try { const blob = new Blob([window.__wkCodeBlocks[blockId] || ''], {type:'text/plain'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename || 'wiseking.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Downloaded'); } catch(e){ showToast('⚠️ Download failed'); } };
 
 let _hlTimer = null;
@@ -3340,11 +3331,30 @@ function saveEditedMessage(){ const c = window.chats.find(x => x.id === window.a
 function handleDeleteMessage(idx){ deletingMessageIdx = idx; $('deleteMessageModal').classList.add('show'); }
 function confirmDeleteMessage(){ const c = window.chats.find(x => x.id === window.activeChatId); if (c && deletingMessageIdx >= 0){ c.messages.splice(deletingMessageIdx, 1); saveChats(); renderMessages(); } closeModal('deleteMessageModal'); deletingMessageIdx = -1; }
 window.handleLikeMessage = handleLikeMessage; window.handleDislikeMessage = handleDislikeMessage; window.submitDislikeFeedback = submitDislikeFeedback; window.handleRegenerateMessage = handleRegenerateMessage; window.handleCopyMessage = handleCopyMessage; window.handleShareMessage = handleShareMessage; window.handleEditMessage = handleEditMessage; window.saveEditedMessage = saveEditedMessage; window.handleDeleteMessage = handleDeleteMessage; window.confirmDeleteMessage = confirmDeleteMessage;
-
+  
 // ============ API ENGINE ============
 function parseDataUrl(dataUrl){ try { const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); return m ? {mime: m[1], base64: m[2]} : null; } catch(e){ return null; } }
 function buildMemoryContext(){ const parts = []; if (vaultMemories.length){ parts.push('<USER_VAULT>'); vaultMemories.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</USER_VAULT>'); } if (crossChatMemory.length){ parts.push('<CROSS_CHAT_MEMORY>'); crossChatMemory.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</CROSS_CHAT_MEMORY>'); } return parts.join('\n'); }
-const PERSONAS = { default:"", coder:"\n\n[PERSONA: Strict senior software engineer. Code + concise technical explanation only.]", teacher:"\n\n[PERSONA: Patient teacher. Simple analogies, step-by-step, encouraging.]", comedian:"\n\n[PERSONA: Funny Nigerian comedian. Humour + pidgin while still being accurate and useful.]" };
+
+const PERSONAS = {
+  default: "",
+  coder: "\n\n[PERSONA: Strict senior software engineer. Code + concise technical explanation only.]",
+  teacher: "\n\n[PERSONA: Patient teacher. Simple analogies, step-by-step, encouraging.]",
+  comedian: "\n\n[PERSONA: Funny Nigerian comedian. Humour + pidgin while still being accurate and useful.]"
+};
+
+// Mandatory formatting so every answer finishes with Summary / Tips / Next Step
+const FORMAT_ENDING_RULE = `\n\nMANDATORY ANSWER ENDING:
+Every single response MUST end with this exact block at the bottom (never cut it off):
+---
+📌 SUMMARY: [1-2 clear sentences summarizing the answer]
+💡 QUICK TIPS:
+- ✅ [Tip 1]
+- ✅ [Tip 2]
+- ✅ [Tip 3]
+➡️ NEXT STEP: [one concrete action the user should take right now]
+
+Never stop mid-sentence. Always finish the full answer and always include the Summary / Quick Tips / Next Step block above.`;
 
 async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal }){
   const messages = [];
@@ -3352,14 +3362,26 @@ async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal 
   for (const turn of contents || []){
     const role = turn.role === 'model' ? 'assistant' : 'user';
     const textPieces = [];
-    for (const part of turn.parts || []){ if (typeof part.text === 'string' && part.text.trim()) textPieces.push(part.text); else if (part.inlineData) textPieces.push('[Image omitted in fallback]'); }
+    for (const part of turn.parts || []){
+      if (typeof part.text === 'string' && part.text.trim()) textPieces.push(part.text);
+      else if (part.inlineData) textPieces.push('[Image omitted in fallback]');
+    }
     if (textPieces.length) messages.push({ role, content: textPieces.join('\n') });
   }
-  const opts = { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + deepseekKey }, body: JSON.stringify({ model:'deepseek-chat', messages, max_tokens:4096, temperature:0.7, stream:false }) };
+  const opts = {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + deepseekKey },
+    body: JSON.stringify({ model:'deepseek-chat', messages, max_tokens:4096, temperature:0.7, stream:false })
+  };
   if (signal) opts.signal = signal;
   const res = await fetch('https://api.deepseek.com/chat/completions', opts);
-  if (!res.ok){ let errMsg = 'DeepSeek HTTP ' + res.status; try { const e = await res.json(); errMsg = e.error?.message || errMsg; } catch(e){} return { success:false, error:errMsg }; }
-  const data = await res.json(); const reply = data?.choices?.[0]?.message?.content || '';
+  if (!res.ok){
+    let errMsg = 'DeepSeek HTTP ' + res.status;
+    try { const e = await res.json(); errMsg = e.error?.message || errMsg; } catch(e){}
+    return { success:false, error:errMsg };
+  }
+  const data = await res.json();
+  const reply = data?.choices?.[0]?.message?.content || '';
   return reply.trim() ? { success:true, reply } : { success:false, error:'Empty response' };
 }
 
@@ -3374,15 +3396,19 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
 
   const needsWeb = Boolean(window.searchMode || /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText));
   const preferred = localStorage.getItem('wk_model');
-  const modelQueue = preferred ? [preferred, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'] : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+  const modelQueue = preferred
+    ? [preferred, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash']
+    : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
 
   const now = new Date().toLocaleString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
   const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
   const activePersona = localStorage.getItem('wk_persona') || 'default';
   let personaBlock = PERSONAS[activePersona] || '';
-  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) personaBlock = `\n\n[PERSONA: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  if (activePersona.startsWith('custom_') && customPersonas[activePersona]){
+    personaBlock = `\n\n[PERSONA: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  }
 
-  const systemText = SYSTEM_PROMPT + personaBlock + (memoryBlock ? '\n\n' + memoryBlock : '');
+  const systemText = SYSTEM_PROMPT + personaBlock + FORMAT_ENDING_RULE + (memoryBlock ? '\n\n' + memoryBlock : '');
 
   const history = [...chatHistory];
   const lastMsg = history[history.length - 1];
@@ -3397,8 +3423,12 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
     const parts = [{ text: String(m.content || '').slice(0, 6000) }];
     if (role === 'user' && Array.isArray(m.attachments)){
       m.attachments.forEach(att => {
-        if (att.type === 'image' && att.dataUrl){ const parsed = parseDataUrl(att.dataUrl); if (parsed) parts.push({ inlineData:{ mimeType: parsed.mime, data: parsed.base64 } }); }
-        else if (att.text) parts.push({ text: '\n[Attached: ' + (att.name || 'File') + ']\n' + att.text.slice(0, 30000) });
+        if (att.type === 'image' && att.dataUrl){
+          const parsed = parseDataUrl(att.dataUrl);
+          if (parsed) parts.push({ inlineData:{ mimeType: parsed.mime, data: parsed.base64 } });
+        } else if (att.text){
+          parts.push({ text: '\n[Attached: ' + (att.name || 'File') + ']\n' + att.text.slice(0, 30000) });
+        }
       });
     }
     contents.push({ role, parts });
@@ -3406,17 +3436,23 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
 
   const currentParts = [{ text: '[Today is ' + now + ']\n\nUser: ' + userText }];
   currentAttachments.forEach(att => {
-    if (att.type === 'image' && att.dataUrl){ const parsed = parseDataUrl(att.dataUrl); if (parsed) currentParts.push({ inlineData:{ mimeType: parsed.mime, data: parsed.base64 } }); }
-    else if (att.text) currentParts.push({ text: '\n[Attached: ' + (att.name || 'File') + ']\n' + att.text.slice(0, 30000) });
+    if (att.type === 'image' && att.dataUrl){
+      const parsed = parseDataUrl(att.dataUrl);
+      if (parsed) currentParts.push({ inlineData:{ mimeType: parsed.mime, data: parsed.base64 } });
+    } else if (att.text){
+      currentParts.push({ text: '\n[Attached: ' + (att.name || 'File') + ']\n' + att.text.slice(0, 30000) });
+    }
   });
   contents.push({ role:'user', parts: currentParts });
 
   const generationConfig = { maxOutputTokens: 8192, temperature: 0.7, topP: 0.95 };
+
   const buildBody = (targetContents, enableSearch = needsWeb) => {
     const payload = { systemInstruction:{ parts:[{ text: systemText }] }, contents: targetContents, generationConfig };
     if (enableSearch) payload.tools = [{ googleSearch: {} }];
     return payload;
   };
+
   const extractText = data => (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
 
   async function tryDeepSeek(originalError){
@@ -3426,7 +3462,10 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
       const result = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal });
       if (result?.success && result.reply?.trim()) return { success:true, reply: result.reply.trim(), provider:'deepseek' };
       return { success:false, error: originalError + ' | DeepSeek failed: ' + (result?.error || 'Empty') };
-    } catch(error){ if (error.name === 'AbortError' || signal?.aborted) throw error; return { success:false, error: originalError + ' | DeepSeek failed: ' + error.message }; }
+    } catch(error){
+      if (error.name === 'AbortError' || signal?.aborted) throw error;
+      return { success:false, error: originalError + ' | DeepSeek failed: ' + error.message };
+    }
   }
 
   if (!apiKey) return await tryDeepSeek('Gemini API key missing.');
@@ -3434,63 +3473,153 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
 
   for (const currentModel of modelQueue){
     if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
+
     const streamUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
     const normalUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
 
     for (let attempt = 0; attempt < 2; attempt++){
       try {
+        // ---------- STREAMING MODE ----------
         if (typeof onChunk === 'function' && getStreamingEnabled()){
           const opts = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(buildBody(contents)) };
           if (signal) opts.signal = signal;
           const res = await fetch(streamUrl, opts);
+
           if (!res.ok){
-            let errMsg = 'HTTP ' + res.status; try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
+            let errMsg = 'HTTP ' + res.status;
+            try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
             lastGeminiError = errMsg;
             if (res.status === 401 || res.status === 403) return await tryDeepSeek(lastGeminiError);
-            if ([408,425,429,500,502,503,504].includes(res.status) && attempt === 0){ await new Promise(r => setTimeout(r, 700)); continue; }
+            if ([408,425,429,500,502,503,504].includes(res.status) && attempt === 0){
+              await new Promise(r => setTimeout(r, 700));
+              continue;
+            }
             if (res.status === 404 || res.status === 503 || res.status === 429) break;
             return await tryDeepSeek(lastGeminiError);
           }
-          const reader = res.body.getReader(); const decoder = new TextDecoder('utf-8');
-          let fullReply = '', buffer = '';
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let fullReply = '', buffer = '', finishReason = null;
+
           while (true){
-            const { done, value } = await reader.read(); if (done) break;
+            const { done, value } = await reader.read();
+            if (done) break;
             buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n'); buffer = lines.pop() || '';
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
             for (const line of lines){
-              const trimmed = line.trim(); if (!trimmed.startsWith('data:')) continue;
-              const dataStr = trimmed.slice(5).trim(); if (!dataStr || dataStr === '[DONE]') continue;
-              try { const parsed = JSON.parse(dataStr); const chunk = extractText(parsed); if (chunk){ fullReply += chunk; onChunk(fullReply); } } catch(e){}
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const dataStr = trimmed.slice(5).trim();
+              if (!dataStr || dataStr === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(dataStr);
+                const cand = parsed?.candidates?.[0];
+                if (cand?.finishReason) finishReason = cand.finishReason;
+                const chunk = extractText(parsed);
+                if (chunk){ fullReply += chunk; onChunk(fullReply); }
+              } catch(e){}
             }
           }
-          if (fullReply.trim()) return { success:true, reply: fullReply, provider:'gemini', model: currentModel };
+
+          // ---------- SAFE AUTO-CONTINUE ONLY IF TRULY INCOMPLETE ----------
+          const needsContinue = finishReason === 'MAX_TOKENS' ||
+            (!/📌\s*SUMMARY/i.test(fullReply) && fullReply.trim().length > 60);
+
+          if (needsContinue && fullReply.trim()){
+            try {
+              const contBody = buildBody([
+                ...contents,
+                { role:'model', parts:[{ text: fullReply }] },
+                { role:'user', parts:[{ text:'Continue and COMPLETE the answer. Do not repeat what you already wrote. If anything is unfinished, finish it now and end with the mandatory 📌 SUMMARY, 💡 QUICK TIPS, and ➡️ NEXT STEP block.' }] }
+              ], false);
+
+              const contRes = await fetch(streamUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(contBody), signal });
+              if (contRes.ok){
+                const cReader = contRes.body.getReader();
+                let cBuf = '';
+                while (true){
+                  const { done, value } = await cReader.read();
+                  if (done) break;
+                  cBuf += decoder.decode(value, { stream: true });
+                  const cLines = cBuf.split('\n');
+                  cBuf = cLines.pop() || '';
+                  for (const cLine of cLines){
+                    const ct = cLine.trim();
+                    if (!ct.startsWith('data:')) continue;
+                    const cs = ct.slice(5).trim();
+                    if (!cs || cs === '[DONE]') continue;
+                    try {
+                      const p = JSON.parse(cs);
+                      const ch = extractText(p);
+                      if (ch){ fullReply += ch; onChunk(fullReply); }
+                    } catch(e){}
+                  }
+                }
+              }
+            } catch(e){ /* ignore continuation failure */ }
+          }
+
+          if (fullReply.trim()){
+            return { success:true, reply: fullReply.trim(), provider:'gemini', model: currentModel };
+          }
           break;
         }
+
+        // ---------- NON-STREAMING MODE ----------
         const opts = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(buildBody(contents)) };
         if (signal) opts.signal = signal;
         const response = await fetch(normalUrl, opts);
         const data = await response.json().catch(() => ({}));
+
         if (!response.ok){
           lastGeminiError = data?.error?.message || 'Gemini HTTP ' + response.status;
           if (response.status === 401 || response.status === 403) return await tryDeepSeek(lastGeminiError);
-          if ([408,425,429,500,502,503,504].includes(response.status) && attempt === 0){ await new Promise(r => setTimeout(r, 700)); continue; }
+          if ([408,425,429,500,502,503,504].includes(response.status) && attempt === 0){
+            await new Promise(r => setTimeout(r, 700));
+            continue;
+          }
           if (response.status === 404) break;
           return await tryDeepSeek(lastGeminiError);
         }
+
         let reply = extractText(data);
         if (!reply){ lastGeminiError = 'Empty response from ' + currentModel; break; }
-        if (data?.candidates?.[0]?.finishReason === 'MAX_TOKENS') reply += '\n…';
-        return { success:true, reply, provider:'gemini', model: currentModel };
+
+        if (data?.candidates?.[0]?.finishReason === 'MAX_TOKENS'){
+          try {
+            const contBody = buildBody([
+              ...contents,
+              { role:'model', parts:[{ text: reply }] },
+              { role:'user', parts:[{ text:'Continue and finish the answer. Include 📌 SUMMARY, 💡 QUICK TIPS, ➡️ NEXT STEP.' }] }
+            ], false);
+            const contRes = await fetch(normalUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(contBody), signal });
+            if (contRes.ok){
+              const contData = await contRes.json();
+              const more = extractText(contData);
+              if (more) reply += '\n' + more;
+            }
+          } catch(e){}
+        }
+
+        return { success:true, reply: reply.trim(), provider:'gemini', model: currentModel };
+
       } catch(error){
         if (error.name === 'AbortError' || signal?.aborted) throw error;
         lastGeminiError = error.message || 'Network error';
-        if (attempt === 0){ await new Promise(r => setTimeout(r, 700)); continue; }
+        if (attempt === 0){
+          await new Promise(r => setTimeout(r, 700));
+          continue;
+        }
         break;
       }
     }
   }
+
   return await tryDeepSeek(lastGeminiError);
 }
+
 window.sendMessageWithFallback = sendMessageWithFallback;
 
 let __sendLock = false;
@@ -3645,6 +3774,6 @@ if (typeof SYSTEM_PROMPT !== 'undefined') {
 }
 </script>
 </body>
- </html>
+</html>
 
   
