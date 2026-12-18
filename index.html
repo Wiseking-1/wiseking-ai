@@ -39,7 +39,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg-primary);color:var(--t
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b8942f,#6e6552);border-radius:8px}
 body.light-mode ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#d4af37,#9a8a5c)}
 ::selection{background:var(--accent-glow);color:var(--text-primary)}
+
 h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.share-title,.chat-title{font-family:'Cinzel',serif;letter-spacing:0.02em}
+
 @keyframes logoPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px rgba(212,175,55,0.5))}50%{transform:scale(1.05);filter:drop-shadow(0 0 16px rgba(245,214,123,0.85))}}
 @keyframes sparkTwinkle{0%,100%{opacity:0.35;transform:scale(0.75)}50%{opacity:1;transform:scale(1.35)}}
 @keyframes goldShimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
@@ -48,10 +50,12 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.shar
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes crownPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(212,175,55,0.6))}50%{transform:scale(1.15);filter:drop-shadow(0 0 14px rgba(245,214,123,0.95))}}
 @keyframes thinkBounce{0%,80%,100%{transform:translateY(0) scale(0.7);opacity:0.5}40%{transform:translateY(-6px) scale(1);opacity:1}}
-@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(240,71,71,0.5)}70%{box-shadow:0 0 0 16px rgba(240,71,71,0)}100%{box-shadow:0 0 0 0 rgba(240,71,71,0)}}
+
 .brand-logo{width:34px;height:34px;border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center;overflow:visible}
 .welcome-logo{background:transparent!important;box-shadow:none!important;width:96px!important;height:96px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
 .login-logo{background:transparent!important;box-shadow:none!important;width:84px!important;height:84px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
+
+/* LOGIN */
 #loginScreen{position:fixed;inset:0;background:radial-gradient(circle at 15% 15%,rgba(212,175,55,0.15) 0%,transparent 55%),radial-gradient(circle at 85% 85%,rgba(245,214,123,0.10) 0%,transparent 55%),var(--bg-primary);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px;transition:opacity 0.4s ease;overflow-y:auto}
 #loginScreen.hidden{opacity:0;pointer-events:none;display:none}
 .login-card{width:100%;max-width:440px;background:linear-gradient(180deg,var(--bg-secondary),var(--bg-elevated));border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:38px 34px;box-shadow:var(--shadow-lg),0 0 60px rgba(212,175,55,0.08);animation:slideUp 0.5s;text-align:center;margin:auto;position:relative;overflow:hidden}
@@ -82,6 +86,8 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.shar
 .auth-error.show{display:block}
 .auth-success{background:rgba(18,196,139,0.1);border:1px solid rgba(18,196,139,0.3);color:#5eead4;font-size:12.5px;padding:10px 12px;border-radius:var(--radius-sm);margin-bottom:8px;display:none;text-align:left}
 .auth-success.show{display:block}
+
+/* APP SHELL */
 .app{display:flex;height:100vh;height:100dvh;width:100vw;overflow:hidden}
 .sidebar{width:var(--sidebar-width);min-width:var(--sidebar-width);background:var(--bg-secondary);border-right:1px solid var(--border-default);display:flex;flex-direction:column;height:100dvh;transition:transform var(--transition-smooth);z-index:40;overflow:hidden}
 .sidebar-header{padding:14px 16px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,rgba(212,175,55,0.04),transparent)}
@@ -125,6 +131,8 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.shar
 .user-plan{font-size:12px;color:var(--accent)}
 .icon-action{width:36px;height:36px;border-radius:50%;background:transparent;border:none;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all var(--transition-fast)}
 .icon-action:hover{color:var(--accent);background:var(--bg-elevated)}
+
+/* CHAT */
 .chat-main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg-primary);position:relative}
 .chat-main::before{content:'';position:absolute;top:0;left:0;right:0;height:280px;background:radial-gradient(ellipse at top,rgba(212,175,55,0.06),transparent 70%);pointer-events:none;z-index:0}
 .chat-topbar{padding:12px 20px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;gap:12px;background:rgba(10,10,12,0.85);backdrop-filter:blur(14px);z-index:10;flex-shrink:0}
@@ -135,17 +143,18 @@ body.light-mode .chat-topbar{background:rgba(250,246,236,0.9)}
 .chat-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.01em}
 .chat-model-badge{font-size:11px;padding:3px 9px;background:rgba(212,175,55,0.1);border:1px solid var(--border-default);border-radius:var(--radius-full);color:var(--accent-hover);display:flex;align-items:center;gap:5px;white-space:nowrap;font-weight:600}
 .chat-model-badge i{font-size:8px;color:var(--success)}
-.chat-actions{display:flex;align-items:center;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.chat-actions::-webkit-scrollbar{display:none}
+.chat-actions{display:flex;align-items:center;gap:6px}
 .top-btn{background:transparent;border:1px solid transparent;color:var(--text-secondary);cursor:pointer;padding:7px 12px;border-radius:var(--radius-md);font-size:13px;font-family:inherit;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:all var(--transition-fast)}
 .top-btn:hover{background:var(--bg-elevated);color:var(--accent-hover);border-color:var(--border-default)}
 .top-btn.install-btn{background:var(--accent-gradient);color:#1a1408;border:none;font-weight:700}
 .top-btn.install-btn:hover{box-shadow:0 0 16px rgba(212,175,55,0.4)}
+
 #chatSearchBar{display:none;padding:10px 20px;gap:10px;align-items:center;border-bottom:1px solid var(--border-default);background:var(--bg-secondary);flex-shrink:0}
 #chatSearchBar.show{display:flex}
 #chatSearchBar input{flex:1;padding:8px 12px;border-radius:var(--radius-full);border:1px solid var(--border-default);background:var(--bg-input);color:var(--text-primary);outline:none;font-family:inherit;font-size:14px}
 #chatSearchBar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
 #chatSearchBar button{background:transparent;border:none;color:var(--text-secondary);cursor:pointer;font-size:16px;padding:4px}
+
 .top-profile-container{position:relative;margin-left:8px;display:flex;align-items:center}
 .top-profile-avatar{width:38px;height:38px;border-radius:50%;cursor:pointer;border:2px solid var(--accent);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--accent-gradient);color:#1a1408;font-weight:700;font-size:14px;transition:all 0.2s;box-shadow:0 0 12px rgba(212,175,55,0.3)}
 .top-profile-avatar:hover{transform:scale(1.05);box-shadow:0 0 22px rgba(245,214,123,0.6)}
@@ -168,6 +177,8 @@ body.light-mode .chat-topbar{background:rgba(250,246,236,0.9)}
 .pm-item.danger{color:#f87171}
 .pm-item.danger i{color:#f87171}
 .pm-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border-default),transparent);margin:4px 12px}
+
+/* CHAT SCROLL */
 .chat-scroll{flex:1;overflow-y:auto;padding:24px 20px 200px;scroll-behavior:smooth;position:relative;z-index:1}
 .chat-inner{max-width:820px;margin:0 auto;padding:0 8px}
 .welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;min-height:60vh}
@@ -183,6 +194,7 @@ body.light-mode .welcome h1{background:linear-gradient(135deg,#b8942f,#d4af37,#b
 .suggestion-card i{color:var(--accent-hover);font-size:14px;margin-bottom:6px;display:block}
 .suggestion-card .sc-title{font-size:13.5px;font-weight:600;margin-bottom:2px}
 .suggestion-card .sc-desc{font-size:12px;color:var(--text-tertiary)}
+
 .message{display:flex;gap:14px;padding:8px 0;margin-bottom:8px;animation:msgIn 0.35s;position:relative}
 .message.user{flex-direction:row-reverse}
 .msg-avatar{width:34px;height:34px;border-radius:var(--radius-full);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;overflow:hidden;box-shadow:0 0 0 1px var(--border-default)}
@@ -213,6 +225,8 @@ body.light-mode .welcome h1{background:linear-gradient(135deg,#b8942f,#d4af37,#b
 .msg-action-btn:hover{background:var(--bg-elevated);color:var(--accent-hover);border-color:var(--border-default)}
 .msg-action-btn.active{background:rgba(212,175,55,0.15);color:var(--accent-hover);border-color:var(--accent)}
 .msg-action-btn.danger{color:#f87171}
+
+/* MARKDOWN */
 .md p{margin:0 0 10px}
 .md p:last-child{margin-bottom:0}
 .md h1,.md h2,.md h3,.md h4{margin:16px 0 8px;font-weight:700;line-height:1.3;color:var(--accent-hover)}
@@ -237,6 +251,8 @@ body.light-mode .md code{color:#8a6d1f;background:#f0e8d4}
 .md pre .code-action-btn:hover{background:rgba(212,175,55,0.2);color:#f5d67b;border-color:#d4af37;transform:translateY(-1px)}
 .md pre .code-action-btn.copied{background:rgba(18,196,139,0.2);color:#5eead4;border-color:#12c48b}
 .md pre code{display:block !important;padding:16px 18px !important;overflow-x:auto !important;font-family:'JetBrains Mono','SF Mono',Consolas,monospace !important;font-size:13px !important;line-height:1.7 !important;color:#e6edf3 !important;background:transparent !important;white-space:pre !important;word-break:normal !important;overflow-wrap:normal !important;tab-size:2}
+
+/* INPUT DOCK */
 .input-dock{position:absolute;bottom:0;left:0;right:0;padding:12px 20px 16px;background:linear-gradient(to top,var(--bg-primary) 60%,transparent);pointer-events:none;z-index:20}
 .input-inner-wrap{max-width:780px;margin:0 auto;pointer-events:auto}
 .preview-area{display:none;gap:8px;flex-wrap:wrap;padding:8px 0}
@@ -261,6 +277,8 @@ body.light-mode .md code{color:#8a6d1f;background:#f0e8d4}
 .gk-chip.active{background:rgba(212,175,55,0.18);color:var(--accent-hover);border-color:var(--accent);box-shadow:0 0 12px rgba(212,175,55,0.3)}
 .gk-options-spacer{flex:1}
 .input-hint{text-align:center;font-size:11px;color:var(--text-tertiary);margin-top:6px;letter-spacing:0.03em}
+
+/* PANELS */
 .full-panel{position:fixed;inset:0;background:var(--bg-primary);z-index:800;display:none;flex-direction:column}
 .full-panel.show{display:flex;animation:slideUp 0.3s}
 .full-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:200px;background:radial-gradient(ellipse at top,rgba(212,175,55,0.06),transparent 70%);pointer-events:none;z-index:0}
@@ -298,6 +316,8 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .btn.accent:hover{box-shadow:0 4px 18px rgba(245,214,123,0.5);transform:translateY(-1px)}
 .btn.danger{background:var(--danger);color:white}
 .btn.danger:hover{box-shadow:0 4px 18px rgba(240,71,71,0.4)}
+
+/* MODALS */
 .modal-bg{position:fixed;inset:0;background:rgba(5,5,8,0.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:99999;padding:20px}
 .modal-bg.show{display:flex}
 .modal{background:linear-gradient(180deg,var(--bg-secondary),var(--bg-elevated));border:1px solid var(--border-default);border-radius:var(--radius-xl);max-width:480px;width:100%;max-height:88vh;overflow-y:auto;padding:24px;box-shadow:var(--shadow-lg),0 0 60px rgba(212,175,55,0.1);position:relative}
@@ -321,6 +341,8 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .settings-group{margin-bottom:20px}
 .settings-group-title{font-size:12px;font-weight:700;color:var(--accent-hover);margin-bottom:10px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:0.08em;font-family:'Inter',sans-serif}
 .settings-card{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px}
+
+/* VAULT & MEMORY */
 .vault-item{display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);margin-bottom:8px}
 .vault-item .vi-text{flex:1;font-size:13.5px;line-height:1.5;word-break:break-word}
 .vault-item .vi-del{background:transparent;border:none;color:#f87171;cursor:pointer;font-size:14px;padding:4px}
@@ -328,6 +350,8 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .memory-item{display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);margin-bottom:6px}
 .memory-item .mi-text{flex:1;font-size:12.5px;line-height:1.5;word-break:break-word;color:var(--text-secondary)}
 .memory-item .mi-del{background:transparent;border:none;color:#f87171;cursor:pointer;font-size:12px;padding:2px}
+
+/* SHARE POPUP */
 #sharePopup{position:fixed;inset:0;background:rgba(5,5,8,0.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:4000;padding:20px}
 #sharePopup.show{display:flex}
 .share-card{background:linear-gradient(180deg,var(--bg-secondary),var(--bg-elevated));border:1px solid var(--border-default);border-radius:var(--radius-xl);max-width:420px;width:100%;padding:24px;box-shadow:var(--shadow-lg),0 0 60px rgba(212,175,55,0.1)}
@@ -349,6 +373,8 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .sp-x{background:linear-gradient(135deg,#000,#1a1a1a)}
 .share-cancel{width:100%;padding:12px;border-radius:var(--radius-md);background:var(--bg-elevated);border:1px solid var(--border-default);color:var(--text-primary);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:all var(--transition-fast)}
 .share-cancel:hover{background:var(--bg-hover);border-color:var(--border-strong)}
+
+/* DOWNLOADS & DATA */
 .download-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .download-item{background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px;display:flex;flex-direction:column;gap:8px}
 .download-item .di-preview{width:100%;aspect-ratio:1;border-radius:8px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-size:40px}
@@ -363,8 +389,12 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .music-card .music-title{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:4px}
 .music-card .music-meta{font-size:12px;color:var(--text-tertiary);margin-bottom:8px}
 .music-card .music-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* TOAST */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-elevated);border:1px solid var(--accent);padding:10px 20px;border-radius:var(--radius-full);font-size:13px;font-weight:500;z-index:50000;opacity:0;pointer-events:none;box-shadow:var(--shadow-lg),0 0 24px rgba(212,175,55,0.3);transition:all var(--transition-smooth);max-width:90vw;text-align:center;color:var(--text-primary)}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* POPUP MENU */
 .popup-menu{position:fixed;background:var(--bg-elevated);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:0 10px 40px rgba(0,0,0,0.7),0 0 30px rgba(212,175,55,0.1);z-index:3000;display:none;flex-direction:column;padding:6px;min-width:200px}
 .popup-menu.show{display:flex}
 .popup-menu-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--radius-sm);background:transparent;border:none;color:var(--text-primary);font-size:14px;font-family:inherit;cursor:pointer;text-align:left;width:100%;transition:all var(--transition-fast)}
@@ -372,16 +402,13 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .popup-menu-item i{width:20px;text-align:center;font-size:15px;color:var(--accent)}
 .popup-menu-item.danger{color:#f87171}
 .popup-menu-item.danger i{color:#f87171}
-/* AI CALL OVERLAY */
-#aiCallOverlay{position:fixed;inset:0;background:rgba(8,8,12,0.95);backdrop-filter:blur(16px);z-index:99990;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-#aiCallOverlay .call-crown{width:110px;height:110px;border-radius:50%;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 0 50px rgba(212,175,55,0.5);animation:crownPulse 2s infinite}
-#callStatus{font-size:14px;color:var(--accent-hover);font-weight:600;margin-bottom:18px}
-#callUserText{font-size:14px;color:#a89a7c;max-width:460px;margin-bottom:12px;min-height:20px}
-#callAIText{font-size:16px;color:#f5f0e1;max-width:520px;line-height:1.6;margin-bottom:30px;min-height:60px}
-.call-controls{display:flex;gap:20px;align-items:center}
-.call-btn{width:60px;height:60px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:rgba(255,255,255,0.1);transition:all 0.2s}
-.call-btn.end{background:#ef4444;animation:pulseRing 1.6s infinite}
-.call-btn:hover{transform:scale(1.08)}
+
+/* THEME SWATCHES */
+.theme-swatches{display:flex;gap:10px;flex-wrap:wrap}
+.theme-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all var(--transition-fast)}
+.theme-swatch:hover{transform:scale(1.1);border-color:var(--text-primary);box-shadow:0 0 12px rgba(212,175,55,0.4)}
+
+/* RESPONSIVE */
 @media(max-width:900px){.suggestions{grid-template-columns:1fr}}
 @media(max-width:768px){
   .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);box-shadow:var(--shadow-lg)}
@@ -402,18 +429,18 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
   .welcome h1{font-size:22px}
   .login-title{font-size:22px}
 }
-#artifactsPanel .panel-body{padding:0!important;overflow:hidden}
-.artifacts-wrap{display:flex;flex-direction:row;height:100%;width:100%}
-@media(max-width:768px){.artifacts-wrap{flex-direction:column}}
 </style>
 </head>
 <body>
 
-<!-- SVG GRADIENTS -->
+<!-- SVG LOGO GRADIENTS -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="wkGold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#b8942f"/><stop offset="40%" stop-color="#d4af37"/><stop offset="70%" stop-color="#f5d67b"/><stop offset="100%" stop-color="#d4af37"/>
+      <stop offset="0%" stop-color="#b8942f"/>
+      <stop offset="40%" stop-color="#d4af37"/>
+      <stop offset="70%" stop-color="#f5d67b"/>
+      <stop offset="100%" stop-color="#d4af37"/>
     </linearGradient>
   </defs>
 </svg>
@@ -422,8 +449,15 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 window.WK_LOGO_INLINE = function(size){
   size = size || 38;
   var id = 'g' + Math.random().toString(36).slice(2,8);
-  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" style="filter:drop-shadow(0 0 12px rgba(212,175,55,0.7)); display:block; margin:0 auto;">'+
-    '<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b8942f"/><stop offset="40%" stop-color="#d4af37"/><stop offset="70%" stop-color="#f5d67b"/><stop offset="100%" stop-color="#d4af37"/></linearGradient></defs>'+
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" style="filter:drop-shadow(0 0 12px rgba(212,175,55,0.7)); display: block; margin: 0 auto;">'+
+    '<defs>'+
+    '<linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="100%">'+
+    '<stop offset="0%" stop-color="#b8942f"/>'+
+    '<stop offset="40%" stop-color="#d4af37"/>'+
+    '<stop offset="70%" stop-color="#f5d67b"/>'+
+    '<stop offset="100%" stop-color="#d4af37"/>'+
+    '</linearGradient>'+
+    '</defs>'+
     '<rect x="5" y="5" width="90" height="90" rx="22" fill="url(#'+id+')" opacity="0.12"/>'+
     '<rect x="5" y="5" width="90" height="90" rx="22" fill="none" stroke="url(#'+id+')" stroke-width="1.5" opacity="0.5"/>'+
     '<path d="M22 71 L15 37 L33 49 L50 22 L67 49 L85 37 L78 71 Z" fill="url(#'+id+')" style="transform-origin:center;animation:logoPulse 2.6s ease-in-out infinite"/>'+
@@ -474,11 +508,24 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
+<!-- WELCOME POPUP -->
+<div id="welcomePopup" style="position:fixed;inset:0;background:rgba(5,5,8,0.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:99998;padding:20px">
+  <div style="background:linear-gradient(180deg,#14141a,#1c1c24);color:#f5f0e1;border:1px solid rgba(212,175,55,0.3);border-radius:24px;max-width:420px;width:100%;padding:40px 32px;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,0.7),0 0 60px rgba(212,175,55,0.15)">
+    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#b8942f,#f5d67b);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:#1a1408;font-size:40px;font-weight:700;box-shadow:0 0 30px rgba(212,175,55,0.5)" id="wpAvatar"></div>
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:12px;font-family:'Cinzel',serif;color:#f5d67b">Welcome, <span id="wpName">Friend</span>! 👑</h2>
+    <p style="font-size:14.5px;color:#a89a7c;margin-bottom:26px">You are now signed in to <strong style="color:#f5d67b">Wise King AI</strong>.<br>Your chats and memories will sync across devices.</p>
+    <button style="width:100%;padding:14px;background:linear-gradient(135deg,#b8942f,#d4af37,#f5d67b);border:none;border-radius:14px;color:#1a1408;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 18px rgba(212,175,55,0.4)" onclick="closeWelcomePopup()"><i class="fas fa-comments"></i> Start Chatting</button>
+  </div>
+</div>
+
 <!-- MAIN APP -->
 <div class="app" id="mainApp" style="opacity:0;transition:opacity .4s;display:none">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <div class="brand"><div class="brand-logo" id="brandLogo"></div><div class="brand-name">Wise King AI 👑</div></div>
+      <div class="brand">
+        <div class="brand-logo" id="brandLogo"></div>
+        <div class="brand-name">Wise King AI 👑</div>
+      </div>
       <button class="sidebar-close-btn" aria-label="Close sidebar" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
     </div>
     <div class="sidebar-fixed-top">
@@ -486,7 +533,10 @@ window.__wkCodeBlocks = {};
       <div class="sidebar-search"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search chats" oninput="filterChats()"></div>
     </div>
     <div class="sidebar-scrollable">
-      <button class="nav-btn" onclick="openCoachPanel()"><span class="nav-icon" style="color:#f5d67b"><i class="fas fa-lightbulb"></i></span>Coach 💡</button>
+      <button class="nav-btn" onclick="openCoachPanel()">
+        <span class="nav-icon" style="color:#f5d67b"><i class="fas fa-lightbulb"></i></span>
+        Coach 💡
+      </button>      
       <button class="nav-btn" onclick="openMusicPanel()"><span class="nav-icon gradient-8"><i class="fas fa-music"></i></span>Music<span class="nav-badge" id="musicCountBadge">0</span></button>
       <button class="nav-btn" onclick="openPdfChatPanel()"><span class="nav-icon gradient-9"><i class="fas fa-file-pdf"></i></span>PDF Chat</button>
       <button class="nav-btn" onclick="openTranslatePanel()"><span class="nav-icon gradient-3"><i class="fas fa-language"></i></span>Translate</button>
@@ -504,7 +554,10 @@ window.__wkCodeBlocks = {};
       </div>
     </div>
     <div class="sidebar-footer">
-      <div class="user-chip" onclick="openSettings()"><div class="avatar" id="sidebarAvatar">WK</div><div class="user-info"><div class="user-name" id="sidebarName">Wise King User</div><div class="user-plan" id="userPlanBadge">Free plan</div></div></div>
+      <div class="user-chip" onclick="openSettings()">
+        <div class="avatar" id="sidebarAvatar">WK</div>
+        <div class="user-info"><div class="user-name" id="sidebarName">Wise King User</div><div class="user-plan" id="userPlanBadge">Free plan</div></div>
+      </div>
       <button class="icon-action" aria-label="Settings" onclick="openSettings()"><i class="fas fa-cog"></i></button>
     </div>
   </aside>
@@ -514,7 +567,7 @@ window.__wkCodeBlocks = {};
       <button class="menu-btn" aria-label="Open menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
       <div class="chat-title-wrap">
         <span class="chat-title" id="chatTitle">New chat</span>
-        <span class="chat-model-badge"><i class="fas fa-circle"></i> <span id="modelBadgeText">Gemini 3.5 Flash-Lite</span></span>
+        <span class="chat-model-badge"><i class="fas fa-circle"></i> <span id="modelBadgeText">Gemini 3.5 Flash-lite</span></span>
       </div>
       <div class="chat-actions">
         <button class="top-btn install-btn" id="installAppBtn" onclick="promptInstallApp()" style="display:none"><i class="fas fa-download"></i><span class="label"> Install</span></button>
@@ -529,7 +582,10 @@ window.__wkCodeBlocks = {};
         <div class="top-profile-avatar" id="topProfileAvatar" role="button" tabindex="0" aria-label="Open profile menu"></div>
         <div class="profile-menu-popup" id="topProfileMenu">
           <div class="pm-header">
-            <div class="pm-user-info"><div class="pm-avatar" id="pmAvatar"></div><div class="pm-details"><div class="pm-name" id="pmName">Wise King User</div><div class="pm-email" id="pmEmail">Not signed in</div></div></div>
+            <div class="pm-user-info">
+              <div class="pm-avatar" id="pmAvatar"></div>
+              <div class="pm-details"><div class="pm-name" id="pmName">Wise King User</div><div class="pm-email" id="pmEmail">Not signed in</div></div>
+            </div>
             <button class="pm-close" aria-label="Close profile menu" onclick="closeTopProfileMenu()"><i class="fas fa-times"></i></button>
           </div>
           <div class="pm-body">
@@ -566,10 +622,26 @@ window.__wkCodeBlocks = {};
               <div class="sc-desc" id="welcomeTipText">Tap "Coach 💡" in the sidebar for your daily improvement tip.</div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%">
-              <div class="suggestion-card" onclick="useSuggestion('Teach me something useful in 3 minutes')"><i class="fas fa-brain"></i><div class="sc-title">Learn something</div><div class="sc-desc">Knowledge in 3 minutes</div></div>
-              <div class="suggestion-card" onclick="useSuggestion('Give me one business idea I can start this week in Nigeria with small capital')"><i class="fas fa-coins"></i><div class="sc-title">Business idea</div><div class="sc-desc">Small-capital, practical</div></div>
-              <div class="suggestion-card" onclick="useSuggestion('Write me a complete Afrobeat song about hope and hard work')"><i class="fas fa-music"></i><div class="sc-title">Write a song</div><div class="sc-desc">Full lyrics, real structure</div></div>
-              <div class="suggestion-card" onclick="useSuggestion('Generate an image of a majestic African lion at sunset')"><i class="fas fa-image"></i><div class="sc-title">Generate image</div><div class="sc-desc">Hyper-realistic, 8k</div></div>
+              <div class="suggestion-card" onclick="useSuggestion('Teach me something useful in 3 minutes')">
+                <i class="fas fa-brain"></i>
+                <div class="sc-title">Learn something</div>
+                <div class="sc-desc">Knowledge in 3 minutes</div>
+              </div>
+              <div class="suggestion-card" onclick="useSuggestion('Give me one business idea I can start this week in Nigeria with small capital')">
+                <i class="fas fa-coins"></i>
+                <div class="sc-title">Business idea</div>
+                <div class="sc-desc">Small-capital, practical</div>
+              </div>
+              <div class="suggestion-card" onclick="useSuggestion('Write me a complete Afrobeat song about hope and hard work')">
+                <i class="fas fa-music"></i>
+                <div class="sc-title">Write a song</div>
+                <div class="sc-desc">Full lyrics, real structure</div>
+              </div>
+              <div class="suggestion-card" onclick="useSuggestion('Generate an image of a majestic African lion at sunset')">
+                <i class="fas fa-image"></i>
+                <div class="sc-title">Generate image</div>
+                <div class="sc-desc">Hyper-realistic, 8k</div>
+              </div>
             </div>
           </div>
         </div>
@@ -591,7 +663,7 @@ window.__wkCodeBlocks = {};
             <div class="gk-options-spacer"></div>
             <button class="gk-input-btn" aria-label="Attach file" onclick="document.getElementById('fileInput').click()" title="Attach"><i class="fas fa-plus"></i></button>
             <button class="gk-input-btn" aria-label="Voice input" onclick="startVoiceInput()" title="Voice input"><i class="fas fa-microphone"></i></button>
-            <button class="gk-input-btn" id="voiceCallBtn" onclick="startAICall()" title="Hands-free Voice Call" style="color:var(--accent);"><i class="fas fa-headset"></i></button>
+            <button class="gk-input-btn" aria-label="Voice Chat" onclick="startVoiceChat()" title="Talk to AI"><i class="fas fa-headset"></i></button>
           </div>
         </div>
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx" style="display:none" multiple onchange="handleFiles(event)">
@@ -601,164 +673,261 @@ window.__wkCodeBlocks = {};
   </main>
 </div>
 
-<!-- ARTIFACTS WORKSPACE -->
-<div class="full-panel" id="artifactsPanel" style="z-index:9000;background:#0d0d10">
-  <div class="panel-header" style="border-bottom:1px solid #2a2a30;background:#14141a">
-    <div class="panel-title"><i class="fas fa-cube"></i> Artifact Workspace</div>
-    <div style="display:flex;gap:10px">
-      <button class="btn ghost" style="color:#f5d67b;border-color:#f5d67b" onclick="downloadArtifact()"><i class="fas fa-download"></i> Download</button>
-      <button class="btn ghost" onclick="closePanel('artifactsPanel')"><i class="fas fa-times"></i> Close</button>
-    </div>
-  </div>
-  <div class="panel-body">
-    <div class="artifacts-wrap">
-      <div style="flex:1;display:flex;flex-direction:column;border-right:1px solid #2a2a30;overflow:hidden;min-height:0">
-        <div style="padding:8px 16px;background:#14141a;font-size:12px;font-weight:bold;color:#a89a7c;letter-spacing:1px;text-transform:uppercase">Source Code</div>
-        <textarea id="artifactCodeEditor" style="flex:1;width:100%;background:#0d0d10;color:#e6edf3;border:none;padding:16px;font-family:'JetBrains Mono',monospace;font-size:14px;resize:none;outline:none;line-height:1.5" spellcheck="false"></textarea>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column;background:#fff;overflow:hidden;min-height:0">
-        <div style="padding:8px 16px;background:#14141a;font-size:12px;font-weight:bold;color:#a89a7c;letter-spacing:1px;text-transform:uppercase">Live Preview</div>
-        <iframe id="artifactPreview" style="flex:1;width:100%;height:100%;border:none;background:#fff"></iframe>
-      </div>
-    </div>
-  </div>
-</div>
+<!-- ========================================== -->
+<!-- PANELS SECTION -->
+<!-- ========================================== -->
 
-<!-- AI CALL OVERLAY -->
-<div id="aiCallOverlay">
-  <div class="call-crown" id="callCrown"></div>
-  <div id="callStatus">📞 Connecting...</div>
-  <div id="callUserText"></div>
-  <div id="callAIText"></div>
-  <div class="call-controls">
-    <button class="call-btn" id="callMuteBtn" onclick="toggleCallMute()" aria-label="Mute"><i class="fas fa-microphone"></i></button>
-    <button class="call-btn" id="callSpeakerBtn" onclick="toggleCallSpeaker()" aria-label="Speaker"><i class="fas fa-volume-up"></i></button>
-    <button class="call-btn end" onclick="endAICall()" aria-label="End call"><i class="fas fa-phone-slash"></i></button>
-  </div>
-</div>
-
-<!-- MUSIC PANEL -->
+<!-- 1. MUSIC PANEL -->
 <div class="full-panel" id="musicPanel">
   <div class="panel-header">
     <div class="panel-title"><i class="fas fa-music"></i> AI Music Studio 🎵</div>
     <button class="btn ghost" onclick="closePanel('musicPanel')"><i class="fas fa-arrow-left"></i> Back</button>
   </div>
-  <div class="panel-body"><div class="panel-inner">
-    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px">🎼 Paste lyrics OR describe a style — AI will build your song prompt.</p>
-    <textarea class="search-big" id="musicInput" rows="6" placeholder="Describe the music style..." style="min-height:140px;resize:vertical;font-family:inherit"></textarea>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
-      <select class="input-field" id="musicGenre" style="margin-bottom:0"><option value="">🎵 Genre</option><option>Afrobeat</option><option>Amapiano</option><option>Hip-hop</option><option>R&B</option><option>Gospel</option><option>Reggae</option><option>Pop</option><option>Traditional Hausa</option><option>Fuji</option><option>Highlife</option></select>
-      <select class="input-field" id="musicMood" style="margin-bottom:0"><option value="">💫 Mood</option><option>Happy & Uplifting</option><option>Romantic</option><option>Motivational</option><option>Spiritual</option><option>Party Vibe</option><option>Chill & Relaxed</option></select>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px">🎼 Paste lyrics OR describe a style — AI will build your song prompt.</p>
+      <textarea class="search-big" id="musicInput" rows="6" placeholder="Describe the music style..." style="min-height:140px;resize:vertical;font-family:inherit"></textarea>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
+        <select class="input-field" id="musicGenre" style="margin-bottom:0">
+          <option value="">🎵 Genre</option>
+          <option>Afrobeat</option><option>Amapiano</option><option>Hip-hop</option><option>R&B</option>
+          <option>Gospel</option><option>Reggae</option><option>Pop</option><option>Traditional Hausa</option>
+          <option>Fuji</option><option>Highlife</option>
+        </select>
+        <select class="input-field" id="musicMood" style="margin-bottom:0">
+          <option value="">💫 Mood</option>
+          <option>Happy & Uplifting</option><option>Romantic</option><option>Motivational</option>
+          <option>Spiritual</option><option>Party Vibe</option><option>Chill & Relaxed</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <button class="btn accent" style="flex:1;justify-content:center" onclick="generateMusicFromPanel()"><i class="fas fa-wand-magic-sparkles"></i> Build Music Prompt</button>
+        <button class="btn solid" style="flex:1;justify-content:center" onclick="generateLyricsFromPanel()"><i class="fas fa-pen-fancy"></i> Write Lyrics</button>
+      </div>
+      <div id="musicPanelResults"></div>
+      <h3 style="margin:24px 0 12px;color:var(--accent-hover);font-size:15px;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.08em">🎧 My Music Library</h3>
+      <div id="musicLibraryBox"></div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-      <button class="btn accent" style="flex:1;justify-content:center" onclick="generateMusicFromPanel()"><i class="fas fa-wand-magic-sparkles"></i> Build Music Prompt</button>
-      <button class="btn solid" style="flex:1;justify-content:center" onclick="generateLyricsFromPanel()"><i class="fas fa-pen-fancy"></i> Write Lyrics</button>
-    </div>
-    <div id="musicPanelResults"></div>
-    <h3 style="margin:24px 0 12px;color:var(--accent-hover);font-size:15px;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.08em">🎧 My Music Library</h3>
-    <div id="musicLibraryBox"></div>
-  </div></div>
+  </div>
 </div>
 
-<!-- PDF CHAT PANEL -->
+<!-- 2. PDF CHAT PANEL -->
 <div class="full-panel" id="pdfChatPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-file-pdf"></i> PDF Chat 📄</div><button class="btn ghost" onclick="closePanel('pdfChatPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner">
-    <div class="pdf-dropzone" onclick="document.getElementById('pdfFileInput').click()"><i class="fas fa-cloud-upload-alt"></i><p><strong>Click to upload PDF</strong> or drag & drop</p><small>Read, summarize, and ask questions about any PDF</small><input type="file" id="pdfFileInput" accept=".pdf" style="display:none" onchange="handlePdfUpload(event)"></div>
-    <div id="pdfFileInfo"></div>
-    <div id="pdfSummaryBox"></div>
-    <input type="text" class="search-big" id="pdfQuestionInput" placeholder="Ask anything about the PDF..." onkeydown="if(event.key==='Enter'){askPdfQuestion()}" style="margin-top:16px">
-    <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="askPdfQuestion()"><i class="fas fa-question-circle"></i> Ask About PDF</button>
-    <div id="pdfChatResults"></div>
-  </div></div>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-file-pdf"></i> PDF Chat 📄</div>
+    <button class="btn ghost" onclick="closePanel('pdfChatPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <div class="pdf-dropzone" onclick="document.getElementById('pdfFileInput').click()">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p><strong>Click to upload PDF</strong> or drag & drop</p>
+        <small>Read, summarize, and ask questions about any PDF</small>
+        <input type="file" id="pdfFileInput" accept=".pdf" style="display:none" onchange="handlePdfUpload(event)">
+      </div>
+      <div id="pdfFileInfo"></div>
+      <div id="pdfSummaryBox"></div>
+      <input type="text" class="search-big" id="pdfQuestionInput" placeholder="Ask anything about the PDF..." onkeydown="if(event.key==='Enter'){askPdfQuestion()}" style="margin-top:16px">
+      <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="askPdfQuestion()"><i class="fas fa-question-circle"></i> Ask About PDF</button>
+      <div id="pdfChatResults"></div>
+    </div>
+  </div>
 </div>
 
-<!-- TRANSLATE PANEL -->
+<!-- 3. TRANSLATE PANEL -->
 <div class="full-panel" id="translatePanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-language"></i> Real-time Translation 2027 🌍</div><button class="btn ghost" onclick="closePanel('translatePanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner">
-    <div class="lang-selector">
-      <select class="lang-select" id="translateFrom"><option value="auto">🔍 Auto-detect</option><option value="en">🇬🇧 English</option><option value="ha">🇳🇬 Hausa</option><option value="yo">🇳🇬 Yoruba</option><option value="ig">🇳🇬 Igbo</option><option value="pcm">🇳🇬 Pidgin</option><option value="ar">🇸🇦 Arabic</option><option value="fr">🇫🇷 French</option><option value="sw">🌍 Swahili</option><option value="es">🇪🇸 Spanish</option></select>
-      <button class="lang-swap" aria-label="Swap languages" onclick="swapLanguages()"><i class="fas fa-right-left"></i></button>
-      <select class="lang-select" id="translateTo"><option value="en">🇬🇧 English</option><option value="ha">🇳🇬 Hausa</option><option value="yo">🇳🇬 Yoruba</option><option value="ig">🇳🇬 Igbo</option><option value="pcm">🇳🇬 Pidgin</option><option value="ar">🇸🇦 Arabic</option><option value="fr">🇫🇷 French</option><option value="sw">🌍 Swahili</option><option value="es">🇪🇸 Spanish</option></select>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-language"></i> Real-time Translation 2027 🌍</div>
+    <button class="btn ghost" onclick="closePanel('translatePanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <div class="lang-selector">
+        <select class="lang-select" id="translateFrom">
+          <option value="auto">🔍 Auto-detect</option>
+          <option value="en">🇬🇧 English</option><option value="ha">🇳🇬 Hausa</option><option value="yo">🇳🇬 Yoruba</option>
+          <option value="ig">🇳🇬 Igbo</option><option value="pcm">🇳🇬 Pidgin</option><option value="kr">🇳🇬 Kanuri</option>
+          <option value="tiv">🇳🇬 Tiv</option><option value="ibb">🇳🇬 Ibibio</option><option value="efi">🇳🇬 Efik</option>
+          <option value="ar">🇸🇦 Arabic</option><option value="fr">🇫🇷 French</option><option value="sw">🌍 Swahili</option>
+          <option value="es">🇪🇸 Spanish</option><option value="zh">🇨🇳 Chinese</option><option value="hi">🇮🇳 Hindi</option>
+        </select>
+        <button class="lang-swap" aria-label="Swap languages" onclick="swapLanguages()"><i class="fas fa-right-left"></i></button>
+        <select class="lang-select" id="translateTo">
+          <option value="en">🇬🇧 English</option><option value="ha">🇳🇬 Hausa</option><option value="yo">🇳🇬 Yoruba</option>
+          <option value="ig">🇳🇬 Igbo</option><option value="pcm">🇳🇬 Pidgin</option><option value="kr">🇳🇬 Kanuri</option>
+          <option value="tiv">🇳🇬 Tiv</option><option value="ibb">🇳🇬 Ibibio</option><option value="efi">🇳🇬 Efik</option>
+          <option value="ar">🇸🇦 Arabic</option><option value="fr">🇫🇷 French</option><option value="sw">🌍 Swahili</option>
+          <option value="es">🇪🇸 Spanish</option><option value="zh">🇨🇳 Chinese</option><option value="hi">🇮🇳 Hindi</option>
+        </select>
+      </div>
+      <textarea class="search-big" id="translateInput" rows="6" placeholder="Type or paste text to translate..." style="min-height:130px;resize:vertical;font-family:inherit"></textarea>
+      <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="doTranslate()"><i class="fas fa-language"></i> Translate Now</button>
+      <div id="translateResults"></div>
     </div>
-    <textarea class="search-big" id="translateInput" rows="6" placeholder="Type or paste text to translate..." style="min-height:130px;resize:vertical;font-family:inherit"></textarea>
-    <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="doTranslate()"><i class="fas fa-language"></i> Translate Now</button>
-    <div id="translateResults"></div>
-  </div></div>
+  </div>
 </div>
 
-<!-- DATA ANALYSIS PANEL -->
+<!-- 4. DATA ANALYSIS PANEL -->
 <div class="full-panel" id="dataAnalysisPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-line"></i> Data Analysis 2027 📊</div><button class="btn ghost" onclick="closePanel('dataAnalysisPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner">
-    <div class="pdf-dropzone" onclick="document.getElementById('dataFileInput').click()"><i class="fas fa-file-csv"></i><p><strong>Upload CSV, Excel, or paste data</strong></p><small>Auto-generate stats, charts, and AI insights — updated for 2027</small><input type="file" id="dataFileInput" accept=".csv,.json,.txt" style="display:none" onchange="handleDataUpload(event)"></div>
-    <textarea class="search-big" id="dataPasteInput" rows="5" placeholder="Or paste CSV data here..." style="min-height:120px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12.5px"></textarea>
-    <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="analyzePastedData()"><i class="fas fa-chart-bar"></i> Analyze Data</button>
-    <div id="dataAnalysisResults"></div>
-  </div></div>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-chart-line"></i> Data Analysis 2027 📊</div>
+    <button class="btn ghost" onclick="closePanel('dataAnalysisPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <div class="pdf-dropzone" onclick="document.getElementById('dataFileInput').click()">
+        <i class="fas fa-file-csv"></i>
+        <p><strong>Upload CSV, Excel, or paste data</strong></p>
+        <small>Auto-generate stats, charts, and AI insights — updated for 2027</small>
+        <input type="file" id="dataFileInput" accept=".csv,.json,.txt" style="display:none" onchange="handleDataUpload(event)">
+      </div>
+      <textarea class="search-big" id="dataPasteInput" rows="5" placeholder="Or paste CSV data here..." style="min-height:120px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12.5px"></textarea>
+      <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="analyzePastedData()"><i class="fas fa-chart-bar"></i> Analyze Data</button>
+      <div id="dataAnalysisResults"></div>
+    </div>
+  </div>
 </div>
 
-<!-- DOWNLOAD HUB PANEL -->
+<!-- 5. DOWNLOAD HUB PANEL -->
 <div class="full-panel" id="downloadHubPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-cloud-arrow-down"></i> Downloads Hub 2027 📥</div><button class="btn ghost" onclick="closePanel('downloadHubPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner"><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px">📱 Everything you create — download directly to your phone. Fully 2027-ready.</p><div class="download-grid" id="downloadHubGrid"></div></div></div>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-cloud-arrow-down"></i> Downloads Hub 2027 📥</div>
+    <button class="btn ghost" onclick="closePanel('downloadHubPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px">📱 Everything you create — download directly to your phone. Fully 2027-ready.</p>
+      <div class="download-grid" id="downloadHubGrid"></div>
+    </div>
+  </div>
 </div>
 
-<!-- PRICING PANEL -->
+<!-- 6. PRICING PANEL -->
 <div class="full-panel" id="pricingPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-crown"></i> Wise King Plans</div><button class="btn ghost" onclick="closePanel('pricingPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner">
-    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;text-align:center">Choose the plan that fits your journey. Upgrade anytime. 👑</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
-      <div class="result-card" style="text-align:center"><div style="font-size:40px;margin-bottom:8px">🌱</div><h3 style="font-size:18px;margin-bottom:4px;font-family:'Cinzel',serif">Free</h3><div style="font-size:28px;font-weight:800;color:var(--accent-hover);margin:10px 0">₦0</div><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:14px">Forever free</div><ul style="text-align:left;font-size:13px;color:var(--text-secondary);line-height:2;list-style:none;padding:0;margin-bottom:16px"><li>✅ Unlimited chats</li><li>✅ Image generation</li><li>✅ Voice & translation</li><li>✅ PDF chat</li></ul><button class="btn solid" style="width:100%;justify-content:center" disabled>Current Plan</button></div>
-      <div class="result-card" style="text-align:center;border:2px solid var(--accent);box-shadow:var(--shadow-glow)"><div style="font-size:40px;margin-bottom:8px">⚡</div><h3 style="font-size:18px;margin-bottom:4px;font-family:'Cinzel',serif">Pro</h3><div style="font-size:28px;font-weight:800;color:var(--accent-hover);margin:10px 0">₦5,000<span style="font-size:14px;font-weight:400">/month</span></div><ul style="text-align:left;font-size:13px;color:var(--text-secondary);line-height:2;list-style:none;padding:0;margin-bottom:16px"><li>✅ Everything in Free</li><li>✅ Unlimited AI messages</li><li>✅ Music generation</li><li>✅ Priority speed</li></ul><button class="btn accent" style="width:100%;justify-content:center" onclick="upgradeToPlan('Pro', 5000)"><i class="fas fa-rocket"></i> Upgrade to Pro</button></div>
-      <div class="result-card" style="text-align:center"><div style="font-size:40px;margin-bottom:8px">👑</div><h3 style="font-size:18px;margin-bottom:4px;font-family:'Cinzel',serif">Premium</h3><div style="font-size:28px;font-weight:800;color:var(--accent-hover);margin:10px 0">₦15,000<span style="font-size:14px;font-weight:400">/month</span></div><ul style="text-align:left;font-size:13px;color:var(--text-secondary);line-height:2;list-style:none;padding:0;margin-bottom:16px"><li>✅ Everything in Pro</li><li>✅ Custom AI models</li><li>✅ Business account</li><li>✅ 24/7 priority support</li></ul><button class="btn accent" style="width:100%;justify-content:center" onclick="upgradeToPlan('Premium', 15000)"><i class="fas fa-crown"></i> Go Premium</button></div>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-crown"></i> Wise King Plans</div>
+    <button class="btn ghost" onclick="closePanel('pricingPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;text-align:center">Choose the plan that fits your journey. Upgrade anytime. 👑</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+        <div class="result-card" style="text-align:center">
+          <div style="font-size:40px;margin-bottom:8px">🌱</div>
+          <h3 style="font-size:18px;margin-bottom:4px;font-family:'Cinzel',serif">Free</h3>
+          <div style="font-size:28px;font-weight:800;color:var(--accent-hover);margin:10px 0">₦0</div>
+          <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:14px">Forever free</div>
+          <ul style="text-align:left;font-size:13px;color:var(--text-secondary);line-height:2;list-style:none;padding:0;margin-bottom:16px">
+            <li>✅ Unlimited chats</li><li>✅ Image generation</li><li>✅ Voice & translation</li><li>✅ PDF chat</li>
+          </ul>
+          <button class="btn solid" style="width:100%;justify-content:center" disabled>Current Plan</button>
+        </div>
+        <div class="result-card" style="text-align:center;border:2px solid var(--accent);box-shadow:var(--shadow-glow)">
+          <div style="font-size:40px;margin-bottom:8px">⚡</div>
+          <h3 style="font-size:18px;margin-bottom:4px;font-family:'Cinzel',serif">Pro</h3>
+          <div style="font-size:28px;font-weight:800;color:var(--accent-hover);margin:10px 0">₦5,000<span style="font-size:14px;font-weight:400">/month</span></div>
+          <ul style="text-align:left;font-size:13px;color:var(--text-secondary);line-height:2;list-style:none;padding:0;margin-bottom:16px">
+            <li>✅ Everything in Free</li><li>✅ Unlimited AI messages</li><li>✅ Music generation</li><li>✅ Priority speed</li>
+          </ul>
+          <button class="btn accent" style="width:100%;justify-content:center" onclick="upgradeToPlan('Pro', 5000)"><i class="fas fa-rocket"></i> Upgrade to Pro</button>
+        </div>
+        <div class="result-card" style="text-align:center">
+          <div style="font-size:40px;margin-bottom:8px">👑</div>
+          <h3 style="font-size:18px;margin-bottom:4px;font-family:'Cinzel',serif">Premium</h3>
+          <div style="font-size:28px;font-weight:800;color:var(--accent-hover);margin:10px 0">₦15,000<span style="font-size:14px;font-weight:400">/month</span></div>
+          <ul style="text-align:left;font-size:13px;color:var(--text-secondary);line-height:2;list-style:none;padding:0;margin-bottom:16px">
+            <li>✅ Everything in Pro</li><li>✅ Custom AI models</li><li>✅ Business account</li><li>✅ 24/7 priority support</li>
+          </ul>
+          <button class="btn accent" style="width:100%;justify-content:center" onclick="upgradeToPlan('Premium', 15000)"><i class="fas fa-crown"></i> Go Premium</button>
+        </div>
+      </div>
     </div>
-  </div></div>
+  </div>
 </div>
 
-<!-- SEARCH WEB PANEL -->
+<!-- 7. SEARCH WEB PANEL -->
 <div class="full-panel" id="searchWebPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-globe"></i> Search the web</div><button class="btn ghost" onclick="closePanel('searchWebPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner">
-    <select id="searchEngineSelect" class="input-field" style="margin-bottom:12px;padding:12px"><option value="google">🔍 Google</option><option value="bing">🦆 Bing</option><option value="duckduckgo">🦆 DuckDuckGo</option></select>
-    <input type="text" class="search-big" id="searchWebInput" placeholder="What do you want to search for?" onkeydown="if(event.key==='Enter'){askAiToSearch(this.value)}">
-    <div style="display:flex;gap:10px;margin-bottom:16px">
-      <button class="btn accent" style="flex:1;justify-content:center" onclick="openSearchEngine()"><i class="fas fa-external-link-alt"></i> Open in Browser</button>
-      <button class="btn solid" style="flex:1;justify-content:center" onclick="askAiToSearch(document.getElementById('searchWebInput').value)"><i class="fas fa-robot"></i> Ask AI</button>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-globe"></i> Search the web</div>
+    <button class="btn ghost" onclick="closePanel('searchWebPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <select id="searchEngineSelect" class="input-field" style="margin-bottom:0; flex:1; padding:12px;">
+          <option value="google">🔍 Google</option>
+          <option value="bing">🦆 Bing</option>
+          <option value="duckduckgo">🦆 DuckDuckGo</option>
+        </select>
+      </div>
+      <input type="text" class="search-big" id="searchWebInput" placeholder="What do you want to search for?" onkeydown="if(event.key==='Enter'){doSearchWeb(this.value)}">
+      <div style="display:flex; gap:10px; margin-bottom:16px;">
+        <button class="btn accent" style="flex:1; justify-content:center;" onclick="openSearchEngine()">
+          <i class="fas fa-external-link-alt"></i> Open in Browser
+        </button>
+        <button class="btn solid" style="flex:1; justify-content:center;" onclick="askAiToSearch(document.getElementById('searchWebInput').value)">
+          <i class="fas fa-robot"></i> Ask AI
+        </button>
+      </div>
+      <div id="searchWebResults"></div>
     </div>
-    <div id="searchWebResults"></div>
-  </div></div>
+  </div>
 </div>
 
-<!-- BUILD APP PANEL -->
+<!-- 8. BUILD APP PANEL -->
 <div class="full-panel" id="buildAppPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-code"></i> Build an app</div><button class="btn ghost" onclick="closePanel('buildAppPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner"><input type="text" class="search-big" id="buildAppInput" placeholder="Search or describe your app idea..." oninput="filterBuildIdeas(this.value)"><div id="buildAppIdeas"></div></div></div>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-code"></i> Build an app</div>
+    <button class="btn ghost" onclick="closePanel('buildAppPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <input type="text" class="search-big" id="buildAppInput" placeholder="Search or describe your app idea..." oninput="filterBuildIdeas(this.value)">
+      <div id="buildAppIdeas"></div>
+    </div>
+  </div>
 </div>
 
-<!-- MEMORY PANEL -->
+<!-- 9. MEMORY PANEL -->
 <div class="full-panel" id="memoryPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-brain"></i> Cross-Chat Memory</div><button class="btn ghost" onclick="closePanel('memoryPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner"><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px">Wise King remembers facts from your vault and chats.</p><div id="memoryPanelResults"></div></div></div>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-brain"></i> Cross-Chat Memory</div>
+    <button class="btn ghost" onclick="closePanel('memoryPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-inner">
+      <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px">Wise King remembers facts from your vault and chats.</p>
+      <div id="memoryPanelResults"></div>
+    </div>
+  </div>
 </div>
 
-<!-- COACH PANEL -->
+<!-- 10. COACH PANEL -->
 <div class="full-panel" id="coachPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-lightbulb"></i> Wise King Coach 💡</div><button class="btn ghost" onclick="closePanel('coachPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-lightbulb"></i> Wise King Coach 💡</div>
+    <button class="btn ghost" onclick="closePanel('coachPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+  </div>
   <div class="panel-body"><div class="panel-inner">
-    <div class="result-card" style="background:linear-gradient(135deg,rgba(212,175,55,0.12),rgba(184,148,47,0.12));border:1px solid var(--accent)"><h4>🌅 TIP OF THE DAY</h4><div id="coachDailyTip" style="font-size:14px;line-height:1.7;color:var(--text-primary)">Loading your daily tip...</div><button class="btn accent" style="margin-top:12px" onclick="generateDailyTip()"><i class="fas fa-sync-alt"></i> New Tip</button></div>
+    <div class="result-card" style="background:linear-gradient(135deg,rgba(212,175,55,0.12),rgba(184,148,47,0.12));border:1px solid var(--accent)">
+      <h4>🌅 TIP OF THE DAY</h4>
+      <div id="coachDailyTip" style="font-size:14px;line-height:1.7;color:var(--text-primary)">Loading your daily tip...</div>
+      <button class="btn accent" style="margin-top:12px" onclick="generateDailyTip()"><i class="fas fa-sync-alt"></i> New Tip</button>
+    </div>
     <h3 style="margin:24px 0 12px;font-size:14px;color:var(--accent-hover);font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.08em">🎯 5 Pillars of Growth</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
-      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Knowledge')"><div style="font-size:28px">📚</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Knowledge</div></div>
-      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Skill')"><div style="font-size:28px">🛠️</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Skill</div></div>
-      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Wealth')"><div style="font-size:28px">💰</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Wealth</div></div>
-      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Health')"><div style="font-size:28px">💪</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Health</div></div>
-      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Character')"><div style="font-size:28px">🤲</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Character</div></div>
+      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Knowledge')"><div style="font-size:28px">📚</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Knowledge</div><div style="font-size:11.5px;color:var(--text-tertiary);margin-top:2px">Learn a new thing</div></div>
+      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Skill')"><div style="font-size:28px">🛠️</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Skill</div><div style="font-size:11.5px;color:var(--text-tertiary);margin-top:2px">Practice a craft</div></div>
+      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Wealth')"><div style="font-size:28px">💰</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Wealth</div><div style="font-size:11.5px;color:var(--text-tertiary);margin-top:2px">Grow your money</div></div>
+      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Health')"><div style="font-size:28px">💪</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Health</div><div style="font-size:11.5px;color:var(--text-tertiary);margin-top:2px">Strengthen body</div></div>
+      <div class="result-card" style="cursor:pointer;text-align:center" onclick="coachAskPillar('Character')"><div style="font-size:28px">🤲</div><div style="font-weight:600;font-size:13.5px;margin-top:6px">Character</div><div style="font-size:11.5px;color:var(--text-tertiary);margin-top:2px">Build integrity</div></div>
     </div>
     <h3 style="margin:24px 0 12px;font-size:14px;color:var(--accent-hover);font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.08em">📅 7-Day Improvement Plan</h3>
-    <div class="settings-card"><input type="text" class="input-field" id="coachGoalInput" placeholder="e.g. Start a small business in Kano" style="margin-bottom:10px"><button class="btn accent" style="width:100%;justify-content:center" onclick="generate7DayPlan()"><i class="fas fa-calendar-check"></i> Generate My 7-Day Plan</button></div>
+    <div class="settings-card">
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">Tell Wise King your goal — health, business, study, faith, or skill — and get a day-by-day 7-day plan you can actually follow.</p>
+      <input type="text" class="input-field" id="coachGoalInput" placeholder="e.g. Start a small business in Kano" style="margin-bottom:10px">
+      <button class="btn accent" style="width:100%;justify-content:center" onclick="generate7DayPlan()"><i class="fas fa-calendar-check"></i> Generate My 7-Day Plan</button>
+    </div>
     <div id="coachPlanOutput" style="margin-top:14px"></div>
     <h3 style="margin:24px 0 12px;font-size:14px;color:var(--accent-hover);font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.08em">💬 Ask Your Coach</h3>
     <input type="text" class="search-big" id="coachAskInput" placeholder="What do you want to improve today?" onkeydown="if(event.key==='Enter'){coachAskFree()}" style="margin-bottom:10px">
@@ -789,6 +958,41 @@ window.__wkCodeBlocks = {};
     </div>
     <button class="share-cancel" onclick="closeSharePopup()">Cancel</button>
   </div>
+</div>
+
+<!-- EDIT MESSAGE MODAL -->
+<div class="modal-bg" id="editMessageModal">
+  <div class="modal" style="max-width:520px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Edit message</div><button class="modal-close" onclick="closeModal('editMessageModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Editing this message will regenerate the AI's response.</p><textarea class="input-field" id="editMessageInput" rows="4" style="min-height:120px;resize:vertical"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('editMessageModal')">Cancel</button><button class="btn accent" onclick="saveEditedMessage()"><i class="fas fa-check"></i> Save & Regenerate</button></div></div>
+</div>
+
+<!-- RENAME CHAT MODAL -->
+<div class="modal-bg" id="renameChatModal">
+  <div class="modal" style="max-width:420px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Rename chat</div><button class="modal-close" onclick="closeModal('renameChatModal')"><i class="fas fa-times"></i></button></div><input type="text" class="input-field" id="renameChatInput" placeholder="Enter new name" maxlength="60"><div class="modal-actions"><button class="btn ghost" onclick="closeModal('renameChatModal')">Cancel</button><button class="btn accent" onclick="saveRenamedChat()"><i class="fas fa-check"></i> Save</button></div></div>
+</div>
+
+<!-- DELETE CHAT MODAL -->
+<div class="modal-bg" id="deleteChatModal">
+  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Delete this chat?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('deleteChatModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmDeleteChat()">Delete</button></div></div>
+</div>
+
+<!-- DELETE MESSAGE MODAL -->
+<div class="modal-bg" id="deleteMessageModal">
+  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Delete this message?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('deleteMessageModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmDeleteMessage()">Delete</button></div></div>
+</div>
+
+<!-- DISLIKE MODAL -->
+<div class="modal-bg" id="dislikeModal">
+  <div class="modal" style="max-width:400px"><div class="modal-head"><div class="modal-title"><i class="fas fa-thumbs-down"></i> Tell us more</div><button class="modal-close" onclick="closeModal('dislikeModal')"><i class="fas fa-times"></i></button></div><p class="modal-text" style="margin-bottom:12px">Help us improve. What went wrong?</p><textarea class="input-field" id="dislikeFeedbackInput" rows="3" placeholder="Type your feedback here (optional)..." style="min-height:80px;resize:vertical;margin-bottom:0"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('dislikeModal')">Cancel</button><button class="btn accent" onclick="submitDislikeFeedback()"><i class="fas fa-paper-plane"></i> Submit</button></div></div>
+</div>
+
+<!-- SIGN OUT MODAL -->
+<div class="modal-bg" id="signOutModal">
+  <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">⚠️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Sign out?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">Your sync session will be closed on this device.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('signOutModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmSignOut()">Sign Out</button></div></div>
+</div>
+
+<!-- VAULT MODAL -->
+<div class="modal-bg" id="vaultModal">
+  <div class="modal"><div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Permanent locked memories the AI will never forget.</p><div class="settings-card" style="margin-bottom:16px"><textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim Abdullahi..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea><button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock this memory</button></div><div id="vaultList"></div><div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div></div>
 </div>
 
 <!-- MODALS -->
@@ -897,20 +1101,8 @@ window.__wkCodeBlocks = {};
   }
   if (!window.__WK_ENV__.DEEPSEEK_API_KEY) {
     window.__WK_ENV__.DEEPSEEK_API_KEY = '';
-  }
+  }  
 </script>
-
-<!-- ============ External Libraries ============ -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
-<script src="https://js.paystack.co/v1/inline.js"></script>
 
 <script> 
 // ============ COPY FUNCTIONS ============
@@ -977,115 +1169,280 @@ function highlightCodeBlocks() {
 window.highlightCodeBlocks = highlightCodeBlocks; 
 </script>
 
-<!-- FIREBASE -->
+<script> 
+// ============ COPY FUNCTIONS ============
+function fallbackCopy(text) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch (e) { return false; }
+}
+function wkCopyToClipboard(text) {
+  return new Promise(function(resolve) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function() { resolve(true); }).catch(function() { resolve(fallbackCopy(text)); });
+      } else { resolve(fallbackCopy(text)); }
+    } catch (e) { resolve(fallbackCopy(text)); }
+  });
+}
+window.wkCopyToClipboard = wkCopyToClipboard;
+window.fallbackCopy = fallbackCopy;
+
+window.__wkCodeBlocks = window.__wkCodeBlocks || {};
+window.wkCopyCode = function(blockId, btn) {
+  var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || '';
+  if (!code) { if (typeof showToast === 'function') showToast('⚠️ Nothing to copy'); return; }
+  wkCopyToClipboard(code).then(function(ok) {
+    if (ok) {
+      var orig = btn.innerHTML;
+      btn.classList.add('copied');
+      btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+      setTimeout(function() { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
+      if (typeof showToast === 'function') showToast('📋 Code copied!');
+    } else { if (typeof showToast === 'function') showToast('⚠️ Copy failed'); }
+  });
+};
+window.wkDownloadCode = function(blockId, filename) {
+  var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || '';
+  if (!code) { if (typeof showToast === 'function') showToast('⚠️ Nothing to download'); return; }
+  try {
+    var blob = new Blob([code], { type: 'text/plain' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    if (typeof showToast === 'function') showToast('⬇️ Downloaded!');
+  } catch(e) { if (typeof showToast === 'function') showToast('⚠️ Download failed'); }
+};
+
+// ============ SYNTAX HIGHLIGHTING ============
+function highlightCodeBlocks() {
+  if (typeof Prism === 'undefined') return;
+  document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(function(block) {
+    try { Prism.highlightElement(block); } catch(e) {}
+  });
+}
+window.highlightCodeBlocks = highlightCodeBlocks; 
+</script>
+
+<!-- LOAD LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+  window.__WK_ENV__ = {
+    GEMINI_API_KEY: 'YOUR_GEMINI_KEY_HERE',
+    DEEPSEEK_API_KEY: ''
+  };
+</script>
+
+<!-- FIREBASE AUTH -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-  import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+  import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-  const firebaseConfig = { apiKey:"AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU", authDomain:"wise-king-ai-259fc.firebaseapp.com", projectId:"wise-king-ai-259fc", storageBucket:"wise-king-ai-259fc.firebasestorage.app", messagingSenderId:"19851699752", appId:"1:19851699752:web:6735280bf59561e8ffb71d" };
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt:'select_account' });
-  setPersistence(auth, browserLocalPersistence).catch(()=>{});
-  window.WK_CLOUD = {
-    async loadUserData(uid){ try { const snap = await getDoc(doc(db,'users',uid)); return snap.exists()?snap.data():null; } catch(e){ return null; } },
-    async saveUserData(uid, data){ try { await setDoc(doc(db,'users',uid), {...data, updatedAt: serverTimestamp()}, {merge:true}); return true; } catch(e){ return false; } }
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU",
+    authDomain: "wise-king-ai-259fc.firebaseapp.com",
+    projectId: "wise-king-ai-259fc",
+    storageBucket: "wise-king-ai-259fc.firebasestorage.app",
+    messagingSenderId: "19851699752",
+    appId: "1:19851699752:web:6735280bf59561e8ffb71d"
   };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+  window.WK_CLOUD = {
+    async loadUserData(uid) {
+      try { const snap = await getDoc(doc(db, 'users', uid)); return snap.exists() ? snap.data() : null; }
+      catch (e) { return null; }
+    },
+    async saveUserData(uid, data) {
+      try { await setDoc(doc(db, 'users', uid), { ...data, updatedAt: serverTimestamp() }, { merge: true }); return true; }
+      catch (e) { return false; }
+    }
+  };
+
+  function mergeById(local, remote) {
+    const map = new Map();
+    (remote || []).forEach(x => { if (x && x.id) map.set(x.id, x); });
+    (local || []).forEach(x => {
+      if (!x) return;
+      const key = x.id || ('t_' + (x.createdAt || 0));
+      const prev = map.get(key);
+      if (!prev || (x.updatedAt || x.createdAt || 0) > (prev.updatedAt || prev.createdAt || 0)) {
+        map.set(key, x);
+      }
+    });
+    return [...map.values()];
+  }
+
   onAuthStateChanged(auth, async (user) => {
     if (user) {
-      localStorage.setItem('wk_logged_in','1'); localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
-      localStorage.setItem('wk_user_email', user.email || ''); localStorage.setItem('wk_user_uid', user.uid);
+      localStorage.setItem('wk_logged_in', '1');
+      localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
+      localStorage.setItem('wk_user_email', user.email || '');
+      localStorage.setItem('wk_user_uid', user.uid);
       localStorage.removeItem('wk_guest_mode');
+
       const cloud = await window.WK_CLOUD.loadUserData(user.uid);
       if (cloud) {
-        if (Array.isArray(cloud.chats)) { localStorage.setItem('wk_chats', JSON.stringify(cloud.chats)); try{ window.chats = cloud.chats; }catch(e){} }
-        if (Array.isArray(cloud.vault)) localStorage.setItem('wk_vault', JSON.stringify(cloud.vault));
-        if (Array.isArray(cloud.memory)) localStorage.setItem('wk_cross_memory', JSON.stringify(cloud.memory));
-        if (Array.isArray(cloud.music)) localStorage.setItem('wk_music', JSON.stringify(cloud.music));
+        try {
+          const localChats = JSON.parse(localStorage.getItem('wk_chats') || '[]');
+          const merged = mergeById(localChats, cloud.chats);
+          localStorage.setItem('wk_chats', JSON.stringify(merged));
+          window.chats = merged;
+        } catch (e) {}
+        if (Array.isArray(cloud.vault)) {
+          const localVault = JSON.parse(localStorage.getItem('wk_vault') || '[]');
+          localStorage.setItem('wk_vault', JSON.stringify([...new Set([...cloud.vault, ...localVault])]));
+        }
+        if (Array.isArray(cloud.memory)) {
+          const localMem = JSON.parse(localStorage.getItem('wk_cross_memory') || '[]');
+          localStorage.setItem('wk_cross_memory', JSON.stringify([...new Set([...cloud.memory, ...localMem])].slice(0, 100)));
+        }
+        if (Array.isArray(cloud.music)) {
+          const localMusic = JSON.parse(localStorage.getItem('wk_music') || '[]');
+          localStorage.setItem('wk_music', JSON.stringify(mergeById(localMusic, cloud.music)));
+        }
       }
-      if (typeof unlockApp === 'function') unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
-      if (typeof loadChatsFromLocalStorage === 'function') loadChatsFromLocalStorage();
+      if (typeof window.unlockApp === 'function') window.unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
+      if (typeof window.loadChatsFromLocalStorage === 'function') window.loadChatsFromLocalStorage();
     }
   });
-  window.signInWithGoogle = function(){
-    signInWithPopup(auth, provider).then((result) => {
-      const u = result.user;
-      localStorage.setItem('wk_logged_in','1'); localStorage.setItem('wk_user_name', u.displayName || 'Wise King User');
-      localStorage.setItem('wk_user_email', u.email || ''); localStorage.setItem('wk_user_uid', u.uid); localStorage.removeItem('wk_guest_mode');
-      window.showToast('Welcome, ' + (u.displayName || 'Wise King User') + '! 🎉');
-    }).catch((error) => {
-      if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
-      if (typeof showAuthError === 'function') showAuthError("Login failed: " + error.message);
-    });
+
+  window.signInWithGoogle = function() {
+    signInWithPopup(auth, provider)
+      .then((result) => {
+        const user = result.user;
+        localStorage.setItem('wk_logged_in', '1');
+        localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
+        localStorage.setItem('wk_user_email', user.email || '');
+        localStorage.setItem('wk_user_uid', user.uid);
+        localStorage.removeItem('wk_guest_mode');
+        window.showToast('Welcome, ' + (user.displayName || 'Friend') + '! 🎉');
+      })
+      .catch((error) => {
+        if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
+        if (typeof window.showAuthError === 'function') window.showAuthError("Login failed: " + error.message);
+      });
   };
-  window.emailSignIn = function(){
-    const email = document.getElementById('signInEmail').value.trim(), password = document.getElementById('signInPassword').value.trim();
-    if (!email || !password) return showAuthError("Please enter both email and password.");
-    const btn = document.getElementById('signInBtn'), orig = btn.innerHTML;
+
+  window.emailSignIn = function() {
+    const email = document.getElementById('signInEmail').value.trim().toLowerCase();
+    const password = document.getElementById('signInPassword').value;
+    if (!email || !password) return window.showAuthError("Please enter both email and password.");
+    const btn = document.getElementById('signInBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
-    signInWithEmailAndPassword(auth, email, password).then((uc) => {
-      const u = uc.user;
-      localStorage.setItem('wk_logged_in','1'); localStorage.setItem('wk_user_name', u.displayName || email.split('@')[0]);
-      localStorage.setItem('wk_user_email', u.email); localStorage.setItem('wk_user_uid', u.uid); localStorage.removeItem('wk_guest_mode');
-      window.showToast('Welcome back! 🎉');
-    }).catch((error) => {
-      let msg = "Login failed. ";
-      if (error.code === 'auth/user-not-found') msg = "No account found.";
-      else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
-      else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
-      else msg += error.message;
-      showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-    });
+    signInWithEmailAndPassword(auth, email, password)
+      .then((uc) => {
+        const user = uc.user;
+        localStorage.setItem('wk_logged_in', '1');
+        localStorage.setItem('wk_user_name', user.displayName || email.split('@')[0]);
+        localStorage.setItem('wk_user_email', user.email);
+        localStorage.setItem('wk_user_uid', user.uid);
+        localStorage.removeItem('wk_guest_mode');
+        window.showToast('Welcome back! 🎉');
+      })
+      .catch((error) => {
+        let msg = "Login failed. ";
+        if (error.code === 'auth/user-not-found') msg = "No account found with that email.";
+        else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
+        else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
+        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
+        else if (error.code === 'auth/too-many-requests') msg = "Too many attempts. Try again later.";
+        else msg += error.message;
+        window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
+      });
   };
-  window.emailSignUp = function(){
-    const name = document.getElementById('signUpName').value.trim(), email = document.getElementById('signUpEmail').value.trim(), password = document.getElementById('signUpPassword').value.trim();
-    if (!name || !email || !password) return showAuthError("Please fill in all fields.");
-    if (password.length < 6) return showAuthError("Password must be at least 6 characters.");
-    const btn = document.getElementById('signUpBtn'), orig = btn.innerHTML;
+
+  window.emailSignUp = function() {
+    const name = document.getElementById('signUpName').value.trim();
+    const email = document.getElementById('signUpEmail').value.trim().toLowerCase();
+    const password = document.getElementById('signUpPassword').value;
+    if (!name || !email || !password) return window.showAuthError("Please fill in all fields.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return window.showAuthError("Enter a valid email.");
+    if (password.length < 6) return window.showAuthError("Password must be at least 6 characters.");
+    if (name.length < 2) return window.showAuthError("Please enter your full name.");
+    const btn = document.getElementById('signUpBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
-    createUserWithEmailAndPassword(auth, email, password).then((uc) => {
-      const u = uc.user;
-      localStorage.setItem('wk_logged_in','1'); localStorage.setItem('wk_user_name', name);
-      localStorage.setItem('wk_user_email', u.email); localStorage.setItem('wk_user_uid', u.uid); localStorage.removeItem('wk_guest_mode');
-      window.showToast('Account created! Welcome, ' + name + ' 🎉');
-    }).catch((error) => {
-      let msg = "Sign up failed. ";
-      if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
-      else if (error.code === 'auth/weak-password') msg = "Password too weak.";
-      else msg += error.message;
-      showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-    });
+    createUserWithEmailAndPassword(auth, email, password)
+      .then(async (uc) => {
+        const user = uc.user;
+        try { await updateProfile(user, { displayName: name }); } catch(e) {}
+        localStorage.setItem('wk_logged_in', '1');
+        localStorage.setItem('wk_user_name', name);
+        localStorage.setItem('wk_user_email', user.email);
+        localStorage.setItem('wk_user_uid', user.uid);
+        localStorage.removeItem('wk_guest_mode');
+        window.showToast('Account created! Welcome, ' + name + ' 🎉');
+      })
+      .catch((error) => {
+        let msg = "Sign up failed. ";
+        if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
+        else if (error.code === 'auth/weak-password') msg = "Password too weak.";
+        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
+        else msg += error.message;
+        window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
+      });
   };
-  window.sendPasswordReset = function(){
-    const email = document.getElementById('resetEmail').value.trim();
-    if (!email) return showAuthError("Please enter your email.");
-    const btn = document.getElementById('resetBtn'), orig = btn.innerHTML;
+
+  window.sendPasswordReset = function() {
+    const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+    if (!email) return window.showAuthError("Please enter your email.");
+    const btn = document.getElementById('resetBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    sendPasswordResetEmail(auth, email).then(() => { showAuthSuccess("Reset email sent!"); btn.disabled = false; btn.innerHTML = orig; }).catch((error) => { showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
+    sendPasswordResetEmail(auth, email)
+      .then(() => { window.showAuthSuccess("Reset email sent! Check your inbox."); btn.disabled = false; btn.innerHTML = orig; })
+      .catch((error) => { window.showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
   };
-  window.addAnotherAccount = function(){ closeTopProfileMenu(); provider.setCustomParameters({prompt:'select_account'}); setTimeout(()=>window.signInWithGoogle(),80); };
+
+  window.addAnotherAccount = function() { window.closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
   window.switchAccount = window.addAnotherAccount;
-  window.askSignOut = function(){
-    closeTopProfileMenu(); document.getElementById('settingsModal')?.classList.remove('show');
-    try { closeSidebar(); } catch(e){}
-    setTimeout(()=>{ const m = document.getElementById('signOutModal'); if (m){ m.classList.add('show'); m.style.zIndex = '99999'; } }, 100);
+
+  window.askSignOut = function() {
+    window.closeTopProfileMenu();
+    document.getElementById('settingsModal')?.classList.remove('show');
+    if (typeof window.closeSidebar === 'function') window.closeSidebar();
+    setTimeout(() => document.getElementById('signOutModal')?.classList.add('show'), 100);
   };
-  window.confirmSignOut = function(){
-    document.getElementById('signOutModal').classList.remove('show'); window.showToast('Signing out... 👋');
+
+  window.confirmSignOut = function() {
+    document.getElementById('signOutModal').classList.remove('show');
+    window.showToast('Signing out... 👋');
     signOut(auth).then(() => {
-      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_library','wk_projects','wk_music'].forEach(k=>localStorage.removeItem(k));
-      try { sessionStorage.clear(); } catch(e){}
-      if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen();
-    }).catch(()=>{ if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen(); });
+      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_music','wk_active_chat'].forEach(k => localStorage.removeItem(k));
+      try { sessionStorage.clear(); } catch(e) {}
+      if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen();
+    }).catch(() => {
+      if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen();
+    });
   };
 </script>
 
 <script>
-// ============================================================
-// WISE KING AI — CORE ENGINE (UPGRADED)
-// ============================================================
-const ENV_GEMINI_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
-const ENV_DEEPSEEK_KEY = '';
+// ============ CORE ============
+const ENV_GEMINI_KEY = window.__WK_ENV__.GEMINI_API_KEY;
+const ENV_DEEPSEEK_KEY = window.__WK_ENV__.DEEPSEEK_API_KEY;
 
 const SYSTEM_PROMPT = `# WISE KING AI 12.0 — PURE UNIVERSAL INTELLIGENCE SYSTEM
 CREATOR: IBRAHIM ABDULLAHI | BRAND: WISE KING INDUSTRY | COUNTRY: NIGERIA 🇳🇬 | OWNER: Oga Ibrahim
@@ -2445,5 +2802,7 @@ if (typeof SYSTEM_PROMPT !== 'undefined') {
 </script>
 </body>
 </html>
+
+  
 
   
