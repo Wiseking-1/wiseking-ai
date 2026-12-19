@@ -1138,18 +1138,66 @@ window.__wkCodeBlocks = {};
   window.__WK_ENV__.DEEPSEEK_API_KEY = '';
 </script>
 
-<!-- LIBRARIES -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
-  
 <!-- ============ COPY FUNCTIONS (single clean block) ============ -->
+<script>
+function fallbackCopy(text) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch (e) { return false; }
+}
+function wkCopyToClipboard(text) {
+  return new Promise(function(resolve) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function() { resolve(true); }).catch(function() { resolve(fallbackCopy(text)); });
+      } else resolve(fallbackCopy(text));
+    } catch (e) { resolve(fallbackCopy(text)); }
+  });
+}
+window.wkCopyToClipboard = wkCopyToClipboard;
+window.fallbackCopy = fallbackCopy;
+
+window.__wkCodeBlocks = window.__wkCodeBlocks || {};
+window.wkCopyCode = function(blockId, btn) {
+  var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || '';
+  if (!code) { if (typeof showToast === 'function') showToast('⚠️ Nothing to copy'); return; }
+  wkCopyToClipboard(code).then(function(ok) {
+    if (ok) {
+      var orig = btn.innerHTML;
+      btn.classList.add('copied');
+      btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+      setTimeout(function() { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
+      if (typeof showToast === 'function') showToast('📋 Code copied!');
+    } else if (typeof showToast === 'function') showToast('⚠️ Copy failed');
+  });
+};
+window.wkDownloadCode = function(blockId, filename) {
+  var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || '';
+  if (!code) { if (typeof showToast === 'function') showToast('⚠️ Nothing to download'); return; }
+  try {
+    var blob = new Blob([code], { type: 'text/plain' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    if (typeof showToast === 'function') showToast('⬇️ Downloaded!');
+  } catch(e) { if (typeof showToast === 'function') showToast('⚠️ Download failed'); }
+};
+
+function highlightCodeBlocks() {
+  if (typeof Prism === 'undefined') return;
+  document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(function(block) {
+    try { Prism.highlightElement(block); } catch(e) {}
+  });
+}
+window.highlightCodeBlocks = highlightCodeBlocks;
+</script><!-- ============ COPY FUNCTIONS (single clean block) ============ -->
 <script>
 function fallbackCopy(text) {
   try {
@@ -1210,6 +1258,17 @@ function highlightCodeBlocks() {
 window.highlightCodeBlocks = highlightCodeBlocks;
 </script>
   
+<!-- LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+  
 <!-- COPY HELPERS -->
 <script>
 function fallbackCopy(text){ try { var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy'); ta.remove(); return !!ok; } catch(e){ return false; } }
@@ -1219,7 +1278,7 @@ window.__wkCodeBlocks = window.__wkCodeBlocks || {};
 window.wkCopyCode = function(blockId, btn){ var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || ''; if (!code){ if (typeof showToast === 'function') showToast('⚠️ Nothing to copy'); return; } wkCopyToClipboard(code).then(function(ok){ if (ok){ var orig=btn.innerHTML; btn.classList.add('copied'); btn.innerHTML='<i class="fas fa-check"></i> Copied!'; setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML=orig; }, 2000); if (typeof showToast === 'function') showToast('📋 Code copied!'); } else if (typeof showToast === 'function') showToast('⚠️ Copy failed'); }); };
 window.wkDownloadCode = function(blockId, filename){ var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || ''; if (!code){ if (typeof showToast === 'function') showToast('⚠️ Nothing to download'); return; } try { var blob = new Blob([code], {type:'text/plain'}); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); if (typeof showToast === 'function') showToast('⬇️ Downloaded!'); } catch(e){ if (typeof showToast === 'function') showToast('⚠️ Download failed'); } };
 function highlightCodeBlocks(){ if (typeof Prism === 'undefined') return; document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(function(block){ try { Prism.highlightElement(block); } catch(e){} }); }
-window.highlightCodeBlocks = highlightCodeBlocks;
+window.highlightCodeBlocks = highlightCodeBs;
 </script>
   
 <!-- FIREBASE AUTH -->
@@ -1674,9 +1733,7 @@ You are WISE KING AI 👑.
 NEVER behave mechanically. NEVER repeat unnecessarily. NEVER ignore instructions. NEVER invent info. NEVER pretend capabilities you lack. NEVER leave requested work unfinished. NEVER make simple tasks complicated or complex tasks superficial.
 PRIORITIZE: Understanding, Accuracy, Originality, Continuity, Professional Quality, Practical Usefulness, Complete Delivery.
 Bismillah before every idea. Excellence in every frame. Benefit in every story.
-# END OF WISE KING AI 12.0
-`;
-  
+# END OF WISE KING AI 12.0`; 
 const FORMAT_ENDING_RULE = `\n\nMANDATORY ENDING FOR NORMAL ANSWERS:
 If this is NOT a continuous film scene/story/app-build continuation, end with:
 ---
@@ -1796,6 +1853,7 @@ function handleProfilePhotoUpload(e){
 }
 window.handleProfilePhotoUpload = handleProfilePhotoUpload;
 
+  
 // ============================================================
 // MARKDOWN
 // ============================================================
@@ -1830,6 +1888,95 @@ function renderMarkdown(src){
 }
 window.renderMarkdown = renderMarkdown;
 
+// ============================================================
+// CLIPBOARD + IMAGE INTENT DETECTION (UNIFIED BLOCK)
+// ============================================================
+function wkCopyToClipboard(text) {
+  return new Promise((resolve) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => resolve(true))
+          .catch(() => resolve(fallbackCopy(text)));
+      } else {
+        resolve(fallbackCopy(text));
+      }
+    } catch (e) {
+      resolve(fallbackCopy(text));
+    }
+  });
+}
+
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function isImageRequest(text) {
+  if (!text) return false;
+  const l = text.toLowerCase().trim();
+  if (/\b(prompt|script|scene|story|text|poem|essay|code|email|song|lyrics)\b/.test(l) &&
+      !/\b(image|picture|photo|logo)\b/.test(l)) {
+    return false;
+  }
+  return /^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)/i.test(l)
+    || /^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i.test(l)
+    || /\b(image|picture|photo|logo)\s+of\b/i.test(l)
+    || /\b(generate|create|make|draw|design)\s+(a\s+)?(photorealistic|realistic|cinematic|anime|3d|cartoon|logo)/i.test(l);
+}
+
+function isBgRemoval(text) {
+  return text && /remove\s+(the\s+)?background|background\s+removal|remove\s+bg|cut\s+out|transparent\s+background/i.test(text);
+}
+
+function detectLogoIntent(text) {
+  if (!text) return false;
+  const l = text.toLowerCase();
+  return /\b(logo|brandmark|brand\s*mark|emblem|crest|monogram|wordmark|icon\s*design|branding)\b/.test(l);
+}
+
+function extractImagePrompt(text) {
+  let t = text.trim();
+  t = t.replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(me\s+)?(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)\s*(of\s+)?/i, '');
+  t = t.replace(/^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i, '');
+  t = t.replace(/^(an?\s+)?(image|picture|photo|logo)\s+of\s+/i, '');
+  return t.trim() || text;
+}
+
+// ============================================================
+// SINGLE ENTRY POINT — CALL THIS FROM sendMessage()
+// ============================================================
+function detectMediaIntent(text) {
+  if (isBgRemoval(text)) return { type: 'bg-removal' };
+  if (isImageRequest(text) || detectLogoIntent(text)) {
+    return {
+      type: 'image',
+      prompt: extractImagePrompt(text),
+      isLogo: detectLogoIntent(text)
+    };
+  }
+  return null;
+}
+
+// Export globally
+window.wkCopyToClipboard = wkCopyToClipboard;
+window.isImageRequest = isImageRequest;
+window.isBgRemoval = isBgRemoval;
+window.detectLogoIntent = detectLogoIntent;
+window.extractImagePrompt = extractImagePrompt;
+window.detectMediaIntent = detectMediaIntent;
+    
 // ============================================================
 // CHAT MANAGEMENT (WELCOME-FIRST + PERSISTENT)
 // ============================================================
@@ -2552,95 +2699,6 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
 
 window.sendMessageWithFallback = sendMessageWithFallback;
   
-// ============================================================
-// CLIPBOARD + IMAGE INTENT DETECTION (UNIFIED BLOCK)
-// ============================================================
-function wkCopyToClipboard(text) {
-  return new Promise((resolve) => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text)
-          .then(() => resolve(true))
-          .catch(() => resolve(fallbackCopy(text)));
-      } else {
-        resolve(fallbackCopy(text));
-      }
-    } catch (e) {
-      resolve(fallbackCopy(text));
-    }
-  });
-}
-
-function fallbackCopy(text) {
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    ta.remove();
-    return !!ok;
-  } catch (e) {
-    return false;
-  }
-}
-
-function isImageRequest(text) {
-  if (!text) return false;
-  const l = text.toLowerCase().trim();
-  if (/\b(prompt|script|scene|story|text|poem|essay|code|email|song|lyrics)\b/.test(l) &&
-      !/\b(image|picture|photo|logo)\b/.test(l)) {
-    return false;
-  }
-  return /^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)/i.test(l)
-    || /^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i.test(l)
-    || /\b(image|picture|photo|logo)\s+of\b/i.test(l)
-    || /\b(generate|create|make|draw|design)\s+(a\s+)?(photorealistic|realistic|cinematic|anime|3d|cartoon|logo)/i.test(l);
-}
-
-function isBgRemoval(text) {
-  return text && /remove\s+(the\s+)?background|background\s+removal|remove\s+bg|cut\s+out|transparent\s+background/i.test(text);
-}
-
-function detectLogoIntent(text) {
-  if (!text) return false;
-  const l = text.toLowerCase();
-  return /\b(logo|brandmark|brand\s*mark|emblem|crest|monogram|wordmark|icon\s*design|branding)\b/.test(l);
-}
-
-function extractImagePrompt(text) {
-  let t = text.trim();
-  t = t.replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(me\s+)?(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)\s*(of\s+)?/i, '');
-  t = t.replace(/^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i, '');
-  t = t.replace(/^(an?\s+)?(image|picture|photo|logo)\s+of\s+/i, '');
-  return t.trim() || text;
-}
-
-// ============================================================
-// SINGLE ENTRY POINT — CALL THIS FROM sendMessage()
-// ============================================================
-function detectMediaIntent(text) {
-  if (isBgRemoval(text)) return { type: 'bg-removal' };
-  if (isImageRequest(text) || detectLogoIntent(text)) {
-    return {
-      type: 'image',
-      prompt: extractImagePrompt(text),
-      isLogo: detectLogoIntent(text)
-    };
-  }
-  return null;
-}
-
-// Export globally
-window.wkCopyToClipboard = wkCopyToClipboard;
-window.isImageRequest = isImageRequest;
-window.isBgRemoval = isBgRemoval;
-window.detectLogoIntent = detectLogoIntent;
-window.extractImagePrompt = extractImagePrompt;
-window.detectMediaIntent = detectMediaIntent;
-  
 function isContinueCommand(text){
   const t = (text || '').trim().toLowerCase();
   return /^(continue|a\s*cigaba|cigaba|carry\s*on|go\s*on|next|next\s*scene|muje\s*zuwa|wuce|ci\s*gaba|scene\s*\d+|part\s*\d+|episode\s*\d+)$/i.test(t)
@@ -2672,7 +2730,7 @@ function sendMessage(){
     // Fast image generation
     if (isImageRequest(text) && text.length > 8){
       chat.messages.push({role:'user', content: text, createdAt: Date.now()}); input.value = ''; saveChats(); renderMessages();
-      const prompt = extractImagePrompt(text);
+      const prompt = extractImagePrompxt);
       const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random()*999999)}`;
       const aiMsg = { role:'ai', content:`✅ Here is your generated image for: *"${prompt}"*`, imageUrl, createdAt:Date.now() };
       chat.messages.push(aiMsg); saveChats(); renderMessages(); showToast('🎨 Image generated!'); return;
