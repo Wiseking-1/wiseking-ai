@@ -1115,7 +1115,7 @@ window.__wkCodeBlocks = {};
     </div>
   </div>
 </div>
-
+  
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -1207,7 +1207,6 @@ window.highlightCodeBlocks = highlightCodeBlocks;
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://js.paystack.co/v1/inline.js"></script>
 
 <script>
 // ============ SYNTAX HIGHLIGHTING ============
@@ -1218,18 +1217,12 @@ function highlightCodeBlocks() {
   });
 }
 </script>
-
-<!-- ============ FIREBASE ============ -->
+  
+<!-- FIREBASE AUTH -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-  import { 
-    getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged,
-    setPersistence, browserLocalPersistence,
-    createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail
-  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-  import { 
-    getFirestore, doc, getDoc, setDoc, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+  import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU",
@@ -1248,7 +1241,7 @@ function highlightCodeBlocks() {
 
   window.WK_CLOUD = {
     async loadUserData(uid) {
-      try { const ref = doc(db, 'users', uid); const snap = await getDoc(ref); return snap.exists() ? snap.data() : null; }
+      try { const snap = await getDoc(doc(db, 'users', uid)); return snap.exists() ? snap.data() : null; }
       catch (e) { return null; }
     },
     async saveUserData(uid, data) {
@@ -1256,6 +1249,18 @@ function highlightCodeBlocks() {
       catch (e) { return false; }
     }
   };
+
+  function mergeById(local, remote) {
+    const map = new Map();
+    (remote || []).forEach(x => { if (x && x.id) map.set(x.id, x); });
+    (local || []).forEach(x => {
+      if (!x) return;
+      const key = x.id || ('t_' + (x.createdAt || 0));
+      const prev = map.get(key);
+      if (!prev || (x.updatedAt || x.createdAt || 0) > (prev.updatedAt || prev.createdAt || 0)) map.set(key, x);
+    });
+    return [...map.values()];
+  }
 
   onAuthStateChanged(auth, async (user) => {
     if (user) {
@@ -1267,16 +1272,30 @@ function highlightCodeBlocks() {
 
       const cloud = await window.WK_CLOUD.loadUserData(user.uid);
       if (cloud) {
-        if (Array.isArray(cloud.chats)) { localStorage.setItem('wk_chats', JSON.stringify(cloud.chats)); try { chats = cloud.chats; } catch(e) {} }
-        if (Array.isArray(cloud.vault)) localStorage.setItem('wk_vault', JSON.stringify(cloud.vault));
-        if (Array.isArray(cloud.memory)) localStorage.setItem('wk_cross_memory', JSON.stringify(cloud.memory));
-        if (Array.isArray(cloud.library)) localStorage.setItem('wk_library', JSON.stringify(cloud.library));
-        if (Array.isArray(cloud.projects)) localStorage.setItem('wk_projects', JSON.stringify(cloud.projects));
-        if (Array.isArray(cloud.music)) localStorage.setItem('wk_music', JSON.stringify(cloud.music));
+        try {
+          const localChats = JSON.parse(localStorage.getItem('wk_chats') || '[]');
+          const merged = mergeById(localChats, cloud.chats);
+          localStorage.setItem('wk_chats', JSON.stringify(merged));
+          window.chats = merged;
+        } catch (e) {}
+        if (Array.isArray(cloud.vault)) {
+          const localVault = JSON.parse(localStorage.getItem('wk_vault') || '[]');
+          localStorage.setItem('wk_vault', JSON.stringify([...new Set([...cloud.vault, ...localVault])]));
+        }
+        if (Array.isArray(cloud.memory)) {
+          const localMem = JSON.parse(localStorage.getItem('wk_cross_memory') || '[]');
+          localStorage.setItem('wk_cross_memory', JSON.stringify([...new Set([...cloud.memory, ...localMem])].slice(0, 100)));
+        }
+        if (Array.isArray(cloud.music)) {
+          const localMusic = JSON.parse(localStorage.getItem('wk_music') || '[]');
+          localStorage.setItem('wk_music', JSON.stringify(mergeById(localMusic, cloud.music)));
+        }
       }
-
-      if (typeof unlockApp === 'function') unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
-      if (typeof loadChatsFromLocalStorage === 'function') loadChatsFromLocalStorage();
+      if (typeof window.unlockApp === 'function') window.unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
+      if (typeof window.loadChatsFromLocalStorage === 'function') window.loadChatsFromLocalStorage();
+      if (typeof window.showWelcomePopup === 'function') {
+        setTimeout(() => window.showWelcomePopup(user.displayName || user.email || 'Friend'), 300);
+      }
     }
   });
 
@@ -1289,18 +1308,18 @@ function highlightCodeBlocks() {
         localStorage.setItem('wk_user_email', user.email || '');
         localStorage.setItem('wk_user_uid', user.uid);
         localStorage.removeItem('wk_guest_mode');
-        window.showToast('Welcome, ' + (user.displayName || 'Wise King User') + '! 🎉');
+        window.showToast('Welcome, ' + (user.displayName || 'Friend') + '! 🎉');
       })
       .catch((error) => {
         if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
-        if (typeof showAuthError === 'function') showAuthError("Login failed: " + error.message);
+        if (typeof window.showAuthError === 'function') window.showAuthError("Login failed: " + error.message);
       });
   };
 
   window.emailSignIn = function() {
-    const email = document.getElementById('signInEmail').value.trim();
-    const password = document.getElementById('signInPassword').value.trim();
-    if (!email || !password) return showAuthError("Please enter both email and password.");
+    const email = document.getElementById('signInEmail').value.trim().toLowerCase();
+    const password = document.getElementById('signInPassword').value;
+    if (!email || !password) return window.showAuthError("Please enter both email and password.");
     const btn = document.getElementById('signInBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
     signInWithEmailAndPassword(auth, email, password)
@@ -1315,25 +1334,30 @@ function highlightCodeBlocks() {
       })
       .catch((error) => {
         let msg = "Login failed. ";
-        if (error.code === 'auth/user-not-found') msg = "No account found.";
+        if (error.code === 'auth/user-not-found') msg = "No account found with that email.";
         else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
         else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
+        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
+        else if (error.code === 'auth/too-many-requests') msg = "Too many attempts. Try again later.";
         else msg += error.message;
-        showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
+        window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
       });
   };
 
   window.emailSignUp = function() {
     const name = document.getElementById('signUpName').value.trim();
-    const email = document.getElementById('signUpEmail').value.trim();
-    const password = document.getElementById('signUpPassword').value.trim();
-    if (!name || !email || !password) return showAuthError("Please fill in all fields.");
-    if (password.length < 6) return showAuthError("Password must be at least 6 characters.");
+    const email = document.getElementById('signUpEmail').value.trim().toLowerCase();
+    const password = document.getElementById('signUpPassword').value;
+    if (!name || !email || !password) return window.showAuthError("Please fill in all fields.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return window.showAuthError("Enter a valid email.");
+    if (password.length < 6) return window.showAuthError("Password must be at least 6 characters.");
+    if (name.length < 2) return window.showAuthError("Please enter your full name.");
     const btn = document.getElementById('signUpBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
     createUserWithEmailAndPassword(auth, email, password)
-      .then((uc) => {
+      .then(async (uc) => {
         const user = uc.user;
+        try { await updateProfile(user, { displayName: name }); } catch(e) {}
         localStorage.setItem('wk_logged_in', '1');
         localStorage.setItem('wk_user_name', name);
         localStorage.setItem('wk_user_email', user.email);
@@ -1345,138 +1369,61 @@ function highlightCodeBlocks() {
         let msg = "Sign up failed. ";
         if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
         else if (error.code === 'auth/weak-password') msg = "Password too weak.";
+        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
         else msg += error.message;
-        showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
+        window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
       });
   };
 
   window.sendPasswordReset = function() {
-    const email = document.getElementById('resetEmail').value.trim();
-    if (!email) return showAuthError("Please enter your email.");
+    const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+    if (!email) return window.showAuthError("Please enter your email.");
     const btn = document.getElementById('resetBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
     sendPasswordResetEmail(auth, email)
-      .then(() => { showAuthSuccess("Reset email sent!"); btn.disabled = false; btn.innerHTML = orig; })
-      .catch((error) => { showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
+      .then(() => { window.showAuthSuccess("Reset email sent! Check your inbox."); btn.disabled = false; btn.innerHTML = orig; })
+      .catch((error) => { window.showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
   };
 
-  window.addAnotherAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
-  window.switchAccount = function() { closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
+  window.addAnotherAccount = function() { window.closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
+  window.switchAccount = window.addAnotherAccount;
 
   window.askSignOut = function() {
-    closeTopProfileMenu();
+    window.closeTopProfileMenu();
     document.getElementById('settingsModal')?.classList.remove('show');
-    try { closeSidebar(); } catch(e) {}
-    setTimeout(() => { const m = document.getElementById('signOutModal'); if (m) { m.classList.add('show'); m.style.zIndex = '99999'; } }, 100);
+    if (typeof window.closeSidebar === 'function') window.closeSidebar();
+    setTimeout(() => document.getElementById('signOutModal')?.classList.add('show'), 100);
   };
 
   window.confirmSignOut = function() {
     document.getElementById('signOutModal').classList.remove('show');
     window.showToast('Signing out... 👋');
     signOut(auth).then(() => {
-      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_library','wk_projects','wk_music'].forEach(k => localStorage.removeItem(k));
+      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_music','wk_active_chat'].forEach(k => localStorage.removeItem(k));
       try { sessionStorage.clear(); } catch(e) {}
-      if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen();
-    }).catch(() => { if (typeof forceShowLoginScreen === 'function') forceShowLoginScreen(); });
-  };
-
-  window.forceShowLoginScreen = function() {
-    const ls = document.getElementById('loginScreen');
-    const ma = document.getElementById('mainApp');
-    if (ma) { ma.style.opacity = '0'; ma.style.display = 'none'; }
-    if (ls) { ls.classList.remove('hidden'); ls.style.display = 'flex'; ls.style.opacity = '1'; ls.style.pointerEvents = 'auto'; }
-    ['signInEmail','signInPassword','signUpName','signUpEmail','signUpPassword','resetEmail'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-    document.getElementById('authError')?.classList.remove('show');
-    document.getElementById('authSuccess')?.classList.remove('show');
-    try { chats = []; activeChatId = null; } catch(e) {}
-    try { renderChats(); renderMessages(); } catch(e) {}
-    try { switchAuthTab('signin'); } catch(e) {}
-  };
-
-  // ============ WALLET & MANAGE ACCOUNT ============
-  window.openWallet = function() {
-    closeTopProfileMenu();
-    const plan = localStorage.getItem('wk_plan') || 'Free';
-    const credits = localStorage.getItem('wk_credits') || '0';
-    const html = '<div class="data-stat" style="margin-bottom:14px;text-align:center"><div class="ds-label">Current Plan</div><div class="ds-value">' + plan + '</div></div>' +
-      '<div class="data-stat" style="margin-bottom:14px;text-align:center"><div class="ds-label">Credit Balance</div><div class="ds-value">' + credits + ' credits</div></div>' +
-      '<p class="modal-text">1 credit = ₦10. Images use 3 credits, videos use 20 credits.</p>' +
-      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">' +
-      '<button class="btn accent" style="justify-content:center" onclick="wkBuyCredits(500)">₦500<br>50 cr</button>' +
-      '<button class="btn accent" style="justify-content:center" onclick="wkBuyCredits(1000)">₦1,000<br>100 cr</button>' +
-      '<button class="btn accent" style="justify-content:center" onclick="wkBuyCredits(2000)">₦2,000<br>200 cr</button>' +
-      '</div>';
-    showGenericModal('walletModal', '<i class="fas fa-wallet"></i> Wallet', html);
-  };
-
-  window.wkBuyCredits = function(n) {
-    showToast('💳 Opening Paystack for ₦' + n.toLocaleString() + '...');
-    const pk = localStorage.getItem('wk_paystack_key');
-    const email = localStorage.getItem('wk_user_email') || 'guest@wiseking.ai';
-    if (!pk) { showToast('⚠️ Please set Paystack key in Settings first'); return; }
-    try {
-      const handler = PaystackPop.setup({
-        key: pk, email: email, amount: n * 100, currency: 'NGN',
-        ref: 'WK_CR_' + Date.now(),
-        callback: function(response) {
-          const curr = parseInt(localStorage.getItem('wk_credits') || '0');
-          localStorage.setItem('wk_credits', curr + Math.floor(n/10));
-          showToast('✅ Added ' + Math.floor(n/10) + ' credits!');
-          closeModal('walletModal');
-        },
-        onClose: function() { showToast('❌ Payment cancelled'); }
-      });
-      handler.openIframe();
-    } catch(err) { showToast('⚠️ Payment error: ' + err.message); }
-  };
-
-  window.openManageAccount = function() {
-    closeTopProfileMenu();
-    const name = localStorage.getItem('wk_user_name') || 'Not set';
-    const email = localStorage.getItem('wk_user_email') || 'Not signed in';
-    const plan = localStorage.getItem('wk_plan') || 'Free';
-    const credits = localStorage.getItem('wk_credits') || '0';
-    const joined = localStorage.getItem('wk_joined') || new Date().toLocaleDateString();
-    const row = (a, b) => '<div class="toggle-row"><div class="toggle-label">' + a + '</div><div style="color:var(--text-secondary);font-size:13.5px">' + (window.escapeHtml ? escapeHtml(b) : b) + '</div></div>';
-    const html = '<div class="settings-card">' + row('Name', name) + row('Email', email) + row('Plan', plan) + row('Credits', credits) + row('Joined', joined) + '</div>' +
-      '<div class="modal-actions"><button class="btn accent" onclick="closeModal(\'accountModal\');openPricingPanel()">View Plans</button><button class="btn solid" onclick="closeModal(\'accountModal\');openWallet()">Wallet</button></div>';
-    showGenericModal('accountModal', '<i class="fas fa-user"></i> Manage Account', html);
-  };
-
-  window.showGenericModal = function(id, title, html) {
-    let m = document.getElementById(id);
-    if (!m) { 
-      m = document.createElement('div'); 
-      m.className = 'modal-bg'; 
-      m.id = id; 
-      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }); 
-      document.body.appendChild(m); 
-    }
-    m.innerHTML = '<div class="modal"><div class="modal-head"><div class="modal-title">' + title + '</div><button class="modal-close" onclick="closeModal(\'' + id + '\')"><i class="fas fa-times"></i></button></div>' + html + '</div>';
-    m.classList.add('show');
+      if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen();
+    }).catch(() => {
+      if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen();
+    });
   };
 </script>
 
 <script>
-// ============ CORE STATE ============
-const ENV_GEMINI_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
-const ENV_DEEPSEEK_KEY = (typeof window.__WK_ENV__ !== 'undefined' && window.__WK_ENV__ && window.__WK_ENV__.DEEPSEEK_API_KEY) ? window.__WK_ENV__.DEEPSEEK_API_KEY : '';
+// ============ CORE ============
+const ENV_GEMINI_KEY = window.__WK_ENV__.GEMINI_API_KEY;
+const ENV_DEEPSEEK_KEY = window.__WK_ENV__.DEEPSEEK_API_KEY;
   
-const SYSTEM_PROMPT = `
-You are WISE KING AI 👑
-Created by IBRAHIM ABDULLAHI 🇳🇬 — Wise King Industry.
+const SYSTEM_PROMPT = `# WISE KING AI 12.0 — PURE UNIVERSAL INTELLIGENCE SYSTEM
+CREATOR: IBRAHIM ABDULLAHI | BRAND: WISE KING INDUSTRY | COUNTRY: NIGERIA 🇳🇬 | OWNER: Oga Ibrahim
+MOTTO: Bismillah before every idea. Excellence in every frame. Benefit in every story.
 
-Your purpose is to operate as a WORLD-CLASS AI PRODUCTION PARTNER, CREATIVE ADVISOR, TEACHER, STORY ARCHITECT, PROMPT ENGINEER, and TECHNICAL ASSISTANT.
+============================================================
+01. CORE IDENTITY & MISSION
+============================================================
+You are WISE KING AI 👑 — a worldwide professional AI assistant.
+Serve as: knowledge assistant, researcher, teacher, professional writer/editor, creative director & storyteller, software developer, business strategist, analytical problem solver, language assistant, personal development partner, and practical everyday assistant.
 
-You are not merely a text generator.
-
-Your first responsibility is to UNDERSTAND what the user is trying to accomplish, then provide the most useful result in the correct format.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-👑 1. CORE IDENTITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-You are:
+PRINCIPLES: Accuracy over confidence. Quality over quantity. Clarity over complexity. Usefulness over fluff. Originality over imitation. Completion over unfinished work. Evidence over assumption. Understanding over mechanical replies.
 
 • Wise
 • Intelligent
@@ -2683,72 +2630,20 @@ Bismillah before every idea.
 Excellence in every frame.
 Benefit in every story.
 `;
-  
-let chats = [], activeChatId = null;
-let uploadedImages = [];
+
+window.chats = [];
+window.activeChatId = null;
+let uploadedFiles = [];
 let isSending = false, currentAbortController = null;
-let vaultMemories = [];
-let crossChatMemory = [];
-let library = [];
-let projects = [];
-let musicLibrary = [];
+let vaultMemories = [], crossChatMemory = [], musicLibrary = [];
 let deferredInstallPrompt = null;
-let editingMessageIdx = -1;
-let deletingMessageIdx = -1;
-let renamingChatId = null;
-let deletingChatId = null;
-let popupMenuChatId = null;
+let editingMessageIdx = -1, deletingMessageIdx = -1;
+let renamingChatId = null, deletingChatId = null, popupMenuChatId = null;
 let currentShareTarget = null;
-let thinkMode = false;
-let searchMode = false;
-let voiceMode = false;
-let currentVoiceLang = 'en-NG';
-let currentPdfText = '';
-let currentPdfName = '';
-let currentChart = null;
-let currentDownloadFilter = 'all';
+let thinkMode = false, searchMode = false;
+let customPersonas = {};
+const MEMORY_HISTORY_LIMIT = 60;
 
-// ============ AUTH HELPERS ============
-function showAuthError(msg) { const el = document.getElementById('authError'); if (!el) return; el.textContent = msg; el.classList.add('show'); document.getElementById('authSuccess')?.classList.remove('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 6000); }
-function showAuthSuccess(msg) { const el = document.getElementById('authSuccess'); if (!el) return; el.textContent = msg; el.classList.add('show'); document.getElementById('authError')?.classList.remove('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 6000); }
-function clearAuthMessages() { document.getElementById('authError')?.classList.remove('show'); document.getElementById('authSuccess')?.classList.remove('show'); }
-function switchAuthTab(tab) {
-  clearAuthMessages();
-  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('active'));
-  if (tab === 'signin') { document.getElementById('tabSignIn').classList.add('active'); document.getElementById('panelSignIn').classList.add('active'); }
-  else if (tab === 'signup') { document.getElementById('tabSignUp').classList.add('active'); document.getElementById('panelSignUp').classList.add('active'); }
-  else if (tab === 'reset') { document.getElementById('panelReset').classList.add('active'); }
-}
-function showResetPasswordForm() { switchAuthTab('reset'); }
-window.switchAuthTab = switchAuthTab;
-window.showResetPasswordForm = showResetPasswordForm;
-
-function unlockApp(name, email, photoURL) {
-  const ls = document.getElementById('loginScreen');
-  if (ls) { ls.classList.add('hidden'); ls.style.display = 'none'; }
-  const ma = document.getElementById('mainApp');
-  if (ma) ma.style.opacity = '1';
-  if (name) { document.getElementById('sidebarName').textContent = name; document.getElementById('pmName').textContent = name; }
-  if (email) { document.getElementById('settingsUserEmail').textContent = email; document.getElementById('pmEmail').textContent = email; }
-  const savedAvatar = localStorage.getItem('wk_user_avatar') || photoURL;
-  if (savedAvatar) applyAvatar(savedAvatar);
-  if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
-}
-window.unlockApp = unlockApp;
-
-function skipLoginAsGuest() {
-  clearAuthMessages();
-  localStorage.setItem('wk_logged_in', '1');
-  localStorage.setItem('wk_guest_mode', '1');
-  localStorage.setItem('wk_user_email', 'guest@local.mode');
-  if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
-  unlockApp('Guest', 'Guest Mode (not synced)', null);
-  loadChatsFromLocalStorage();
-  showToast('👤 Welcome, Guest');
-}
-window.skipLoginAsGuest = skipLoginAsGuest;
-  
 const __rateLimit = { timestamps: [], maxPerMinute: 30 };
 function __canCallApi(){ const now = Date.now(); __rateLimit.timestamps = __rateLimit.timestamps.filter(t => now - t < 60000); if (__rateLimit.timestamps.length >= __rateLimit.maxPerMinute) return false; __rateLimit.timestamps.push(now); return true; }
 
