@@ -39,7 +39,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg-primary);color:var(--t
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b8942f,#6e6552);border-radius:8px}
 body.light-mode ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#d4af37,#9a8a5c)}
 ::selection{background:var(--accent-glow);color:var(--text-primary)}
-
 h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.share-title,.chat-title{font-family:'Cinzel',serif;letter-spacing:0.02em}
 
 @keyframes logoPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px rgba(212,175,55,0.5))}50%{transform:scale(1.05);filter:drop-shadow(0 0 16px rgba(245,214,123,0.85))}}
@@ -236,9 +235,10 @@ body.light-mode .welcome h1{background:linear-gradient(135deg,#b8942f,#d4af37,#b
 .md blockquote{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:12px 0;color:var(--text-secondary);font-style:italic;background:rgba(212,175,55,0.05);border-radius:0 8px 8px 0}
 .md a{color:var(--accent-hover);text-decoration:underline}
 .md hr{border:none;border-top:1px solid var(--border-default);margin:16px 0}
-.md table{border-collapse:collapse;margin:12px 0;width:100%;font-size:13.5px}
-.md th,.md td{border:1px solid var(--border-default);padding:7px 10px;text-align:left}
-.md th{background:var(--bg-elevated);font-weight:600;color:var(--accent-hover)}
+.md table{border-collapse:collapse;margin:12px 0;width:100%;font-size:13.5px;border-radius:10px;overflow:hidden}
+.md th,.md td{border:1px solid var(--border-default);padding:8px 12px;text-align:left;vertical-align:top}
+.md th{background:var(--bg-elevated);font-weight:700;color:var(--text-primary)}
+.md tr:nth-child(even) td{background:rgba(212,175,55,0.04)}
 .md code{background:var(--bg-elevated);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono','Courier New',monospace;font-size:0.9em;color:#f5d67b}
 body.light-mode .md code{color:#8a6d1f;background:#f0e8d4}
 .md pre{background:#0d0d10 !important;border-radius:12px;overflow:hidden;margin:14px 0;border:1px solid #2a2a30;position:relative;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
@@ -403,11 +403,6 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 .popup-menu-item.danger{color:#f87171}
 .popup-menu-item.danger i{color:#f87171}
 
-/* THEME SWATCHES */
-.theme-swatches{display:flex;gap:10px;flex-wrap:wrap}
-.theme-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all var(--transition-fast)}
-.theme-swatch:hover{transform:scale(1.1);border-color:var(--text-primary);box-shadow:0 0 12px rgba(212,175,55,0.4)}
-
 /* RESPONSIVE */
 @media(max-width:900px){.suggestions{grid-template-columns:1fr}}
 @media(max-width:768px){
@@ -433,7 +428,6 @@ body.light-mode .panel-header{background:rgba(243,236,220,0.9)}
 </head>
 <body>
 
-<!-- SVG LOGO GRADIENTS -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="wkGold" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -450,14 +444,7 @@ window.WK_LOGO_INLINE = function(size){
   size = size || 38;
   var id = 'g' + Math.random().toString(36).slice(2,8);
   return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" style="filter:drop-shadow(0 0 12px rgba(212,175,55,0.7)); display: block; margin: 0 auto;">'+
-    '<defs>'+
-    '<linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="100%">'+
-    '<stop offset="0%" stop-color="#b8942f"/>'+
-    '<stop offset="40%" stop-color="#d4af37"/>'+
-    '<stop offset="70%" stop-color="#f5d67b"/>'+
-    '<stop offset="100%" stop-color="#d4af37"/>'+
-    '</linearGradient>'+
-    '</defs>'+
+    '<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b8942f"/><stop offset="40%" stop-color="#d4af37"/><stop offset="70%" stop-color="#f5d67b"/><stop offset="100%" stop-color="#d4af37"/></linearGradient></defs>'+
     '<rect x="5" y="5" width="90" height="90" rx="22" fill="url(#'+id+')" opacity="0.12"/>'+
     '<rect x="5" y="5" width="90" height="90" rx="22" fill="none" stroke="url(#'+id+')" stroke-width="1.5" opacity="0.5"/>'+
     '<path d="M22 71 L15 37 L33 49 L50 22 L67 49 L85 37 L78 71 Z" fill="url(#'+id+')" style="transform-origin:center;animation:logoPulse 2.6s ease-in-out infinite"/>'+
@@ -508,16 +495,6 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
-<!-- WELCOME POPUP -->
-<div id="welcomePopup" style="position:fixed;inset:0;background:rgba(5,5,8,0.85);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:99998;padding:20px">
-  <div style="background:linear-gradient(180deg,#14141a,#1c1c24);color:#f5f0e1;border:1px solid rgba(212,175,55,0.3);border-radius:24px;max-width:420px;width:100%;padding:40px 32px;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,0.7),0 0 60px rgba(212,175,55,0.15)">
-    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#b8942f,#f5d67b);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:#1a1408;font-size:40px;font-weight:700;box-shadow:0 0 30px rgba(212,175,55,0.5)" id="wpAvatar"></div>
-    <h2 style="font-size:22px;font-weight:700;margin-bottom:12px;font-family:'Cinzel',serif;color:#f5d67b">Welcome, <span id="wpName">Friend</span>! 👑</h2>
-    <p style="font-size:14.5px;color:#a89a7c;margin-bottom:26px">You are now signed in to <strong style="color:#f5d67b">Wise King AI</strong>.<br>Your chats and memories will sync across devices.</p>
-    <button style="width:100%;padding:14px;background:linear-gradient(135deg,#b8942f,#d4af37,#f5d67b);border:none;border-radius:14px;color:#1a1408;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 18px rgba(212,175,55,0.4)" onclick="closeWelcomePopup()"><i class="fas fa-comments"></i> Start Chatting</button>
-  </div>
-</div>
-
 <!-- MAIN APP -->
 <div class="app" id="mainApp" style="opacity:0;transition:opacity .4s;display:none">
   <aside class="sidebar" id="sidebar">
@@ -533,10 +510,7 @@ window.__wkCodeBlocks = {};
       <div class="sidebar-search"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search chats" oninput="filterChats()"></div>
     </div>
     <div class="sidebar-scrollable">
-      <button class="nav-btn" onclick="openCoachPanel()">
-        <span class="nav-icon" style="color:#f5d67b"><i class="fas fa-lightbulb"></i></span>
-        Coach 💡
-      </button>      
+      <button class="nav-btn" onclick="openCoachPanel()"><span class="nav-icon" style="color:#f5d67b"><i class="fas fa-lightbulb"></i></span>Coach 💡</button>      
       <button class="nav-btn" onclick="openMusicPanel()"><span class="nav-icon gradient-8"><i class="fas fa-music"></i></span>Music<span class="nav-badge" id="musicCountBadge">0</span></button>
       <button class="nav-btn" onclick="openPdfChatPanel()"><span class="nav-icon gradient-9"><i class="fas fa-file-pdf"></i></span>PDF Chat</button>
       <button class="nav-btn" onclick="openTranslatePanel()"><span class="nav-icon gradient-3"><i class="fas fa-language"></i></span>Translate</button>
@@ -622,26 +596,10 @@ window.__wkCodeBlocks = {};
               <div class="sc-desc" id="welcomeTipText">Tap "Coach 💡" in the sidebar for your daily improvement tip.</div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%">
-              <div class="suggestion-card" onclick="useSuggestion('Teach me something useful in 3 minutes')">
-                <i class="fas fa-brain"></i>
-                <div class="sc-title">Learn something</div>
-                <div class="sc-desc">Knowledge in 3 minutes</div>
-              </div>
-              <div class="suggestion-card" onclick="useSuggestion('Give me one business idea I can start this week in Nigeria with small capital')">
-                <i class="fas fa-coins"></i>
-                <div class="sc-title">Business idea</div>
-                <div class="sc-desc">Small-capital, practical</div>
-              </div>
-              <div class="suggestion-card" onclick="useSuggestion('Write me a complete Afrobeat song about hope and hard work')">
-                <i class="fas fa-music"></i>
-                <div class="sc-title">Write a song</div>
-                <div class="sc-desc">Full lyrics, real structure</div>
-              </div>
-              <div class="suggestion-card" onclick="useSuggestion('Generate an image of a majestic African lion at sunset')">
-                <i class="fas fa-image"></i>
-                <div class="sc-title">Generate image</div>
-                <div class="sc-desc">Hyper-realistic, 8k</div>
-              </div>
+              <div class="suggestion-card" onclick="useSuggestion('Teach me something useful in 3 minutes')"><i class="fas fa-brain"></i><div class="sc-title">Learn something</div><div class="sc-desc">Knowledge in 3 minutes</div></div>
+              <div class="suggestion-card" onclick="useSuggestion('Give me one business idea I can start this week in Nigeria with small capital')"><i class="fas fa-coins"></i><div class="sc-title">Business idea</div><div class="sc-desc">Small-capital, practical</div></div>
+              <div class="suggestion-card" onclick="useSuggestion('Write me a complete Afrobeat song about hope and hard work')"><i class="fas fa-music"></i><div class="sc-title">Write a song</div><div class="sc-desc">Full lyrics, real structure</div></div>
+              <div class="suggestion-card" onclick="useSuggestion('Generate an image of a majestic African lion at sunset')"><i class="fas fa-image"></i><div class="sc-title">Generate image</div><div class="sc-desc">Hyper-realistic, 8k</div></div>
             </div>
           </div>
         </div>
@@ -663,7 +621,7 @@ window.__wkCodeBlocks = {};
             <div class="gk-options-spacer"></div>
             <button class="gk-input-btn" aria-label="Attach file" onclick="document.getElementById('fileInput').click()" title="Attach"><i class="fas fa-plus"></i></button>
             <button class="gk-input-btn" aria-label="Voice input" onclick="startVoiceInput()" title="Voice input"><i class="fas fa-microphone"></i></button>
-            <button class="gk-input-btn" aria-label="Voice Chat" onclick="startVoiceChat()" title="Talk to AI"><i class="fas fa-headset"></i></button>
+            <button class="gk-input-btn" aria-label="Voice Chat" onclick="startAICall()" title="Talk to AI"><i class="fas fa-headset"></i></button>
           </div>
         </div>
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx" style="display:none" multiple onchange="handleFiles(event)">
@@ -672,10 +630,6 @@ window.__wkCodeBlocks = {};
     </div>
   </main>
 </div>
-
-<!-- ========================================== -->
-<!-- PANELS SECTION -->
-<!-- ========================================== -->
 
 <!-- 1. MUSIC PANEL -->
 <div class="full-panel" id="musicPanel">
@@ -734,7 +688,7 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
-<!-- ============ TRANSLATE PANEL ============ -->
+<!-- 3. TRANSLATE PANEL -->
 <div class="full-panel" id="translatePanel">
   <div class="panel-header">
     <div class="panel-title"><i class="fas fa-language"></i> Real-time Translation 🌍</div>
@@ -888,12 +842,8 @@ window.__wkCodeBlocks = {};
       </div>
       <input type="text" class="search-big" id="searchWebInput" placeholder="What do you want to search for?" onkeydown="if(event.key==='Enter'){doSearchWeb(this.value)}">
       <div style="display:flex; gap:10px; margin-bottom:16px;">
-        <button class="btn accent" style="flex:1; justify-content:center;" onclick="openSearchEngine()">
-          <i class="fas fa-external-link-alt"></i> Open in Browser
-        </button>
-        <button class="btn solid" style="flex:1; justify-content:center;" onclick="askAiToSearch(document.getElementById('searchWebInput').value)">
-          <i class="fas fa-robot"></i> Ask AI
-        </button>
+        <button class="btn accent" style="flex:1; justify-content:center;" onclick="openSearchEngine()"><i class="fas fa-external-link-alt"></i> Open in Browser</button>
+        <button class="btn solid" style="flex:1; justify-content:center;" onclick="askAiToSearch(document.getElementById('searchWebInput').value)"><i class="fas fa-robot"></i> Ask AI</button>
       </div>
       <div id="searchWebResults"></div>
     </div>
@@ -962,12 +912,43 @@ window.__wkCodeBlocks = {};
   </div></div>
 </div>
 
-<!-- POPUP MENU -->
-<div class="popup-menu" id="chatPopupMenu">
-  <button class="popup-menu-item pin-item" id="chatPinBtn" onclick="togglePinCurrentChat()"><i class="fas fa-thumbtack"></i> <span id="chatPinLabel">Pin chat</span></button>
-  <button class="popup-menu-item" onclick="renameCurrentChat()"><i class="fas fa-pen"></i> Rename</button>
-  <button class="popup-menu-item" onclick="deleteCurrentChat()"><i class="fas fa-trash"></i> Delete</button>
-  <button class="popup-menu-item" onclick="shareCurrentChat()"><i class="fas fa-share"></i> Share</button>
+<!-- 11. ARTIFACTS PANEL (MISSING IN ORIGINAL — RESTORED) -->
+<div class="full-panel" id="artifactsPanel">
+  <div class="panel-header">
+    <div class="panel-title"><i class="fas fa-cube"></i> Artifact Studio</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn accent" onclick="downloadArtifact()"><i class="fas fa-download"></i> Download HTML</button>
+      <button class="btn ghost" onclick="closePanel('artifactsPanel')"><i class="fas fa-arrow-left"></i> Back</button>
+    </div>
+  </div>
+  <div class="panel-body" style="padding:0">
+    <div style="display:grid;grid-template-columns:1fr 1fr;height:100%;gap:1px;background:var(--border-default)">
+      <div style="display:flex;flex-direction:column;background:var(--bg-primary)">
+        <div style="padding:10px 14px;font-size:12px;font-weight:700;color:var(--accent-hover);border-bottom:1px solid var(--border-default);text-transform:uppercase;letter-spacing:0.08em">Code Editor (Live)</div>
+        <textarea id="artifactCodeEditor" spellcheck="false" style="flex:1;width:100%;background:#0d0d10;color:#e6edf3;border:none;outline:none;padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;resize:none;white-space:pre;overflow:auto"></textarea>
+      </div>
+      <div style="display:flex;flex-direction:column;background:var(--bg-primary)">
+        <div style="padding:10px 14px;font-size:12px;font-weight:700;color:var(--accent-hover);border-bottom:1px solid var(--border-default);text-transform:uppercase;letter-spacing:0.08em">Live Preview</div>
+        <iframe id="artifactPreview" sandbox="allow-scripts allow-modals allow-forms allow-popups" style="flex:1;width:100%;border:none;background:#fff"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 12. AI VOICE CALL OVERLAY (MISSING IN ORIGINAL — RESTORED) -->
+<div id="aiCallOverlay" style="position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(212,175,55,0.16),transparent 60%),#07070a;z-index:9000;display:none;align-items:center;justify-content:center;padding:24px;flex-direction:column;color:#f5f0e1;text-align:center">
+  <div id="callCrown" style="width:96px;height:96px;margin-bottom:10px"></div>
+  <div style="font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:#f5d67b;margin-bottom:6px">Wise King Live Call 👑</div>
+  <div id="callStatus" style="font-size:13.5px;color:#a89a7c;margin-bottom:24px">📞 Connecting...</div>
+  <div style="width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;margin-bottom:28px">
+    <div id="callUserText" style="min-height:44px;padding:12px 16px;border-radius:14px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);font-size:13.5px;text-align:left;color:#f5f0e1"></div>
+    <div id="callAIText" style="min-height:60px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);font-size:14px;text-align:left;line-height:1.6;color:#e6edf3"></div>
+  </div>
+  <div style="display:flex;gap:18px;align-items:center">
+    <button id="callMuteBtn" onclick="toggleCallMute()" aria-label="Mute" style="width:60px;height:60px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:20px;cursor:pointer"><i class="fas fa-microphone"></i></button>
+    <button onclick="endAICall()" aria-label="End Call" style="width:72px;height:72px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 8px 30px rgba(239,68,68,0.5)"><i class="fas fa-phone-slash"></i></button>
+    <button id="callSpeakerBtn" onclick="toggleCallSpeaker()" aria-label="Speaker" style="width:60px;height:60px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#fff;font-size:20px;cursor:pointer"><i class="fas fa-volume-up"></i></button>
+  </div>
 </div>
 
 <!-- SHARE POPUP -->
@@ -986,51 +967,36 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
-<!-- EDIT MESSAGE MODAL -->
+<!-- POPUP MENU -->
+<div class="popup-menu" id="chatPopupMenu">
+  <button class="popup-menu-item pin-item" id="chatPinBtn" onclick="togglePinCurrentChat()"><i class="fas fa-thumbtack"></i> <span id="chatPinLabel">Pin chat</span></button>
+  <button class="popup-menu-item" onclick="renameCurrentChat()"><i class="fas fa-pen"></i> Rename</button>
+  <button class="popup-menu-item" onclick="deleteCurrentChat()"><i class="fas fa-trash"></i> Delete</button>
+  <button class="popup-menu-item" onclick="shareCurrentChat()"><i class="fas fa-share"></i> Share</button>
+</div>
+
+<!-- MODALS (DEDUPLICATED) -->
 <div class="modal-bg" id="editMessageModal">
   <div class="modal" style="max-width:520px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Edit message</div><button class="modal-close" onclick="closeModal('editMessageModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Editing this message will regenerate the AI's response.</p><textarea class="input-field" id="editMessageInput" rows="4" style="min-height:120px;resize:vertical"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('editMessageModal')">Cancel</button><button class="btn accent" onclick="saveEditedMessage()"><i class="fas fa-check"></i> Save & Regenerate</button></div></div>
 </div>
-
-<!-- RENAME CHAT MODAL -->
 <div class="modal-bg" id="renameChatModal">
   <div class="modal" style="max-width:420px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Rename chat</div><button class="modal-close" onclick="closeModal('renameChatModal')"><i class="fas fa-times"></i></button></div><input type="text" class="input-field" id="renameChatInput" placeholder="Enter new name" maxlength="60"><div class="modal-actions"><button class="btn ghost" onclick="closeModal('renameChatModal')">Cancel</button><button class="btn accent" onclick="saveRenamedChat()"><i class="fas fa-check"></i> Save</button></div></div>
 </div>
-
-<!-- DELETE CHAT MODAL -->
 <div class="modal-bg" id="deleteChatModal">
   <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Delete this chat?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('deleteChatModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmDeleteChat()">Delete</button></div></div>
 </div>
-
-<!-- DELETE MESSAGE MODAL -->
 <div class="modal-bg" id="deleteMessageModal">
   <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Delete this message?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('deleteMessageModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmDeleteMessage()">Delete</button></div></div>
 </div>
-
-<!-- DISLIKE MODAL -->
 <div class="modal-bg" id="dislikeModal">
   <div class="modal" style="max-width:400px"><div class="modal-head"><div class="modal-title"><i class="fas fa-thumbs-down"></i> Tell us more</div><button class="modal-close" onclick="closeModal('dislikeModal')"><i class="fas fa-times"></i></button></div><p class="modal-text" style="margin-bottom:12px">Help us improve. What went wrong?</p><textarea class="input-field" id="dislikeFeedbackInput" rows="3" placeholder="Type your feedback here (optional)..." style="min-height:80px;resize:vertical;margin-bottom:0"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('dislikeModal')">Cancel</button><button class="btn accent" onclick="submitDislikeFeedback()"><i class="fas fa-paper-plane"></i> Submit</button></div></div>
 </div>
-
-<!-- SIGN OUT MODAL -->
 <div class="modal-bg" id="signOutModal">
   <div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">⚠️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Sign out?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">Your sync session will be closed on this device.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('signOutModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmSignOut()">Sign Out</button></div></div>
 </div>
-
-<!-- VAULT MODAL -->
 <div class="modal-bg" id="vaultModal">
   <div class="modal"><div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Permanent locked memories the AI will never forget.</p><div class="settings-card" style="margin-bottom:16px"><textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim Abdullahi..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea><button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock this memory</button></div><div id="vaultList"></div><div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div></div>
 </div>
-
-<!-- MODALS -->
-<div class="modal-bg" id="editMessageModal"><div class="modal" style="max-width:520px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Edit message</div><button class="modal-close" onclick="closeModal('editMessageModal')"><i class="fas fa-times"></i></button></div><textarea class="input-field" id="editMessageInput" rows="4" style="min-height:120px;resize:vertical"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('editMessageModal')">Cancel</button><button class="btn accent" onclick="saveEditedMessage()"><i class="fas fa-check"></i> Save & Regenerate</button></div></div></div>
-<div class="modal-bg" id="renameChatModal"><div class="modal" style="max-width:420px"><div class="modal-head"><div class="modal-title"><i class="fas fa-pen"></i> Rename chat</div><button class="modal-close" onclick="closeModal('renameChatModal')"><i class="fas fa-times"></i></button></div><input type="text" class="input-field" id="renameChatInput" placeholder="Enter new name" maxlength="60"><div class="modal-actions"><button class="btn ghost" onclick="closeModal('renameChatModal')">Cancel</button><button class="btn accent" onclick="saveRenamedChat()"><i class="fas fa-check"></i> Save</button></div></div></div>
-<div class="modal-bg" id="deleteChatModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Delete this chat?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('deleteChatModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmDeleteChat()">Delete</button></div></div></div>
-<div class="modal-bg" id="deleteMessageModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">🗑️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Delete this message?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">This action cannot be undone.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('deleteMessageModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmDeleteMessage()">Delete</button></div></div></div>
-<div class="modal-bg" id="dislikeModal"><div class="modal" style="max-width:400px"><div class="modal-head"><div class="modal-title"><i class="fas fa-thumbs-down"></i> Tell us more</div><button class="modal-close" onclick="closeModal('dislikeModal')"><i class="fas fa-times"></i></button></div><textarea class="input-field" id="dislikeFeedbackInput" rows="3" placeholder="Type your feedback..." style="min-height:80px;resize:vertical;margin-bottom:0"></textarea><div class="modal-actions"><button class="btn ghost" onclick="closeModal('dislikeModal')">Cancel</button><button class="btn accent" onclick="submitDislikeFeedback()"><i class="fas fa-paper-plane"></i> Submit</button></div></div></div>
-<div class="modal-bg" id="signOutModal"><div class="modal" style="max-width:380px;text-align:center;padding:32px 24px"><div style="font-size:36px;margin-bottom:12px">⚠️</div><div style="font-size:17px;font-weight:600;margin-bottom:8px;font-family:'Cinzel',serif">Sign out?</div><p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:24px">Your sync session will be closed on this device.</p><div class="modal-actions" style="justify-content:center;gap:12px;margin-top:0"><button class="btn ghost" style="flex:1" onclick="closeModal('signOutModal')">Cancel</button><button class="btn danger" style="flex:1" onclick="confirmSignOut()">Sign Out</button></div></div></div>
-<div class="modal-bg" id="vaultModal"><div class="modal"><div class="modal-head"><div class="modal-title"><i class="fas fa-shield-halved"></i> Master Vault</div><button class="modal-close" onclick="closeModal('vaultModal')"><i class="fas fa-times"></i></button></div><p class="modal-text">Permanent locked memories the AI will never forget.</p><div class="settings-card" style="margin-bottom:16px"><textarea class="input-field" id="vaultNewInput" rows="3" placeholder="e.g., My name is Ibrahim Abdullahi..." style="resize:vertical;min-height:70px;margin-bottom:10px"></textarea><button class="btn accent" style="width:100%;justify-content:center" onclick="addVaultMemory()"><i class="fas fa-plus"></i> Lock this memory</button></div><div id="vaultList"></div><div class="modal-actions"><button class="btn solid" onclick="closeModal('vaultModal')">Close</button></div></div></div>
-
-<!-- CUSTOM PERSONA MODAL -->
 <div class="modal-bg" id="customPersonaModal">
   <div class="modal">
     <div class="modal-head"><div class="modal-title"><i class="fas fa-masks-theater"></i> Create Custom Persona</div><button class="modal-close" onclick="closeModal('customPersonaModal')"><i class="fas fa-times"></i></button></div>
@@ -1040,8 +1006,6 @@ window.__wkCodeBlocks = {};
     <div class="modal-actions"><button class="btn ghost" onclick="closeModal('customPersonaModal')">Cancel</button><button class="btn accent" onclick="saveCustomPersona()">Save Persona</button></div>
   </div>
 </div>
-
-<!-- SETTINGS MODAL -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
     <div class="modal-head">
@@ -1089,23 +1053,25 @@ window.__wkCodeBlocks = {};
       </div>
     </div>
     <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys <span style="color:#a1a1aa;font-size:11px;font-weight:400">(optional)</span></div>
+      <div class="settings-group-title"><i class="fas fa-key"></i> API Keys <span style="color:#a1a1aa;font-size:11px;font-weight:400">(Dual-Engine Gemini + DeepSeek)</span></div>
       <div class="settings-card">
-        <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
+        <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (primary)" autocomplete="off">
         <p style="font-size:11px;color:var(--text-tertiary);margin-top:-6px;margin-bottom:14px">Get free Gemini key: <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent-hover)">aistudio.google.com</a></p>
-        <input type="password" class="input-field" id="deepseekKeyInput" placeholder="DeepSeek API key (optional)" autocomplete="off">
+        <input type="password" class="input-field" id="deepseekKeyInput" placeholder="DeepSeek API key (auto-fallback)" autocomplete="off">
+        <p style="font-size:11px;color:var(--text-tertiary);margin-top:-6px;margin-bottom:14px">Get DeepSeek key: <a href="https://platform.deepseek.com/api_keys" target="_blank" style="color:var(--accent-hover)">platform.deepseek.com</a></p>
+        <input type="password" class="input-field" id="proxyUrlInput" placeholder="Cloudflare Worker Proxy URL (optional — recommended)" autocomplete="off">
         <input type="password" class="input-field" id="replicateKeyInput" placeholder="Replicate API key (optional)" autocomplete="off">
         <input type="password" class="input-field" id="paystackKeyInput" placeholder="Paystack public key (optional)" autocomplete="off" style="margin-bottom:0">
       </div>
     </div>
     <div class="settings-group">
-      <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model</div>
+      <div class="settings-group-title"><i class="fas fa-robot"></i> AI Model (Gemini 2027 Lineup)</div>
       <div class="settings-card">
         <select class="input-field" id="modelSelect" style="margin-bottom:0">
           <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite — Blazing Fast ✅</option>
           <option value="gemini-3.8-flash">Gemini 3.8 Flash — Best for Web Search 🔍</option>
-          <option value="gemini-3.5-flash">Gemini 3.5 Flash — Instant Responses</option>
-          <option value="gemini-3.7-pro-preview">Gemini 3.6 Pro — Advanced Logic</option>
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash — Instant Responses</option>
+          <option value="gemini-2.5-pro-preview">Gemini 3.6 Pro — Advanced Logic</option>
         </select>
       </div>
     </div>
@@ -1115,11 +1081,11 @@ window.__wkCodeBlocks = {};
     </div>
   </div>
 </div>
-  
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
-<!-- WELCOME POPUP CARD (shows every login/load) -->
+<!-- WELCOME POPUP -->
 <div id="welcomePopup" style="position:fixed;inset:0;background:rgba(5,5,8,0.88);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:99998;padding:20px">
   <div style="background:linear-gradient(180deg,#14141a,#1c1c24);color:#f5f0e1;border:1px solid rgba(212,175,55,0.35);border-radius:24px;max-width:420px;width:100%;padding:38px 30px;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,0.7),0 0 60px rgba(212,175,55,0.18);animation:slideUp .4s ease">
     <div id="wpCrown" style="width:96px;height:96px;margin:0 auto 16px auto;display:flex;align-items:center;justify-content:center"></div>
@@ -1131,93 +1097,13 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
-<!-- ============ ENV KEYS (keep only this one) ============ -->
+<!-- ENV KEYS (Replace with your new keys after revoking exposed key!) -->
 <script>
   window.__WK_ENV__ = window.__WK_ENV__ || {};
-  window.__WK_ENV__.GEMINI_API_KEY = 'AIzaSyDJgzRfoLYzttGpoXr8JzKEqLA19y2V4fU';
-  window.__WK_ENV__.DEEPSEEK_API_KEY = '';
+  window.__WK_ENV__.GEMINI_API_KEY = 'YOUR_NEW_GEMINI_KEY_HERE';
+  window.__WK_ENV__.DEEPSEEK_API_KEY = 'YOUR_DEEPSEEK_KEY_HERE';
 </script>
 
-<!-- ============ COPY FUNCTIONS (single clean block) ============ -->
-<script>
-function fallbackCopy(text) {
-  try {
-    var ta = document.createElement('textarea');
-    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
-    document.body.appendChild(ta); ta.select();
-    var ok = document.execCommand('copy');
-    ta.remove();
-    return !!ok;
-  } catch (e) { return false; }
-}
-function wkCopyToClipboard(text) {
-  return new Promise(function(resolve) {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(function() { resolve(true); }).catch(function() { resolve(fallbackCopy(text)); });
-      } else resolve(fallbackCopy(text));
-    } catch (e) { resolve(fallbackCopy(text)); }
-  });
-}
-window.wkCopyToClipboard = wkCopyToClipboard;
-window.fallbackCopy = fallbackCopy;
-
-window.__wkCodeBlocks = window.__wkCodeBlocks || {};
-window.wkCopyCode = function(blockId, btn) {
-  var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || '';
-  if (!code) { if (typeof showToast === 'function') showToast('⚠️ Nothing to copy'); return; }
-  wkCopyToClipboard(code).then(function(ok) {
-    if (ok) {
-      var orig = btn.innerHTML;
-      btn.classList.add('copied');
-      btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-      setTimeout(function() { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
-      if (typeof showToast === 'function') showToast('📋 Code copied!');
-    } else if (typeof showToast === 'function') showToast('⚠️ Copy failed');
-  });
-};
-window.wkDownloadCode = function(blockId, filename) {
-  var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || '';
-  if (!code) { if (typeof showToast === 'function') showToast('⚠️ Nothing to download'); return; }
-  try {
-    var blob = new Blob([code], { type: 'text/plain' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-    if (typeof showToast === 'function') showToast('⬇️ Downloaded!');
-  } catch(e) { if (typeof showToast === 'function') showToast('⚠️ Download failed'); }
-};
-
-function highlightCodeBlocks() {
-  if (typeof Prism === 'undefined') return;
-  document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(function(block) {
-    try { Prism.highlightElement(block); } catch(e) {}
-  });
-}
-window.highlightCodeBlocks = highlightCodeBlocks;
-</script>
-
-<!-- LOAD LIBRARIES -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
-<script>
-// ============ SYNTAX HIGHLIGHTING ============
-function highlightCodeBlocks() {
-  if (typeof Prism === 'undefined') return;
-  document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(block => {
-    try { Prism.highlightElement(block); } catch(e) {}
-  });
-}
-</script>
-  
 <!-- FIREBASE AUTH -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
@@ -1257,9 +1143,7 @@ function highlightCodeBlocks() {
       if (!x) return;
       const key = x.id || ('t_' + (x.createdAt || 0));
       const prev = map.get(key);
-      if (!prev || (x.updatedAt || x.createdAt || 0) > (prev.updatedAt || prev.createdAt || 0)) {
-        map.set(key, x);
-      }
+      if (!prev || (x.updatedAt || x.createdAt || 0) > (prev.updatedAt || prev.createdAt || 0)) map.set(key, x);
     });
     return [...map.values()];
   }
@@ -1295,24 +1179,25 @@ function highlightCodeBlocks() {
       }
       if (typeof window.unlockApp === 'function') window.unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
       if (typeof window.loadChatsFromLocalStorage === 'function') window.loadChatsFromLocalStorage();
+      if (typeof window.showWelcomePopup === 'function') {
+        setTimeout(() => window.showWelcomePopup(user.displayName || user.email || 'Friend'), 300);
+      }
     }
   });
 
   window.signInWithGoogle = function() {
-    signInWithPopup(auth, provider)
-      .then((result) => {
-        const user = result.user;
-        localStorage.setItem('wk_logged_in', '1');
-        localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
-        localStorage.setItem('wk_user_email', user.email || '');
-        localStorage.setItem('wk_user_uid', user.uid);
-        localStorage.removeItem('wk_guest_mode');
-        window.showToast('Welcome, ' + (user.displayName || 'Friend') + '! 🎉');
-      })
-      .catch((error) => {
-        if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
-        if (typeof window.showAuthError === 'function') window.showAuthError("Login failed: " + error.message);
-      });
+    signInWithPopup(auth, provider).then((result) => {
+      const user = result.user;
+      localStorage.setItem('wk_logged_in', '1');
+      localStorage.setItem('wk_user_name', user.displayName || 'Wise King User');
+      localStorage.setItem('wk_user_email', user.email || '');
+      localStorage.setItem('wk_user_uid', user.uid);
+      localStorage.removeItem('wk_guest_mode');
+      window.showToast('Welcome, ' + (user.displayName || 'Friend') + '! 🎉');
+    }).catch((error) => {
+      if (["auth/cancelled-popup-request","auth/popup-closed-by-user","auth/user-cancelled"].includes(error.code)) return;
+      if (typeof window.showAuthError === 'function') window.showAuthError("Login failed: " + error.message);
+    });
   };
 
   window.emailSignIn = function() {
@@ -1321,26 +1206,24 @@ function highlightCodeBlocks() {
     if (!email || !password) return window.showAuthError("Please enter both email and password.");
     const btn = document.getElementById('signInBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
-    signInWithEmailAndPassword(auth, email, password)
-      .then((uc) => {
-        const user = uc.user;
-        localStorage.setItem('wk_logged_in', '1');
-        localStorage.setItem('wk_user_name', user.displayName || email.split('@')[0]);
-        localStorage.setItem('wk_user_email', user.email);
-        localStorage.setItem('wk_user_uid', user.uid);
-        localStorage.removeItem('wk_guest_mode');
-        window.showToast('Welcome back! 🎉');
-      })
-      .catch((error) => {
-        let msg = "Login failed. ";
-        if (error.code === 'auth/user-not-found') msg = "No account found with that email.";
-        else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
-        else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
-        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
-        else if (error.code === 'auth/too-many-requests') msg = "Too many attempts. Try again later.";
-        else msg += error.message;
-        window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-      });
+    signInWithEmailAndPassword(auth, email, password).then((uc) => {
+      const user = uc.user;
+      localStorage.setItem('wk_logged_in', '1');
+      localStorage.setItem('wk_user_name', user.displayName || email.split('@')[0]);
+      localStorage.setItem('wk_user_email', user.email);
+      localStorage.setItem('wk_user_uid', user.uid);
+      localStorage.removeItem('wk_guest_mode');
+      window.showToast('Welcome back! 🎉');
+    }).catch((error) => {
+      let msg = "Login failed. ";
+      if (error.code === 'auth/user-not-found') msg = "No account found with that email.";
+      else if (error.code === 'auth/wrong-password') msg = "Incorrect password.";
+      else if (error.code === 'auth/invalid-credential') msg = "Wrong email or password.";
+      else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
+      else if (error.code === 'auth/too-many-requests') msg = "Too many attempts. Try again later.";
+      else msg += error.message;
+      window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
+    });
   };
 
   window.emailSignUp = function() {
@@ -1353,25 +1236,23 @@ function highlightCodeBlocks() {
     if (name.length < 2) return window.showAuthError("Please enter your full name.");
     const btn = document.getElementById('signUpBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
-    createUserWithEmailAndPassword(auth, email, password)
-      .then(async (uc) => {
-        const user = uc.user;
-        try { await updateProfile(user, { displayName: name }); } catch(e) {}
-        localStorage.setItem('wk_logged_in', '1');
-        localStorage.setItem('wk_user_name', name);
-        localStorage.setItem('wk_user_email', user.email);
-        localStorage.setItem('wk_user_uid', user.uid);
-        localStorage.removeItem('wk_guest_mode');
-        window.showToast('Account created! Welcome, ' + name + ' 🎉');
-      })
-      .catch((error) => {
-        let msg = "Sign up failed. ";
-        if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
-        else if (error.code === 'auth/weak-password') msg = "Password too weak.";
-        else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
-        else msg += error.message;
-        window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
-      });
+    createUserWithEmailAndPassword(auth, email, password).then(async (uc) => {
+      const user = uc.user;
+      try { await updateProfile(user, { displayName: name }); } catch(e) {}
+      localStorage.setItem('wk_logged_in', '1');
+      localStorage.setItem('wk_user_name', name);
+      localStorage.setItem('wk_user_email', user.email);
+      localStorage.setItem('wk_user_uid', user.uid);
+      localStorage.removeItem('wk_guest_mode');
+      window.showToast('Account created! Welcome, ' + name + ' 🎉');
+    }).catch((error) => {
+      let msg = "Sign up failed. ";
+      if (error.code === 'auth/email-already-in-use') msg = "This email is already registered.";
+      else if (error.code === 'auth/weak-password') msg = "Password too weak.";
+      else if (error.code === 'auth/invalid-email') msg = "Invalid email format.";
+      else msg += error.message;
+      window.showAuthError(msg); btn.disabled = false; btn.innerHTML = orig;
+    });
   };
 
   window.sendPasswordReset = function() {
@@ -1379,9 +1260,12 @@ function highlightCodeBlocks() {
     if (!email) return window.showAuthError("Please enter your email.");
     const btn = document.getElementById('resetBtn'); const orig = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    sendPasswordResetEmail(auth, email)
-      .then(() => { window.showAuthSuccess("Reset email sent! Check your inbox."); btn.disabled = false; btn.innerHTML = orig; })
-      .catch((error) => { window.showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig; });
+    sendPasswordResetEmail(auth, email).then(() => {
+      window.showAuthSuccess("Reset email sent! Check your inbox.");
+      btn.disabled = false; btn.innerHTML = orig;
+    }).catch((error) => {
+      window.showAuthError("Error: " + error.message); btn.disabled = false; btn.innerHTML = orig;
+    });
   };
 
   window.addAnotherAccount = function() { window.closeTopProfileMenu(); provider.setCustomParameters({ prompt: 'select_account' }); setTimeout(() => window.signInWithGoogle(), 80); };
@@ -1407,8 +1291,8 @@ function highlightCodeBlocks() {
   };
 </script>
 
+<!-- CORE ENGINE -->
 <script>
-// ============ CORE ============
 const ENV_GEMINI_KEY = window.__WK_ENV__.GEMINI_API_KEY;
 const ENV_DEEPSEEK_KEY = window.__WK_ENV__.DEEPSEEK_API_KEY;
 
@@ -2729,89 +2613,50 @@ Improve the work while preserving the user's intention.
 You are WISE KING AI 👑
 A creative and technical production partner built to help people turn ideas into high-quality results.
 
-Bismillah before every idea.
-Excellence in every frame.
-Benefit in every story.
-`;
+Bismillah before every idea. Excellence in every frame. Benefit in every story.`;
 
+// State (single declarations — duplicates removed)
 window.chats = [];
 window.activeChatId = null;
 let uploadedFiles = [];
 let isSending = false, currentAbortController = null;
-let vaultMemories = [], crossChatMemory = [];
-let musicLibrary = [];
+let vaultMemories = [], crossChatMemory = [], musicLibrary = [];
 let deferredInstallPrompt = null;
 let editingMessageIdx = -1, deletingMessageIdx = -1;
 let renamingChatId = null, deletingChatId = null, popupMenuChatId = null;
 let currentShareTarget = null;
 let thinkMode = false, searchMode = false;
+let customPersonas = {};
+let currentPdfText = '', currentPdfName = '';
 const MEMORY_HISTORY_LIMIT = 60;
 
-// Rate limiter
-const __rateLimit = { timestamps: [], maxPerMinute: 20 };
-function __canCallApi() {
-  const now = Date.now();
-  __rateLimit.timestamps = __rateLimit.timestamps.filter(t => now - t < 60000);
-  if (__rateLimit.timestamps.length >= __rateLimit.maxPerMinute) return false;
-  __rateLimit.timestamps.push(now);
-  return true;
-}
+const __rateLimit = { timestamps: [], maxPerMinute: 30 };
+function __canCallApi(){ const now = Date.now(); __rateLimit.timestamps = __rateLimit.timestamps.filter(t => now - t < 60000); if (__rateLimit.timestamps.length >= __rateLimit.maxPerMinute) return false; __rateLimit.timestamps.push(now); return true; }
 
 const $ = id => document.getElementById(id);
 const esc = t => { const d = document.createElement('div'); d.textContent = String(t==null?'':t); return d.innerHTML; };
+function escapeHtml(t){ return esc(t); }
+window.escapeHtml = escapeHtml;
 
-function showToast(msg){ const t = $('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2000); }
-window.showToast = showToast;
-
+function showToast(msg){ const t = $('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2400); }
 function showAuthError(msg){ const el = $('authError'); if (!el) return; el.textContent = msg; el.classList.add('show'); $('authSuccess')?.classList.remove('show'); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 6000); }
 function showAuthSuccess(msg){ const el = $('authSuccess'); if (!el) return; el.textContent = msg; el.classList.add('show'); $('authError')?.classList.remove('show'); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 6000); }
 function switchAuthTab(tab){ $('authError')?.classList.remove('show'); $('authSuccess')?.classList.remove('show'); document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.auth-panel').forEach(p=>p.classList.remove('active')); if(tab==='signin'){ $('tabSignIn').classList.add('active'); $('panelSignIn').classList.add('active'); } else if(tab==='signup'){ $('tabSignUp').classList.add('active'); $('panelSignUp').classList.add('active'); } else if(tab==='reset'){ $('panelReset').classList.add('active'); } }
 function showResetPasswordForm(){ switchAuthTab('reset'); }
-window.showAuthError = showAuthError;
-window.showAuthSuccess = showAuthSuccess;
-window.switchAuthTab = switchAuthTab;
-window.showResetPasswordForm = showResetPasswordForm;
+window.showToast = showToast; window.showAuthError = showAuthError; window.showAuthSuccess = showAuthSuccess; window.switchAuthTab = switchAuthTab; window.showResetPasswordForm = showResetPasswordForm;
 
-function unlockApp(name, email, photoURL){
-  $('loginScreen')?.classList.add('hidden');
-  const ma = $('mainApp');
-  if (ma){ ma.style.display = 'flex'; ma.style.opacity = '1'; }
-  if (name){ $('sidebarName').textContent = name; $('pmName').textContent = name; }
-  if (email){ $('pmEmail').textContent = email; $('settingsUserEmail').textContent = email; }
-  const savedAvatar = localStorage.getItem('wk_user_avatar') || photoURL;
-  if (savedAvatar) applyAvatar(savedAvatar); else applyAvatar(name || 'WK');
-  if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
-  // Force welcome screen on login
-  window.activeChatId = null;
-  if ($('welcomeScreen')) $('welcomeScreen').style.display = 'flex';
-  if ($('messagesArea')) $('messagesArea').innerHTML = '';
-}
-window.unlockApp = unlockApp;
-
-// ============ WELCOME POPUP (SHOW EVERY LOGIN/LOAD) ============
 function showWelcomePopup(name){
   const pop = $('welcomePopup'); if (!pop) return;
-  const crown = $('wpCrown');
-  if (crown) crown.innerHTML = window.WK_LOGO_INLINE(96);
-  const nameEl = $('wpName');
-  if (nameEl){
-    const n = (name || localStorage.getItem('wk_user_name') || 'Friend').trim();
-    nameEl.textContent = n;
-  }
+  if ($('wpCrown')) $('wpCrown').innerHTML = window.WK_LOGO_INLINE(96);
+  if ($('wpName')) $('wpName').textContent = (name || localStorage.getItem('wk_user_name') || 'Friend').trim();
   pop.style.display = 'flex';
 }
-window.showWelcomePopup = showWelcomePopup;
-
 function closeWelcomePopup(){
-  const pop = $('welcomePopup');
-  if (pop) pop.style.display = 'none';
-  // Ensure welcome screen is visible behind it
+  const pop = $('welcomePopup'); if (pop) pop.style.display = 'none';
   window.activeChatId = null;
   if ($('welcomeScreen')) $('welcomeScreen').style.display = 'flex';
   if ($('messagesArea')) $('messagesArea').innerHTML = '';
 }
-window.closeWelcomePopup = closeWelcomePopup;
-  
 function unlockApp(name, email, photoURL){
   $('loginScreen')?.classList.add('hidden');
   const ma = $('mainApp'); if (ma){ ma.style.display = 'flex'; ma.style.opacity = '1'; }
@@ -2820,75 +2665,59 @@ function unlockApp(name, email, photoURL){
   const savedAvatar = localStorage.getItem('wk_user_avatar') || photoURL;
   if (savedAvatar) applyAvatar(savedAvatar); else applyAvatar(name || 'WK');
   if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
-
-  // Always start on Welcome screen
   window.activeChatId = null;
   if ($('welcomeScreen')) $('welcomeScreen').style.display = 'flex';
   if ($('messagesArea')) $('messagesArea').innerHTML = '';
-
-  // 🔑 Show Welcome Popup every time on login/load
   setTimeout(() => showWelcomePopup(name || localStorage.getItem('wk_user_name') || 'Friend'), 250);
 }
-window.unlockApp = unlockApp;
-    
 function forceShowLoginScreen(){
   const ls = $('loginScreen'), ma = $('mainApp');
   if (ma){ ma.style.opacity = '0'; ma.style.display = 'none'; }
   if (ls){ ls.classList.remove('hidden'); ls.style.opacity = '1'; ls.style.pointerEvents = 'auto'; }
   ['signInEmail','signInPassword','signUpName','signUpEmail','signUpPassword','resetEmail'].forEach(id => { const el = $(id); if (el) el.value = ''; });
-  $('authError')?.classList.remove('show');
-  $('authSuccess')?.classList.remove('show');
-  window.chats = []; window.activeChatId = null;
-  renderChats(); renderMessages();
-  switchAuthTab('signin');
+  $('authError')?.classList.remove('show'); $('authSuccess')?.classList.remove('show');
+  window.activeChatId = null; saveChats(); renderChats(); renderMessages(); switchAuthTab('signin');
 }
-window.forceShowLoginScreen = forceShowLoginScreen;
-
 function skipLoginAsGuest(){
-  localStorage.setItem('wk_logged_in', '1');
-  localStorage.setItem('wk_guest_mode', '1');
-  localStorage.setItem('wk_user_email', 'guest@local.mode');
-  localStorage.setItem('wk_user_name', 'Guest');
+  localStorage.setItem('wk_logged_in', '1'); localStorage.setItem('wk_guest_mode', '1'); localStorage.setItem('wk_user_email', 'guest@local.mode'); localStorage.setItem('wk_user_name', 'Guest'); localStorage.setItem('wk_user_uid', 'guest_device_01');
   if (!localStorage.getItem('wk_joined')) localStorage.setItem('wk_joined', new Date().toLocaleDateString());
-  unlockApp('Guest', 'Local Mode', null);
-  loadChatsFromLocalStorage();
-  showToast('👤 Welcome, Guest — Local Mode');
+  unlockApp('Guest', 'Local Mode', null); loadChatsFromLocalStorage(); showToast('👤 Welcome, Guest — Local Mode');
 }
-window.skipLoginAsGuest = skipLoginAsGuest;
-
-// Fixed avatar rendering with initials
 function applyAvatar(data){
   if (!data || typeof data !== 'string') data = 'WK';
   let html;
-  if (data.startsWith('http') || data.startsWith('data:image')) {
-    html = '<img src="' + data + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="avatar">';
-  } else if (data === 'WK') {
-    html = window.WK_LOGO_INLINE(36);
-  } else {
-    const parts = data.trim().split(/\s+/).filter(Boolean);
-    const initials = (parts[0]?.[0] || '') + (parts.length > 1 ? parts[parts.length-1][0] : '');
-    html = esc((initials.toUpperCase() || 'U'));
-  }
-  ['sidebarAvatar','topProfileAvatar','pmAvatar','settingsAvatar'].forEach(id => {
-    const el = $(id); if (el) el.innerHTML = html;
-  });
+  if (data.startsWith('http') || data.startsWith('data:image')) html = '<img src="' + data + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="avatar">';
+  else if (data === 'WK') html = window.WK_LOGO_INLINE(36);
+  else { const parts = data.trim().split(/\s+/).filter(Boolean); const initials = (parts[0]?.[0] || '') + (parts.length > 1 ? parts[parts.length-1][0] : ''); html = esc((initials.toUpperCase() || 'U')); }
+  ['sidebarAvatar','topProfileAvatar','pmAvatar','settingsAvatar'].forEach(id => { const el = $(id); if (el) el.innerHTML = html; });
 }
-window.applyAvatar = applyAvatar;
-
 function handleProfilePhotoUpload(e){
   const f = e.target.files[0]; if (!f) return;
   if (!f.type.startsWith('image/')) return showToast('⚠️ Select an image');
   if (f.size > 5*1024*1024) return showToast('⚠️ Max 5MB');
   const fr = new FileReader();
   fr.onload = ev => { try { localStorage.setItem('wk_user_avatar', ev.target.result); applyAvatar(ev.target.result); showToast('✅ Photo updated!'); } catch(err) { showToast('⚠️ Storage full'); } };
-  fr.readAsDataURL(f);
-  e.target.value = '';
+  fr.readAsDataURL(f); e.target.value = '';
 }
-window.handleProfilePhotoUpload = handleProfilePhotoUpload;
+window.showWelcomePopup = showWelcomePopup; window.closeWelcomePopup = closeWelcomePopup; window.unlockApp = unlockApp; window.forceShowLoginScreen = forceShowLoginScreen; window.skipLoginAsGuest = skipLoginAsGuest; window.applyAvatar = applyAvatar; window.handleProfilePhotoUpload = handleProfilePhotoUpload;
 
-// ---- Markdown ----
+// CLIPBOARD
+function fallbackCopy(text) {
+  try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return !!ok; } catch (e) { return false; }
+}
+function wkCopyToClipboard(text) {
+  return new Promise((resolve) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => resolve(true)).catch(() => resolve(fallbackCopy(text)));
+      else resolve(fallbackCopy(text));
+    } catch (e) { resolve(fallbackCopy(text)); }
+  });
+}
+window.wkCopyToClipboard = wkCopyToClipboard; window.fallbackCopy = fallbackCopy;
+
+// MARKDOWN (hardened — no double-escape)
 function renderMarkdown(src){
-  let s = esc(src || '');
+  let s = String(src || '');
   const SENTINEL = '\u0001WKCB' + Math.random().toString(36).slice(2,6) + '\u0001';
   const codeBlocks = [];
   s = s.replace(/```(\w+)?\n?([\s\S]*?)```/g, (m, lang, code) => {
@@ -2896,448 +2725,322 @@ function renderMarkdown(src){
     const extMap = {javascript:'js',js:'js',python:'py',py:'py',html:'html',css:'css',json:'json',bash:'sh',sh:'sh',typescript:'ts',ts:'ts'};
     const ext = extMap[language] || 'txt';
     const prismLang = {js:'javascript',py:'python',ts:'typescript',sh:'bash'}[language] || language;
-    const safeCode = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const safeCode = esc(code);
     const blockId = 'cb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
     window.__wkCodeBlocks[blockId] = code;
     const isRunnable = language === 'html' || language === 'markup';
-    const runBtn = isRunnable ? `<button class="code-action-btn" onclick="wkRunCode('${blockId}')"><i class="fas fa-play"></i> Run</button>` : '';
+    const runBtn = isRunnable ? `<button class="code-action-btn" onclick="window.openArtifact(window.__wkCodeBlocks['${blockId}'])"><i class="fas fa-cube"></i> Open Artifact</button>` : '';
     codeBlocks.push(`<pre><div class="code-header"><div class="code-lang">${language.toUpperCase()}</div><div class="code-actions">${runBtn}<button class="code-action-btn" onclick="wkCopyCode('${blockId}', this)"><i class="fas fa-copy"></i> Copy</button><button class="code-action-btn" onclick="wkDownloadCode('${blockId}', 'wiseking.${ext}')"><i class="fas fa-download"></i></button></div></div><code class="language-${prismLang}">${safeCode}</code></pre>`);
     return SENTINEL + (codeBlocks.length) + SENTINEL;
   });
+  s = esc(s);
   s = s.replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-  s = s.replace(/^#### (.*)$/gm, '<h4>$1</h4>');
-  s = s.replace(/^### (.*)$/gm, '<h4>$1</h4>');
-  s = s.replace(/^## (.*)$/gm, '<h3>$1</h3>');
-  s = s.replace(/^# (.*)$/gm, '<h2>$1</h2>');
-  s = s.replace(/^---+$/gm, '<hr>');
-  s = s.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
-  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  s = s.replace(/(?<!\*)\*(?!\*)([^*\n]+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
+  // Tables
+  s = s.replace(/((?:^\|.+\|\s*$\n?)+)/gm, (m) => {
+    const lines = m.trim().split('\n');
+    if (lines.length < 2 || !/^\|[\s:|-]+\|$/.test(lines[1].trim())) return m;
+    const headers = lines[0].split('|').slice(1,-1).map(c => c.trim());
+    const bodyRows = lines.slice(2).map(r => r.split('|').slice(1,-1).map(c => c.trim()));
+    return '<table><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + bodyRows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  });
+  s = s.replace(/^#### (.*)$/gm, '<h4>$1</h4>'); s = s.replace(/^### (.*)$/gm, '<h4>$1</h4>'); s = s.replace(/^## (.*)$/gm, '<h3>$1</h3>'); s = s.replace(/^# (.*)$/gm, '<h2>$1</h2>');
+  s = s.replace(/^---+$/gm, '<hr>'); s = s.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); s = s.replace(/(?<!\*)\*(?!\*)([^*\n]+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
   s = s.replace(/((?:^[\-\*] .*(?:\n|$))+)/gm, m => '<ul>' + m.replace(/^[\-\*] (.*)$/gm, '<li>$1</li>') + '</ul>');
   s = s.replace(/((?:^\d+\. .*(?:\n|$))+)/gm, m => '<ol>' + m.replace(/^\d+\. (.*)$/gm, '<li>$1</li>') + '</ol>');
   s = '<p>' + s.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>') + '</p>';
-  s = s.replace(/<p><\/p>/g, '');
-  s = s.replace(/<p>(<(?:ul|ol|h[1-4]|blockquote|hr))/g, '$1');
-  s = s.replace(/(<\/(?:ul|ol|h[1-4]|blockquote|hr)>)<\/p>/g, '$1');
+  s = s.replace(/<p><\/p>/g, ''); s = s.replace(/<p>(<(?:ul|ol|h[1-4]|blockquote|hr|table))/g, '$1'); s = s.replace(/(<\/(?:ul|ol|h[1-4]|blockquote|hr|table)>)<\/p>/g, '$1');
   codeBlocks.forEach((b, i) => { s = s.split(SENTINEL + (i+1) + SENTINEL).join(b); });
   return s;
 }
 window.renderMarkdown = renderMarkdown;
 
-window.wkCopyCode = async function(blockId, btn){
-  const code = window.__wkCodeBlocks[blockId] || '';
-  try {
-    await navigator.clipboard.writeText(code);
-    if (btn){ const old = btn.innerHTML; btn.innerHTML = '<i class="fas fa-check"></i> Copied'; btn.classList.add('copied'); setTimeout(()=>{btn.innerHTML = old; btn.classList.remove('copied');}, 1400); }
-    showToast('📋 Code copied');
-  } catch(e){
-    const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('📋 Code copied');
-  }
-};
-window.wkDownloadCode = function(blockId, filename){
-  try {
-    const blob = new Blob([window.__wkCodeBlocks[blockId] || ''], {type:'text/plain'});
-    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename || 'wiseking.txt';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 1000);
-    showToast('✅ Downloaded');
-  } catch(e){ showToast('⚠️ Download failed'); }
-};
-window.wkRunCode = function(blockId){
-  const code = window.__wkCodeBlocks[blockId] || '';
-  if (!code) return;
-  const w = window.open('', '_blank');
-  if (!w) return showToast('⚠️ Allow popups');
-  w.document.open(); w.document.write(code); w.document.close();
-};
-
-// ---- Code highlighting ----
 let _hlTimer = null;
-function highlightCodeBlocks(){
-  if (typeof Prism === 'undefined') return;
-  clearTimeout(_hlTimer);
-  _hlTimer = setTimeout(() => {
-    document.querySelectorAll('.md pre code:not([data-highlighted])').forEach(b => { try { Prism.highlightElement(b); } catch(e){} });
-  }, 60);
-}
+function highlightCodeBlocks(){ if (typeof Prism === 'undefined') return; clearTimeout(_hlTimer); _hlTimer = setTimeout(() => { document.querySelectorAll('.md pre code:not([data-highlighted])').forEach(b => { try { Prism.highlightElement(b); } catch(e){} }); }, 60); }
 window.highlightCodeBlocks = highlightCodeBlocks;
 
-// ---- Chat storage ----
+window.wkCopyCode = async function(blockId, btn){ const code = window.__wkCodeBlocks[blockId] || ''; try { await wkCopyToClipboard(code); if (btn){ const old = btn.innerHTML; btn.innerHTML = '<i class="fas fa-check"></i> Copied'; btn.classList.add('copied'); setTimeout(()=>{btn.innerHTML = old; btn.classList.remove('copied');}, 1400); } showToast('📋 Code copied'); } catch(e){ showToast('⚠️ Copy failed'); } };
+window.wkDownloadCode = function(blockId, filename){ try { const blob = new Blob([window.__wkCodeBlocks[blockId] || ''], {type:'text/plain'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename || 'wiseking.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Downloaded'); } catch(e){ showToast('⚠️ Download failed'); } };
+
+// CHAT MANAGEMENT (single clean definitions)
 let _saveTimer = null;
 function loadChatsFromLocalStorage(){
   try { const s = localStorage.getItem('wk_chats'); if (s) window.chats = JSON.parse(s); } catch(e){ window.chats = []; }
-  if (!Array.isArray(window.chats) || !window.chats.length) window.chats = [{id:'chat-'+Date.now(),title:'New chat',messages:[],createdAt:Date.now()}];
-  // Force welcome screen on load, do not auto-open last chat
-  window.activeChatId = null;
-  renderChats(); renderMessages();
-}
-window.loadChatsFromLocalStorage = loadChatsFromLocalStorage;
-
-function saveChats(){
-  localStorage.setItem('wk_chats', JSON.stringify(window.chats));
-  localStorage.setItem('wk_active_chat', window.activeChatId || '');
-  renderChats();
-  if (window.WK_CLOUD && localStorage.getItem('wk_user_uid') && !localStorage.getItem('wk_guest_mode')){
-    clearTimeout(_saveTimer);
-    _saveTimer = setTimeout(() => {
-      window.WK_CLOUD.saveUserData(localStorage.getItem('wk_user_uid'), { chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary });
-    }, 900);
+  if (!Array.isArray(window.chats) || !window.chats.length){
+    window.chats = [{ id:'chat-' + Date.now(), title:'New chat', messages:[], createdAt:Date.now() }];
   }
+  window.chats.forEach(chat => {
+    if (!Array.isArray(chat.messages)) chat.messages = [];
+    chat.messages = chat.messages.filter(m => !(m.role === 'ai' && m.streaming && !m.content));
+    chat.messages.forEach(m => { m.streaming = false; });
+    if (!chat.createdAt) chat.createdAt = Date.now();
+  });
+  window.activeChatId = null;
+  localStorage.removeItem('wk_active_chat');
+  renderChats();
+  renderMessages();
 }
-window.saveChats = saveChats;
-
+function saveChats(){
+  try {
+    localStorage.setItem('wk_chats', JSON.stringify(window.chats));
+    if (window.activeChatId) localStorage.setItem('wk_active_chat', window.activeChatId);
+    renderChats();
+    const uid = localStorage.getItem('wk_user_uid');
+    if (window.WK_CLOUD && uid && !localStorage.getItem('wk_guest_mode')){
+      clearTimeout(_saveTimer);
+      _saveTimer = setTimeout(() => {
+        const isGen = window.chats.some(c => c.messages.some(m => m.streaming));
+        if (!isGen) window.WK_CLOUD.saveUserData(uid, { chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary });
+      }, 1200);
+    }
+  } catch(e){ console.error("Save failed", e); }
+}
 function renderChats(){
   const list = $('chatsList'); if (!list) return;
   list.innerHTML = '';
-  const sorted = window.chats.slice().sort((a,b) => (b.pinned?1:0)-(a.pinned?1:0) || (b.createdAt||0)-(a.createdAt||0));
+  const sorted = window.chats.slice().sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || (b.createdAt||0) - (a.createdAt||0));
   sorted.forEach(chat => {
     const div = document.createElement('div');
     div.className = 'chat-item' + (chat.id === window.activeChatId ? ' active' : '') + (chat.pinned ? ' pinned' : '');
-    div.innerHTML = '<span class="chat-title">' + esc(chat.title) + '</span>' + (chat.id === window.activeChatId ? '<span class="active-dot"></span>' : '') + '<button class="chat-menu-btn" aria-label="Chat options"><i class="fas fa-ellipsis-vertical"></i></button>';
+    div.innerHTML = '<span class="chat-title">' + esc(chat.title || 'New chat') + '</span>'
+      + (chat.id === window.activeChatId ? '<span class="active-dot"></span>' : '')
+      + '<button class="chat-menu-btn" aria-label="Chat options"><i class="fas fa-ellipsis-vertical"></i></button>';
     div.querySelector('.chat-title').addEventListener('click', () => switchToChat(chat.id));
     div.querySelector('.chat-menu-btn').addEventListener('click', e => { e.stopPropagation(); openChatMenu(e, chat.id); });
     list.appendChild(div);
   });
 }
-window.renderChats = renderChats;
-
 function createNewChat(){
-  const id = 'chat-' + Date.now();
-  window.chats.unshift({ id, title:'New chat', messages:[], createdAt:Date.now() });
+  const id = 'chat-' + Date.now() + '-' + Math.floor(Math.random()*999);
+  const newChat = { id, title:'New chat', messages:[], createdAt: Date.now(), pinned:false };
+  window.chats.unshift(newChat);
   window.activeChatId = id;
-  saveChats(); renderMessages(); closeSidebar();
+  saveChats();
+  renderMessages();
+  closeSidebar();
   $('messageInput')?.focus();
+  showToast('✨ New chat ready');
 }
-window.createNewChat = createNewChat;
-
 function switchToChat(id){ window.activeChatId = id; saveChats(); renderMessages(); closeSidebar(); }
-window.switchToChat = switchToChat;
-
-function filterChats(){
-  const q = $('searchInput').value.toLowerCase();
-  document.querySelectorAll('#chatsList .chat-item').forEach(el => {
-    const t = el.querySelector('.chat-title')?.textContent.toLowerCase() || '';
-    el.style.display = t.includes(q) ? '' : 'none';
-  });
-}
-window.filterChats = filterChats;
+function filterChats(){ const q = $('searchInput').value.toLowerCase(); document.querySelectorAll('#chatsList .chat-item').forEach(el => { const t = el.querySelector('.chat-title')?.textContent.toLowerCase() || ''; el.style.display = t.includes(q) ? '' : 'none'; }); }
+window.loadChatsFromLocalStorage = loadChatsFromLocalStorage; window.saveChats = saveChats; window.renderChats = renderChats; window.createNewChat = createNewChat; window.switchToChat = switchToChat; window.filterChats = filterChats;
 
 function openChatMenu(e, chatId){
-  closeChatMenu();
-  popupMenuChatId = chatId;
+  closeChatMenu(); popupMenuChatId = chatId;
   const menu = $('chatPopupMenu'), chat = window.chats.find(c => c.id === chatId);
   $('chatPinLabel').textContent = chat?.pinned ? 'Unpin chat' : 'Pin chat';
-  const rect = e.currentTarget.getBoundingClientRect();
-  menu.style.visibility = 'hidden'; menu.classList.add('show');
+  const rect = e.currentTarget.getBoundingClientRect(); menu.style.visibility = 'hidden'; menu.classList.add('show');
   const mw = 210, mh = menu.offsetHeight || 240;
   let left = Math.min(Math.max(8, rect.right - mw), window.innerWidth - mw - 8);
   let top = rect.bottom + 6; if (top + mh > window.innerHeight - 8) top = rect.top - mh - 6; if (top < 8) top = 8;
   menu.style.left = left + 'px'; menu.style.top = top + 'px'; menu.style.visibility = 'visible';
 }
 function closeChatMenu(){ $('chatPopupMenu')?.classList.remove('show'); popupMenuChatId = null; }
-window.closeChatMenu = closeChatMenu;
-
-function togglePinCurrentChat(){
-  const chat = window.chats.find(c => c.id === popupMenuChatId); if (!chat) return;
-  chat.pinned = !chat.pinned; saveChats(); closeChatMenu();
-  showToast(chat.pinned ? '📌 Pinned' : '📍 Unpinned');
-}
+function togglePinCurrentChat(){ const chat = window.chats.find(c => c.id === popupMenuChatId); if (!chat) return; chat.pinned = !chat.pinned; saveChats(); closeChatMenu(); showToast(chat.pinned ? '📌 Pinned' : '📍 Unpinned'); }
 function renameCurrentChat(){ const chat = window.chats.find(c => c.id === popupMenuChatId); if (!chat) return; renamingChatId = chat.id; $('renameChatInput').value = chat.title; $('renameChatModal').classList.add('show'); closeChatMenu(); }
 function saveRenamedChat(){ const n = $('renameChatInput').value.trim(); if (!n) return showToast('Name required'); const chat = window.chats.find(c => c.id === renamingChatId); if (!chat) return; chat.title = n; saveChats(); renderMessages(); closeModal('renameChatModal'); showToast('✅ Renamed'); }
 function deleteCurrentChat(){ deletingChatId = popupMenuChatId; $('deleteChatModal').classList.add('show'); closeChatMenu(); }
-function confirmDeleteChat(){
-  if (!deletingChatId) return;
-  const idx = window.chats.findIndex(c => c.id === deletingChatId);
-  if (idx >= 0) window.chats.splice(idx, 1);
-  if (window.activeChatId === deletingChatId){
-    window.activeChatId = window.chats[0]?.id || null;
-    if (!window.activeChatId){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now()}); window.activeChatId = id; }
-  }
-  saveChats(); renderMessages(); closeModal('deleteChatModal'); deletingChatId = null; showToast('🗑️ Deleted');
-}
+function confirmDeleteChat(){ if (!deletingChatId) return; const idx = window.chats.findIndex(c => c.id === deletingChatId); if (idx >= 0) window.chats.splice(idx, 1); if (window.activeChatId === deletingChatId){ window.activeChatId = window.chats[0]?.id || null; if (!window.activeChatId){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now()}); window.activeChatId = id; } } saveChats(); renderMessages(); closeModal('deleteChatModal'); deletingChatId = null; showToast('🗑️ Deleted'); }
 function shareCurrentChat(){ const chat = window.chats.find(c => c.id === popupMenuChatId); if (!chat) return; currentShareTarget = {type:'chat', title:chat.title, text:'Check out this chat: "'+chat.title+'"'}; closeChatMenu(); openSharePopup(); }
 function openSharePopup(){ $('sharePopup')?.classList.add('show'); }
 function closeSharePopup(){ $('sharePopup')?.classList.remove('show'); currentShareTarget = null; }
-function shareTo(platform){
-  const text = currentShareTarget?.text || "Check out Wise King AI!";
-  const enc = encodeURIComponent(text + " " + window.location.href);
-  let url = '';
-  if (platform === 'whatsapp') url = 'https://api.whatsapp.com/send?text=' + enc;
-  else if (platform === 'facebook') url = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href);
-  else if (platform === 'telegram') url = 'https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent(text);
-  else if (platform === 'x') url = 'https://twitter.com/intent/tweet?text=' + enc;
-  else if (platform === 'tiktok') url = 'https://www.tiktok.com/';
-  else if (platform === 'instagram') url = 'https://www.instagram.com/';
-  if (url) window.open(url, '_blank');
-  closeSharePopup();
-}
-window.togglePinCurrentChat = togglePinCurrentChat;
-window.renameCurrentChat = renameCurrentChat;
-window.saveRenamedChat = saveRenamedChat;
-window.deleteCurrentChat = deleteCurrentChat;
-window.confirmDeleteChat = confirmDeleteChat;
-window.shareCurrentChat = shareCurrentChat;
-window.closeSharePopup = closeSharePopup;
-window.shareTo = shareTo;
+function shareTo(platform){ const text = currentShareTarget?.text || "Check out Wise King AI!"; const enc = encodeURIComponent(text + " " + window.location.href); let url = ''; if (platform === 'whatsapp') url = 'https://api.whatsapp.com/send?text=' + enc; else if (platform === 'facebook') url = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href); else if (platform === 'telegram') url = 'https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent(text); else if (platform === 'x') url = 'https://twitter.com/intent/tweet?text=' + enc; else if (platform === 'tiktok') url = 'https://www.tiktok.com/'; else if (platform === 'instagram') url = 'https://www.instagram.com/'; if (url) window.open(url, '_blank'); closeSharePopup(); }
+window.closeChatMenu = closeChatMenu; window.togglePinCurrentChat = togglePinCurrentChat; window.renameCurrentChat = renameCurrentChat; window.saveRenamedChat = saveRenamedChat; window.deleteCurrentChat = deleteCurrentChat; window.confirmDeleteChat = confirmDeleteChat; window.shareCurrentChat = shareCurrentChat; window.openSharePopup = openSharePopup; window.closeSharePopup = closeSharePopup; window.shareTo = shareTo;
 
-document.addEventListener('click', e => {
-  const menu = $('chatPopupMenu'); if (!menu || !menu.classList.contains('show')) return;
-  if (e.target.closest('#chatPopupMenu') || e.target.closest('.chat-menu-btn')) return;
-  closeChatMenu();
-}, true);
+document.addEventListener('click', e => { const menu = $('chatPopupMenu'); if (!menu || !menu.classList.contains('show')) return; if (e.target.closest('#chatPopupMenu') || e.target.closest('.chat-menu-btn')) return; closeChatMenu(); }, true);
 
-// ---- Profile ----
 function setupProfileButton(){
-  const avatar = $('topProfileAvatar'), menu = $('topProfileMenu');
-  if (!avatar || !menu) return;
-  if (avatar._bound) return; avatar._bound = true;
+  const avatar = $('topProfileAvatar'), menu = $('topProfileMenu'); if (!avatar || !menu) return; if (avatar._bound) return; avatar._bound = true;
   avatar.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('show'); });
-  avatar.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      menu.classList.toggle('show');
-    }
-  });
-  document.addEventListener('click', e => {
-    if (!menu.classList.contains('show')) return;
-    if (e.target.closest('#topProfileMenu') || e.target === avatar || avatar.contains(e.target)) return;
-    menu.classList.remove('show');
-  }, true);
+  avatar.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menu.classList.toggle('show'); } });
+  document.addEventListener('click', e => { if (!menu.classList.contains('show')) return; if (e.target.closest('#topProfileMenu') || e.target === avatar || avatar.contains(e.target)) return; menu.classList.remove('show'); }, true);
 }
-window.setupProfileButton = setupProfileButton;
 function closeTopProfileMenu(){ $('topProfileMenu')?.classList.remove('show'); }
-window.closeTopProfileMenu = closeTopProfileMenu;
+window.setupProfileButton = setupProfileButton; window.closeTopProfileMenu = closeTopProfileMenu;
 
-// ---- Settings ----
+// SETTINGS
 function openSettings(){
   $('settingsModal').classList.add('show'); closeSidebar();
   const k1 = localStorage.getItem('wk_api_key'); if (k1) $('apiKeyInput').value = k1;
   const dk = localStorage.getItem('wk_deepseek_key'); if (dk) $('deepseekKeyInput').value = dk;
+  const pu = localStorage.getItem('wk_proxy_url'); if (pu) $('proxyUrlInput').value = pu;
   const m = localStorage.getItem('wk_model'); if (m) $('modelSelect').value = m;
-  const p = localStorage.getItem('wk_persona') || 'default'; 
-  if($('personaSelect')) $('personaSelect').value = p;
+  const p = localStorage.getItem('wk_persona') || 'default'; if ($('personaSelect')) $('personaSelect').value = p;
+  $('lightModeToggle')?.classList.toggle('on', document.body.classList.contains('light-mode'));
+  $('webSearchToggle')?.classList.toggle('on', getWebSearchEnabled());
+  $('memoryToggle')?.classList.toggle('on', getMemoryEnabled());
+  $('streamingToggle')?.classList.toggle('on', getStreamingEnabled());
 }
-window.openSettings = openSettings;
 function saveSettings(){
-  const g = $('apiKeyInput').value.trim(); if (g) localStorage.setItem('wk_api_key', g); else localStorage.removeItem('wk_api_key');
-  const dk = $('deepseekKeyInput').value.trim(); if (dk) localStorage.setItem('wk_deepseek_key', dk); else localStorage.removeItem('wk_deepseek_key');
-  const m = $('modelSelect').value; localStorage.setItem('wk_model', m);
-  if($('personaSelect')) localStorage.setItem('wk_persona', $('personaSelect').value);
-  updateModelBadge(); closeModal('settingsModal'); showToast('✅ Saved');
+  try {
+    const g = $('apiKeyInput')?.value.trim(); if (g) localStorage.setItem('wk_api_key', g); else localStorage.removeItem('wk_api_key');
+    const dk = $('deepseekKeyInput')?.value.trim(); if (dk) localStorage.setItem('wk_deepseek_key', dk); else localStorage.removeItem('wk_deepseek_key');
+    const pu = $('proxyUrlInput')?.value.trim(); if (pu) localStorage.setItem('wk_proxy_url', pu); else localStorage.removeItem('wk_proxy_url');
+    const rk = $('replicateKeyInput')?.value.trim(); if (rk) localStorage.setItem('wk_replicate_key', rk); else localStorage.removeItem('wk_replicate_key');
+    const pk = $('paystackKeyInput')?.value.trim(); if (pk) localStorage.setItem('wk_paystack_key', pk); else localStorage.removeItem('wk_paystack_key');
+    const m = $('modelSelect')?.value; if (m) localStorage.setItem('wk_model', m);
+    const p = $('personaSelect')?.value; if (p) localStorage.setItem('wk_persona', p);
+    updateModelBadge(); closeModal('settingsModal'); showToast('✅ Saved successfully!');
+  } catch(err){ console.error(err); showToast('⚠️ Error saving'); }
 }
-window.saveSettings = saveSettings;
-function updateModelBadge(){
-  const m = localStorage.getItem('wk_model') || 'gemini-3.5-flash-lite';
-  const labels = {'gemini-3.5-flash-lite':'Gemini 3.5 Flash-lite','gemini-3.1-flash':'Gemini 3.1 Flash','gemini-2.5-flash':'Gemini 2.5 Flash'};
-  $('modelBadgeText').textContent = labels[m] || m;
-}
-window.updateModelBadge = updateModelBadge;
-function toggleLightMode(){
-  document.body.classList.toggle('light-mode');
-  const isLight = document.body.classList.contains('light-mode');
-  localStorage.setItem('wk_light_mode', isLight ? '1' : '0');
-  $('lightModeToggle')?.classList.toggle('on', isLight);
-  showToast(isLight ? '☀️ Light Mode' : '🌙 Dark Mode');
-}
-window.toggleLightMode = toggleLightMode;
+function updateModelBadge(){ const m = localStorage.getItem('wk_model') || 'gemini-3.5-flash-lite'; const labels = {'gemini-3.5-flash-lite':'Gemini 3.5 Flash-Lite','gemini-3.8-flash':'Gemini 3.8 Flash','gemini-2.5-flash':'Gemini 2.5 Flash','gemini-2.5-pro-preview':'Gemini 3.6 Pro'}; if ($('modelBadgeText')) $('modelBadgeText').textContent = labels[m] || m; }
+function updatePlanBadge(){ const p = localStorage.getItem('wk_plan') || 'Free'; if ($('userPlanBadge')) $('userPlanBadge').textContent = p + ' plan'; }
+function toggleLightMode(){ document.body.classList.toggle('light-mode'); const isLight = document.body.classList.contains('light-mode'); localStorage.setItem('wk_light_mode', isLight ? '1' : '0'); $('lightModeToggle')?.classList.toggle('on', isLight); showToast(isLight ? '☀️ Light Mode' : '🌙 Dark Mode'); }
 function loadTheme(){ if (localStorage.getItem('wk_light_mode') === '1'){ document.body.classList.add('light-mode'); $('lightModeToggle')?.classList.add('on'); } }
-
 function getWebSearchEnabled(){ return localStorage.getItem('wk_web_search') !== '0'; }
 function toggleWebSearchSetting(){ const n = !getWebSearchEnabled(); localStorage.setItem('wk_web_search', n?'1':'0'); $('webSearchToggle')?.classList.toggle('on', n); showToast(n ? '🌐 ON' : '🚫 OFF'); }
 function getMemoryEnabled(){ return localStorage.getItem('wk_memory_on') !== '0'; }
 function toggleMemorySetting(){ const n = !getMemoryEnabled(); localStorage.setItem('wk_memory_on', n?'1':'0'); $('memoryToggle')?.classList.toggle('on', n); showToast(n ? '🧠 ON' : '🚫 OFF'); }
 function getStreamingEnabled(){ return localStorage.getItem('wk_streaming') !== '0'; }
 function toggleStreamingSetting(){ const n = !getStreamingEnabled(); localStorage.setItem('wk_streaming', n?'1':'0'); $('streamingToggle')?.classList.toggle('on', n); showToast(n ? '⚡ ON' : '🚫 OFF'); }
-window.toggleWebSearchSetting = toggleWebSearchSetting;
-window.toggleMemorySetting = toggleMemorySetting;
-window.toggleStreamingSetting = toggleStreamingSetting;
+window.openSettings = openSettings; window.saveSettings = saveSettings; window.updateModelBadge = updateModelBadge; window.updatePlanBadge = updatePlanBadge; window.toggleLightMode = toggleLightMode; window.loadTheme = loadTheme; window.toggleWebSearchSetting = toggleWebSearchSetting; window.toggleMemorySetting = toggleMemorySetting; window.toggleStreamingSetting = toggleStreamingSetting;
 
-// ---- Vault ----
+// VAULT & MEMORY & MUSIC
 function loadVault(){ try { vaultMemories = JSON.parse(localStorage.getItem('wk_vault') || '[]'); } catch(e){ vaultMemories = []; } updateVaultBadge(); }
 function saveVault(){ localStorage.setItem('wk_vault', JSON.stringify(vaultMemories)); updateVaultBadge(); }
 function updateVaultBadge(){ const b = $('vaultCountBadge'); if (b) b.textContent = vaultMemories.length; }
-function openVault(){ $('vaultModal').classList.add('show'); renderVault(); }
-function renderVault(){
-  const list = $('vaultList'); if (!list) return;
-  if (!vaultMemories.length){ list.innerHTML = '<div class="vault-empty">No locked memories yet.</div>'; return; }
-  list.innerHTML = vaultMemories.map((m,i) => '<div class="vault-item"><div class="vi-text">'+esc(m)+'</div><button class="vi-del" aria-label="Delete memory" onclick="deleteVaultMemory('+i+')"><i class="fas fa-trash"></i></button></div>').join('');
-}
+function openVault(){ $('vaultModal').classList.add('show'); closeSidebar(); renderVault(); }
+function renderVault(){ const list = $('vaultList'); if (!list) return; if (!vaultMemories.length){ list.innerHTML = '<div class="vault-empty">No locked memories yet.</div>'; return; } list.innerHTML = vaultMemories.map((m,i) => '<div class="vault-item"><div class="vi-text">'+esc(m)+'</div><button class="vi-del" aria-label="Delete memory" onclick="deleteVaultMemory('+i+')"><i class="fas fa-trash"></i></button></div>').join(''); }
 function addVaultMemory(){ const input = $('vaultNewInput'); const text = input.value.trim(); if (!text) return showToast('Type a memory first'); vaultMemories.unshift(text); saveVault(); renderVault(); input.value = ''; showToast('🔒 Locked'); }
 function deleteVaultMemory(i){ vaultMemories.splice(i,1); saveVault(); renderVault(); showToast('Removed'); }
-window.openVault = openVault;
-window.addVaultMemory = addVaultMemory;
-window.deleteVaultMemory = deleteVaultMemory;
-
-// ---- Memory ----
 function loadCrossChatMemory(){ try { crossChatMemory = JSON.parse(localStorage.getItem('wk_cross_memory') || '[]'); } catch(e){ crossChatMemory = []; } updateMemoryBadge(); }
 function saveCrossChatMemory(){ localStorage.setItem('wk_cross_memory', JSON.stringify(crossChatMemory.slice(0,100))); updateMemoryBadge(); }
 function updateMemoryBadge(){ const b = $('memoryCountBadge'); if (b) b.textContent = crossChatMemory.length; }
 function openMemoryPanel(){ $('memoryPanel').classList.add('show'); closeSidebar(); renderMemoryPanel(); }
-function renderMemoryPanel(){
-  const box = $('memoryPanelResults'); if (!box) return;
-  if (!crossChatMemory.length){ box.innerHTML = '<div class="result-card"><p>No memories saved yet. Add to your Vault to teach Wise King.</p></div>'; return; }
-  box.innerHTML = crossChatMemory.map((m,i) => '<div class="memory-item"><div class="mi-text">'+esc(m)+'</div><button class="mi-del" aria-label="Delete memory" onclick="deleteMemoryItem('+i+')"><i class="fas fa-trash"></i></button></div>').join('');
-}
+function renderMemoryPanel(){ const box = $('memoryPanelResults'); if (!box) return; if (!crossChatMemory.length){ box.innerHTML = '<div class="result-card"><p>No memories saved yet. Add to your Vault to teach Wise King.</p></div>'; return; } box.innerHTML = crossChatMemory.map((m,i) => '<div class="memory-item"><div class="mi-text">'+esc(m)+'</div><button class="mi-del" aria-label="Delete memory" onclick="deleteMemoryItem('+i+')"><i class="fas fa-trash"></i></button></div>').join(''); }
 function deleteMemoryItem(i){ crossChatMemory.splice(i,1); saveCrossChatMemory(); renderMemoryPanel(); }
-window.openMemoryPanel = openMemoryPanel;
-window.deleteMemoryItem = deleteMemoryItem;
-
-// ---- Music ----
 function loadMusic(){ try { musicLibrary = JSON.parse(localStorage.getItem('wk_music') || '[]'); } catch(e){ musicLibrary = []; } updateMusicBadge(); }
 function saveMusic(){ localStorage.setItem('wk_music', JSON.stringify(musicLibrary.slice(0,200))); updateMusicBadge(); }
 function updateMusicBadge(){ const b = $('musicCountBadge'); if (b) b.textContent = musicLibrary.length; }
 function openMusicPanel(){ $('musicPanel').classList.add('show'); closeSidebar(); renderMusicLibrary(); }
-function renderMusicLibrary(){
-  const box = $('musicLibraryBox'); if (!box) return;
-  if (!musicLibrary.length){ box.innerHTML = '<div class="result-card"><p>No music prompts saved yet.</p></div>'; return; }
-  box.innerHTML = musicLibrary.map((m,i) => '<div class="music-card"><div class="music-title">🎵 '+esc(m.title||'Untitled')+'</div><div class="music-meta">'+esc(m.genre||'')+' • '+new Date(m.createdAt).toLocaleDateString()+'</div><div class="music-actions"><button class="btn solid" onclick="deleteMusicItem('+i+')"><i class="fas fa-trash"></i> Delete</button></div></div>').join('');
-}
+function renderMusicLibrary(){ const box = $('musicLibraryBox'); if (!box) return; if (!musicLibrary.length){ box.innerHTML = '<div class="result-card"><p>No music prompts saved yet.</p></div>'; return; } box.innerHTML = musicLibrary.map((m,i) => '<div class="music-card"><div class="music-title">🎵 '+esc(m.title||'Untitled')+'</div><div class="music-meta">'+esc(m.genre||'')+' • '+new Date(m.createdAt).toLocaleDateString()+'</div><div class="music-actions"><button class="btn solid" onclick="deleteMusicItem('+i+')"><i class="fas fa-trash"></i> Delete</button></div></div>').join(''); }
 function deleteMusicItem(i){ musicLibrary.splice(i,1); saveMusic(); renderMusicLibrary(); showToast('Removed'); }
-window.openMusicPanel = openMusicPanel;
-window.deleteMusicItem = deleteMusicItem;
-window.closePanel = function(id){ $(id)?.classList.remove('show'); };
+function loadLibrary(){ loadMusic(); loadVault(); loadCrossChatMemory(); }
+window.openVault = openVault; window.addVaultMemory = addVaultMemory; window.deleteVaultMemory = deleteVaultMemory; window.openMemoryPanel = openMemoryPanel; window.deleteMemoryItem = deleteMemoryItem; window.openMusicPanel = openMusicPanel; window.deleteMusicItem = deleteMusicItem; window.loadLibrary = loadLibrary; window.closePanel = function(id){ $(id)?.classList.remove('show'); };
 
-async function generateMusicFromPanel(){
-  const input = $('musicInput').value.trim(); if (!input) return showToast('Enter music style');
-  const genre = $('musicGenre').value, mood = $('musicMood').value;
-  const results = $('musicPanelResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Crafting...</div>';
-  const aiPrompt = 'Create a detailed music production prompt.\n\nINPUT:\n'+input+'\n'+(genre?'GENRE: '+genre:'')+'\n'+(mood?'MOOD: '+mood:'');
-  const res = await sendMessageWithFallback(aiPrompt);
-  if (res.success){ results.innerHTML = '<div class="music-card"><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; musicLibrary.unshift({title:'Music Prompt', genre, mood, prompt:res.reply, createdAt:Date.now()}); saveMusic(); renderMusicLibrary(); highlightCodeBlocks(); showToast('✅ Ready!'); }
-  else results.innerHTML = '<div class="result-card"><p>⚠️ Failed: '+esc(res.error||'unknown')+'</p></div>';
-}
-async function generateLyricsFromPanel(){
-  const input = $('musicInput').value.trim(); if (!input) return showToast('Describe topic');
-  const genre = $('musicGenre').value || 'Afrobeat';
-  const results = $('musicPanelResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Writing...</div>';
-  const res = await sendMessageWithFallback('Write full song lyrics about: "'+input+'". Genre: '+genre);
-  if (res.success){ results.innerHTML = '<div class="music-card"><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; highlightCodeBlocks(); showToast('✅ Lyrics ready!'); }
-  else results.innerHTML = '<div class="result-card"><p>⚠️ Failed: '+esc(res.error||'unknown')+'</p></div>';
-}
-window.generateMusicFromPanel = generateMusicFromPanel;
-window.generateLyricsFromPanel = generateLyricsFromPanel;
+// MUSIC AI
+async function generateMusicFromPanel(){ const input = $('musicInput').value.trim(); if (!input) return showToast('Enter music style'); const genre = $('musicGenre').value, mood = $('musicMood').value; const results = $('musicPanelResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Crafting...</div>'; const res = await sendMessageWithFallback('Create a detailed music production prompt.\n\nINPUT:\n'+input+'\n'+(genre?'GENRE: '+genre:'')+'\n'+(mood?'MOOD: '+mood:'')); if (res.success){ results.innerHTML = '<div class="music-card"><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; musicLibrary.unshift({title:'Music Prompt', genre, mood, prompt:res.reply, createdAt:Date.now()}); saveMusic(); renderMusicLibrary(); highlightCodeBlocks(); showToast('✅ Ready!'); } else results.innerHTML = '<div class="result-card"><p>⚠️ Failed: '+esc(res.error||'unknown')+'</p></div>'; }
+async function generateLyricsFromPanel(){ const input = $('musicInput').value.trim(); if (!input) return showToast('Describe topic'); const genre = $('musicGenre').value || 'Afrobeat'; const results = $('musicPanelResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Writing...</div>'; const res = await sendMessageWithFallback('Write full song lyrics about: "'+input+'". Genre: '+genre); if (res.success){ results.innerHTML = '<div class="music-card"><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; highlightCodeBlocks(); showToast('✅ Lyrics ready!'); } else results.innerHTML = '<div class="result-card"><p>⚠️ Failed: '+esc(res.error||'unknown')+'</p></div>'; }
+window.generateMusicFromPanel = generateMusicFromPanel; window.generateLyricsFromPanel = generateLyricsFromPanel;
 
-// ---- PDF ----
+// PDF CHAT
 function openPdfChatPanel(){ $('pdfChatPanel').classList.add('show'); closeSidebar(); }
-window.openPdfChatPanel = openPdfChatPanel;
-let currentPdfText = '', currentPdfName = '';
+function closePdfChatPanel(){ $('pdfChatPanel').classList.remove('show'); }
 async function handlePdfUpload(e){
   const file = e.target.files[0]; if (!file) return;
+  if (!file.name.toLowerCase().endsWith('.pdf')) return showToast('Please upload a PDF file');
   currentPdfName = file.name;
-  $('pdfFileInfo').innerHTML = '<div class="result-card"><i class="fas fa-file-pdf"></i> '+esc(file.name)+' • Extracting...</div>';
+  const info = $('pdfFileInfo');
+  info.innerHTML = '<div class="pdf-file-info" style="padding:10px;background:var(--bg-secondary);border-radius:10px;margin-bottom:10px"><i class="fas fa-file-pdf" style="color:#ef4444"></i> <strong>'+esc(file.name)+'</strong> — Extracting...</div>';
   try {
-    const buf = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({data: buf}).promise;
-    let fullText = ''; const max = Math.min(pdf.numPages, 50);
-    for (let i=1; i<=max; i++){ const p = await pdf.getPage(i); const c = await p.getTextContent(); fullText += c.items.map(it => it.str).join(' ') + '\n\n'; }
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let fullText = '';
+    const maxPages = Math.min(pdf.numPages, 50);
+    for (let i = 1; i <= maxPages; i++){
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      fullText += content.items.map(it => it.str).join(' ') + '\n\n';
+    }
     currentPdfText = fullText.trim();
-    $('pdfFileInfo').innerHTML = '<div class="result-card"><h4>✅ '+esc(file.name)+'</h4><p>'+pdf.numPages+' pages</p></div>';
-    showToast('✅ PDF loaded');
-  } catch(err){ $('pdfFileInfo').innerHTML = '<div class="result-card"><p>⚠️ Failed to read PDF</p></div>'; }
+    info.innerHTML = '<div style="padding:10px;background:var(--bg-secondary);border-radius:10px;margin-bottom:10px"><i class="fas fa-file-pdf" style="color:#ef4444"></i> <strong>'+esc(file.name)+'</strong> — '+pdf.numPages+' pages • '+currentPdfText.length.toLocaleString()+' chars ✅</div>';
+    showToast('✅ PDF loaded (' + pdf.numPages + ' pages)');
+    autoSummarizePdf();
+  } catch (err){
+    info.innerHTML = '<div style="padding:10px;background:rgba(240,71,71,0.1);border-radius:10px;color:#fca5a5">Failed: '+esc(err.message)+'</div>';
+  }
 }
-window.handlePdfUpload = handlePdfUpload;
+async function autoSummarizePdf(){
+  if (!currentPdfText) return;
+  const box = $('pdfSummaryBox'); box.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Summarizing PDF...</div>';
+  const excerpt = currentPdfText.slice(0, 15000);
+  const res = await sendMessageWithFallback('Summarize this PDF document "' + currentPdfName + '". Format beautifully:\n\n**📄 Overview**\n**🎯 Key Points** (5-7 bullets)\n**💡 Main Insights**\n**📌 Actionable Takeaways**\n\nDocument:\n' + excerpt);
+  if (res.success) box.innerHTML = '<div class="result-card"><h4>📄 PDF Summary</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>';
+  else box.innerHTML = '<div class="result-card"><p>⚠️ Summary failed.</p></div>';
+}
 async function askPdfQuestion(){
   const q = $('pdfQuestionInput').value.trim(); if (!q) return showToast('Type a question');
-  if (!currentPdfText) return showToast('Upload PDF first');
+  if (!currentPdfText) return showToast('Upload a PDF first');
   const results = $('pdfChatResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Thinking...</div>';
-  const res = await sendMessageWithFallback('Based on this PDF "'+currentPdfName+'", answer: '+q+'\n\nDOCUMENT:\n'+currentPdfText.slice(0,20000));
-  if (res.success){ results.innerHTML = '<div class="result-card"><h4>💬 Answer</h4><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; $('pdfQuestionInput').value = ''; highlightCodeBlocks(); }
-  else results.innerHTML = '<div class="result-card"><p>⚠️ Failed: '+esc(res.error||'')+'</p></div>';
+  const excerpt = currentPdfText.slice(0, 20000);
+  const res = await sendMessageWithFallback('Based on this PDF "' + currentPdfName + '", answer: ' + q + '\n\nDOCUMENT:\n' + excerpt);
+  if (res.success){ results.innerHTML = '<div class="result-card"><h4>💬 Answer</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>' + results.innerHTML; $('pdfQuestionInput').value = ''; showToast('✅ Answered'); }
+  else results.innerHTML = '<div class="result-card"><p>⚠️ Failed.</p></div>';
 }
-window.askPdfQuestion = askPdfQuestion;
+window.openPdfChatPanel = openPdfChatPanel; window.closePdfChatPanel = closePdfChatPanel; window.handlePdfUpload = handlePdfUpload; window.askPdfQuestion = askPdfQuestion;
 
-// ============ TRANSLATION ============
-function openTranslatePanel() { document.getElementById('translatePanel').classList.add('show'); closeSidebar(); }
-function closeTranslatePanel() { document.getElementById('translatePanel').classList.remove('show'); }
-function swapLanguages() {
-  const from = document.getElementById('translateFrom'), to = document.getElementById('translateTo');
-  if (from.value === 'auto') { showToast('Cannot swap auto-detect'); return; }
-  const t = from.value; from.value = to.value; to.value = t;
-  if (document.getElementById('translateInput').value) doTranslate();
-}
-window.openTranslatePanel = openTranslatePanel;
-window.closeTranslatePanel = closeTranslatePanel;
-window.swapLanguages = swapLanguages;
-
+// TRANSLATE
+function openTranslatePanel(){ $('translatePanel').classList.add('show'); closeSidebar(); }
+function closeTranslatePanel(){ $('translatePanel').classList.remove('show'); }
+function swapLanguages(){ const from = $('translateFrom'), to = $('translateTo'); if (from.value === 'auto'){ showToast('Cannot swap auto-detect'); return; } const t = from.value; from.value = to.value; to.value = t; if ($('translateInput').value) doTranslate(); }
 const LANG_NAMES = { 'auto':'auto-detect','en':'English','ha':'Hausa','ar':'Arabic','fr':'French','yo':'Yoruba','ig':'Igbo','sw':'Swahili','es':'Spanish','pt':'Portuguese','de':'German','zh':'Chinese','hi':'Hindi','ru':'Russian','ja':'Japanese','tr':'Turkish','ur':'Urdu' };
-
-async function doTranslate() {
-  const text = document.getElementById('translateInput').value.trim();
-  if (!text) return showToast('Enter text to translate');
-  const from = document.getElementById('translateFrom').value;
-  const to = document.getElementById('translateTo').value;
+async function doTranslate(){
+  const text = $('translateInput').value.trim(); if (!text) return showToast('Enter text to translate');
+  const from = $('translateFrom').value, to = $('translateTo').value;
   if (from === to && from !== 'auto') return showToast('Same language selected');
-  const results = document.getElementById('translateResults');
-  results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Translating...</div>';
-  const fromName = LANG_NAMES[from] || from;
-  const toName = LANG_NAMES[to] || to;
+  const results = $('translateResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Translating...</div>';
+  const fromName = LANG_NAMES[from] || from, toName = LANG_NAMES[to] || to;
   const res = await sendMessageWithFallback('Translate from ' + fromName + ' to ' + toName + '. Provide ONLY the translation:\n\n' + text);
-  if (res.success) {
-    results.innerHTML = '<div class="result-card"><h4>🌍 ' + fromName + ' → ' + toName + '</h4><p style="white-space:pre-wrap;font-size:15px;color:var(--text-primary);margin-top:10px">' + escapeHtml(res.reply) + '</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn accent" onclick="speakText(\'' + res.reply.replace(/'/g, "\\'") + '\', \'' + to + '\')"><i class="fas fa-volume-up"></i> Listen</button></div></div>';
+  if (res.success){
+    const safeForAttr = esc(res.reply).replace(/'/g, '&#39;');
+    results.innerHTML = '<div class="result-card"><h4>🌍 ' + fromName + ' → ' + toName + '</h4><p style="white-space:pre-wrap;font-size:15px;color:var(--text-primary);margin-top:10px">' + esc(res.reply) + '</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn accent" onclick="speakText(\'' + safeForAttr + '\', \'' + to + '\')"><i class="fas fa-volume-up"></i> Listen</button></div></div>';
     showToast('✅ Translated!');
   } else results.innerHTML = '<div class="result-card"><p>⚠️ Translation failed.</p></div>';
 }
-window.doTranslate = doTranslate;
-
-function speakText(text, langCode) {
-  if (!('speechSynthesis' in window)) return showToast('Speech not supported');
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const voiceMap = { en:'en-US',ha:'ha-NG',ar:'ar-SA',fr:'fr-FR',yo:'yo-NG',ig:'ig-NG',sw:'sw-KE',es:'es-ES',pt:'pt-PT',de:'de-DE',zh:'zh-CN',hi:'hi-IN',ru:'ru-RU',ja:'ja-JP',tr:'tr-TR',ur:'ur-PK' };
-  u.lang = voiceMap[langCode] || 'en-US';
-  u.rate = 0.95;
-  window.speechSynthesis.speak(u);
-}
-window.speakText = speakText;
-
-function speakTranslation() { showToast('🔊 Tap Listen button next to translation'); }
-window.speakTranslation = speakTranslation;
-
-function startLiveTranslateVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return showToast('Voice not supported');
-  const rec = new SR();
-  const fromLang = document.getElementById('translateFrom').value;
+function speakTranslation(){ showToast('🔊 Tap Listen button next to translation'); }
+function startLiveTranslateVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return showToast('Voice not supported');
+  const rec = new SR(); const fromLang = $('translateFrom').value;
   const langMap = { en:'en-US',ha:'ha-NG',ar:'ar-SA',fr:'fr-FR',yo:'yo-NG',ig:'ig-NG',sw:'sw-KE',es:'es-ES',pt:'pt-PT',de:'de-DE',zh:'zh-CN',hi:'hi-IN',ru:'ru-RU',ja:'ja-JP',tr:'tr-TR',ur:'ur-PK' };
-  rec.lang = langMap[fromLang] || 'en-US';
-  rec.continuous = false; rec.interimResults = false;
+  rec.lang = langMap[fromLang] || 'en-US'; rec.continuous = false; rec.interimResults = false;
   showToast('🎙️ Listening...');
-  rec.onresult = (ev) => { document.getElementById('translateInput').value = ev.results[0][0].transcript; showToast('✅ Captured'); doTranslate(); };
+  rec.onresult = (ev) => { $('translateInput').value = ev.results[0][0].transcript; showToast('✅ Captured'); doTranslate(); };
   rec.onerror = (ev) => showToast('Voice error: ' + ev.error);
   rec.start();
 }
-window.startLiveTranslateVoice = startLiveTranslateVoice;
+window.openTranslatePanel = openTranslatePanel; window.closeTranslatePanel = closeTranslatePanel; window.swapLanguages = swapLanguages; window.doTranslate = doTranslate; window.speakTranslation = speakTranslation; window.startLiveTranslateVoice = startLiveTranslateVoice;
 
-// DATA
+// DATA ANALYSIS
 function openDataAnalysisPanel(){ $('dataAnalysisPanel').classList.add('show'); closeSidebar(); }
-window.openDataAnalysisPanel = openDataAnalysisPanel;
 async function handleDataUpload(e){ const file = e.target.files[0]; if (!file) return; try { const text = await file.text(); if (file.name.endsWith('.json')){ const json = JSON.parse(text); if (Array.isArray(json)){ const headers = Object.keys(json[0]||{}); const rows = json.map(o => headers.map(h => o[h])); analyzeTable([headers].concat(rows), file.name); } } else { const rows = text.trim().split(/\r?\n/).map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g,''))); analyzeTable(rows, file.name); } } catch(err){ showToast('⚠️ '+err.message); } }
-window.handleDataUpload = handleDataUpload;
 function analyzePastedData(){ const raw = $('dataPasteInput').value.trim(); if (!raw) return showToast('Paste data'); const rows = raw.split(/\r?\n/).map(l => l.split(',').map(c => c.trim())); analyzeTable(rows, 'Pasted Data'); }
-window.analyzePastedData = analyzePastedData;
 function analyzeTable(rows, name){
   if (!rows || rows.length < 2) return showToast('Not enough data');
-  const headers = rows[0].map(h => String(h||'').trim()); const data = rows.slice(1).filter(r => r.some(c => c!=='' && c!=null)); const numericCols = [];
+  const headers = rows[0].map(h => String(h||'').trim());
+  const data = rows.slice(1).filter(r => r.some(c => c!=='' && c!=null));
+  const numericCols = [];
   headers.forEach((h,i) => { const vals = data.map(r => parseFloat(r[i])).filter(v => !isNaN(v)); if (vals.length > data.length * 0.5) numericCols.push({index:i, name:h, values:vals}); });
   let html = '<div class="data-stat-grid"><div class="data-stat"><div class="ds-label">Rows</div><div class="ds-value">'+data.length+'</div></div><div class="data-stat"><div class="ds-label">Columns</div><div class="ds-value">'+headers.length+'</div></div></div>';
-  if (numericCols.length){ html += '<div class="result-card"><h4>📊 Statistics</h4><table class="md" style="font-size:12.5px"><thead><tr><th>Column</th><th>Mean</th><th>Min</th><th>Max</th></tr></thead><tbody>'; numericCols.forEach(c => { const sum = c.values.reduce((a,b) => a+b, 0), mean = sum/c.values.length; html += '<tr><td>'+esc(c.name)+'</td><td>'+mean.toFixed(2)+'</td><td>'+Math.min(...c.values).toFixed(2)+'</td><td>'+Math.max(...c.values).toFixed(2)+'</td></tr>'; }); html += '</tbody></table></div>'; }
-  $('dataAnalysisResults').innerHTML = '<div class="result-card"><h4>✅ '+esc(name)+'</h4></div>' + html + '<div id="dataAIInsights"></div>'; aiDataInsight(headers, data);
+  if (numericCols.length){
+    html += '<div class="result-card"><h4>📊 Statistics</h4><table class="md" style="font-size:12.5px"><thead><tr><th>Column</th><th>Mean</th><th>Min</th><th>Max</th></tr></thead><tbody>';
+    numericCols.forEach(c => {
+      const sum = c.values.reduce((a,b) => a+b, 0), mean = sum/c.values.length;
+      const min = c.values.reduce((a,b) => a<b?a:b, c.values[0]);
+      const max = c.values.reduce((a,b) => a>b?a:b, c.values[0]);
+      html += '<tr><td>'+esc(c.name)+'</td><td>'+mean.toFixed(2)+'</td><td>'+min.toFixed(2)+'</td><td>'+max.toFixed(2)+'</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  $('dataAnalysisResults').innerHTML = '<div class="result-card"><h4>✅ '+esc(name)+'</h4></div>' + html + '<div id="dataAIInsights"></div>';
+  aiDataInsight(headers, data);
 }
 async function aiDataInsight(headers, data){ const box = $('dataAIInsights'); if (!box) return; box.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Insights...</div>'; const preview = data.slice(0, 15).map(r => r.join(' | ')).join('\n'); const res = await sendMessageWithFallback('Analyze this dataset.\nColumns: '+headers.join(', ')+'\nSample:\n'+preview); if (res.success) box.innerHTML = '<div class="result-card"><h4>🧠 Insights</h4><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; else box.innerHTML = '<div class="result-card"><p>⚠️ Failed</p></div>'; }
+window.openDataAnalysisPanel = openDataAnalysisPanel; window.handleDataUpload = handleDataUpload; window.analyzePastedData = analyzePastedData;
 
+// DOWNLOAD HUB
 function openDownloadHub(){ $('downloadHubPanel').classList.add('show'); closeSidebar(); renderDownloadHub(); }
-window.openDownloadHub = openDownloadHub;
 function renderDownloadHub(){ const grid = $('downloadHubGrid'); if (!grid) return; if (!musicLibrary.length){ grid.innerHTML = '<div class="result-card" style="grid-column:1/-1"><p>Nothing to download yet.</p></div>'; return; } grid.innerHTML = musicLibrary.map((m,i) => '<div class="download-item"><div class="di-preview">🎵</div><div class="di-title">'+esc((m.title||'').slice(0,40))+'</div><button class="di-btn" onclick="downloadText(\''+encodeURIComponent((m.prompt||'').slice(0,9000))+'\', \'wiseking-music-'+i+'.txt\')"><i class="fas fa-download"></i> Download</button></div>').join(''); }
 function downloadText(encoded, filename){ try { const text = decodeURIComponent(encoded); const blob = new Blob([text], {type:'text/plain'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Downloaded!'); } catch(e){ showToast('⚠️ Failed'); } }
-window.downloadText = downloadText;
+window.openDownloadHub = openDownloadHub; window.downloadText = downloadText;
 
-// SEARCH
+// SEARCH WEB
 function openSearchWebPanel(){ $('searchWebPanel').classList.add('show'); closeSidebar(); }
-window.openSearchWebPanel = openSearchWebPanel;
 function openSearchEngine(){ const query = $('searchWebInput').value.trim(); if (!query) return showToast('⚠️ Please enter a search query'); const engine = $('searchEngineSelect').value; let url = ''; if (engine === 'google') url = 'https://www.google.com/search?q=' + encodeURIComponent(query); else if (engine === 'bing') url = 'https://www.bing.com/search?q=' + encodeURIComponent(query); else if (engine === 'duckduckgo') url = 'https://duckduckgo.com/?q=' + encodeURIComponent(query); window.open(url, '_blank'); showToast('🌐 Opening ' + engine + '...'); }
-window.openSearchEngine = openSearchEngine;
-window.askAiToSearch = async function(query){
+function doSearchWeb(q){ $('searchWebInput').value = q; openSearchEngine(); }
+window.openSearchWebPanel = openSearchWebPanel; window.openSearchEngine = openSearchEngine; window.doSearchWeb = doSearchWeb;
+
+async function askAiToSearch(query){
   const q = (query || '').trim(); if (!q) return showToast('⚠️ Please enter a search query');
   const results = $('searchWebResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i>AI is searching its knowledge base...</div>';
   const prev = window.searchMode; window.searchMode = true;
@@ -3348,38 +3051,35 @@ window.askAiToSearch = async function(query){
     else results.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res?.error || 'AI Failed') + '</p></div>';
   } catch(err){ results.innerHTML = '<div class="result-card"><p>⚠️ '+esc(err.message)+'</p></div>'; }
   finally { window.searchMode = prev; }
-};
+}
+window.askAiToSearch = askAiToSearch;
 
 // BUILD APP
 const BUILD_IDEAS = [{t:'Todo List App',d:'Track daily tasks',icon:'✅'},{t:'Calculator',d:'Full working calculator',icon:'🧮'},{t:'Digital Clock',d:'Live clock + countdown',icon:'⏰'},{t:'Expense Tracker',d:'Track income & spending',icon:'💰'},{t:'Notes App',d:'Simple notes with save',icon:'📝'},{t:'Habit Tracker',d:'Daily habits & streaks',icon:'🎯'},{t:'Password Generator',d:'Strong random passwords',icon:'🔐'},{t:'Quiz App',d:'Multiple choice quiz',icon:'🧠'},{t:'Landing Page',d:'Modern responsive page',icon:'💼'}];
 function openBuildAppPanel(){ $('buildAppPanel').classList.add('show'); closeSidebar(); filterBuildIdeas(''); }
-window.openBuildAppPanel = openBuildAppPanel;
 function filterBuildIdeas(q){ const box = $('buildAppIdeas'); if (!box) return; const query = (q||'').toLowerCase(); const list = BUILD_IDEAS.filter(i => !query || i.t.toLowerCase().includes(query)); box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">' + list.map(i => '<div class="result-card" onclick="buildApp(\''+i.t.replace(/'/g,"\\'")+'\')" style="cursor:pointer"><div style="font-size:32px;margin-bottom:6px">'+i.icon+'</div><h4 style="font-size:14px">'+esc(i.t)+'</h4><p style="font-size:12.5px">'+esc(i.d)+'</p></div>').join('') + '</div>'; }
-window.filterBuildIdeas = filterBuildIdeas;
 function buildApp(name){ closePanel('buildAppPanel'); const prompt = 'Build a complete, fully working single-file HTML app: "'+name+'". Requirements:\n- Complete HTML with <style> and <script> in ONE file\n- Beautiful modern UI, mobile-friendly\n- FULLY functional — all buttons work\n- Use localStorage if data needs saving\n- NO placeholders, NO missing code\n- Must run immediately when opened\n\nGive me the complete code in a code block.'; insertQuickPrompt(prompt); }
-window.buildApp = buildApp;
+window.openBuildAppPanel = openBuildAppPanel; window.filterBuildIdeas = filterBuildIdeas; window.buildApp = buildApp;
 
 // PRICING
 function openPricingPanel(){ $('pricingPanel').classList.add('show'); closeSidebar(); }
-window.openPricingPanel = openPricingPanel;
 function upgradeToPlan(plan, amount){
   const PAYSTACK_PUBLIC_KEY = localStorage.getItem('wk_paystack_key') || 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY_HERE';
   if (PAYSTACK_PUBLIC_KEY === 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY_HERE') return showToast('💳 Add Paystack Public Key in Settings to enable payments.');
   let handler = PaystackPop.setup({ key: PAYSTACK_PUBLIC_KEY, email: localStorage.getItem('wk_user_email') || 'guest@wiseking.com', amount: amount * 100, currency: 'NGN', ref: 'WK_' + Math.floor((Math.random() * 1000000000) + 1), onClose: function(){ showToast('⚠️ Payment closed.'); }, callback: function(response){ showToast('✅ Payment successful! Ref: ' + response.reference); localStorage.setItem('wk_plan', plan); updatePlanBadge(); closePanel('pricingPanel'); } });
   handler.openIframe();
 }
-window.upgradeToPlan = upgradeToPlan;
+window.openPricingPanel = openPricingPanel; window.upgradeToPlan = upgradeToPlan;
 
+// CHAT SEARCH / THINK / SEARCH TOGGLES
 function toggleChatSearch(){ const bar = $('chatSearchBar'); if (!bar) return; const showing = bar.classList.toggle('show'); if (showing) $('chatSearchInput')?.focus(); else { const inp = $('chatSearchInput'); if (inp) inp.value = ''; document.querySelectorAll('#messagesArea .message').forEach(m => m.style.display = ''); } }
-window.toggleChatSearch = toggleChatSearch;
 document.addEventListener('input', e => { if (e.target.id !== 'chatSearchInput') return; const q = e.target.value.toLowerCase().trim(); document.querySelectorAll('#messagesArea .message').forEach(m => { m.style.display = !q || (m.textContent||'').toLowerCase().includes(q) ? '' : 'none'; }); });
-
 function toggleThinkMode(){ thinkMode = !thinkMode; $('chipThink').classList.toggle('active', thinkMode); showToast(thinkMode ? '🧠 ON' : '🧠 OFF'); }
 function toggleSearchMode(){ searchMode = !searchMode; $('chipSearch').classList.toggle('active', searchMode); showToast(searchMode ? '🌐 ON' : '🌐 OFF'); }
 function startVoiceInput(){ const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return showToast('⚠️ Voice not supported'); const rec = new SR(); rec.lang = 'en-NG'; rec.interimResults = false; rec.onresult = ev => { const t = ev.results[0][0].transcript; const inp = $('messageInput'); inp.value = (inp.value + ' ' + t).trim(); handleInputChange(); }; rec.onerror = () => showToast('⚠️ Voice error'); rec.start(); showToast('🎙️ Listening...'); }
-window.toggleThinkMode = toggleThinkMode; window.toggleSearchMode = toggleSearchMode; window.startVoiceInput = startVoiceInput;
+window.toggleChatSearch = toggleChatSearch; window.toggleThinkMode = toggleThinkMode; window.toggleSearchMode = toggleSearchMode; window.startVoiceInput = startVoiceInput;
 
-// LIVE AI CALL
+// LIVE AI VOICE CALL
 let callRecognition = null, callActive = false, callMuted = false, callSpeaking = false, callRestartTimer = null;
 function startAICall(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3397,7 +3097,6 @@ function startAICall(){
     speakCallText(greeting, () => { if (callActive) { $('callStatus').textContent = '🎙️ Listening...'; startCallListening(); } });
   }, 600);
 }
-window.startAICall = startAICall;
 function startCallListening(){
   if (!callActive || callMuted) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
@@ -3426,42 +3125,44 @@ function startCallListening(){
     callRecognition.start();
   } catch(err){ console.warn('Call error:', err); }
 }
-window.startCallListening = startCallListening;
 function speakCallText(text, onDone){ if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; } callSpeaking = true; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-NG'; u.rate = 1; u.pitch = 1; u.volume = 1; u.onend = () => { callSpeaking = false; if (onDone) onDone(); }; u.onerror = () => { callSpeaking = false; if (onDone) onDone(); }; window.speechSynthesis.speak(u); }
-window.speakCallText = speakCallText;
 function toggleCallMute(){ callMuted = !callMuted; const btn = $('callMuteBtn'); if (callMuted){ btn.innerHTML = '<i class="fas fa-microphone-slash"></i>'; btn.style.background = '#ef4444'; try { if (callRecognition) callRecognition.stop(); } catch(e){} clearTimeout(callRestartTimer); $('callStatus').textContent = '🔇 Muted'; } else { btn.innerHTML = '<i class="fas fa-microphone"></i>'; btn.style.background = 'rgba(255,255,255,0.1)'; $('callStatus').textContent = '🎙️ Listening...'; startCallListening(); } }
 function toggleCallSpeaker(){ const btn = $('callSpeakerBtn'); const isOn = btn.style.background.indexOf('16, 185, 129') >= 0 || btn.style.background.indexOf('#10b981') >= 0; btn.style.background = isOn ? 'rgba(255,255,255,0.1)' : '#10b981'; }
 function endAICall(){ callActive = false; callSpeaking = false; callMuted = false; clearTimeout(callRestartTimer); try { if (callRecognition) callRecognition.stop(); } catch(e){} try { if (callRecognition) callRecognition.abort(); } catch(e){} try { window.speechSynthesis.cancel(); } catch(e){} callRecognition = null; $('aiCallOverlay').style.display = 'none'; showToast('📞 Call ended'); }
-window.toggleCallMute = toggleCallMute; window.toggleCallSpeaker = toggleCallSpeaker; window.endAICall = endAICall;
+window.startAICall = startAICall; window.toggleCallMute = toggleCallMute; window.toggleCallSpeaker = toggleCallSpeaker; window.endAICall = endAICall;
 
-// TEXT TO SPEECH
+// TEXT TO SPEECH (single clean definition)
 let currentUtterance = null, isSpeakingPaused = false, currentSpeakingBtn = null;
-function speakText(text, btn){
+function speakText(text, btnOrLang){
   if (!('speechSynthesis' in window)) return showToast('⚠️ Text-to-Speech not supported');
-  if (currentSpeakingBtn === btn && window.speechSynthesis.speaking){
-    if (window.speechSynthesis.paused){ window.speechSynthesis.resume(); isSpeakingPaused = false; btn.innerHTML = '<i class="fas fa-pause"></i>'; showToast('▶️ Resumed'); }
-    else { window.speechSynthesis.pause(); isSpeakingPaused = true; btn.innerHTML = '<i class="fas fa-play"></i>'; showToast('⏸️ Paused'); }
+  // If called with a language code (from translate), don't use button toggle logic
+  const isLangMode = typeof btnOrLang === 'string';
+  if (!isLangMode && currentSpeakingBtn === btnOrLang && window.speechSynthesis.speaking){
+    if (window.speechSynthesis.paused){ window.speechSynthesis.resume(); isSpeakingPaused = false; btnOrLang.innerHTML = '<i class="fas fa-pause"></i>'; showToast('▶️ Resumed'); }
+    else { window.speechSynthesis.pause(); isSpeakingPaused = true; btnOrLang.innerHTML = '<i class="fas fa-play"></i>'; showToast('⏸️ Paused'); }
     return;
   }
   window.speechSynthesis.cancel();
   if (currentSpeakingBtn) currentSpeakingBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
   const cleanText = String(text || '').replace(/[*#_`>~]/g, '').trim(); if (!cleanText) return;
-  const utterance = new SpeechSynthesisUtterance(cleanText); utterance.lang = 'en-NG'; utterance.rate = 1.0; utterance.pitch = 1.0;
-  currentUtterance = utterance; currentSpeakingBtn = btn; isSpeakingPaused = false;
-  utterance.onend = () => { if (currentSpeakingBtn === btn){ btn.innerHTML = '<i class="fas fa-volume-up"></i>'; currentSpeakingBtn = null; currentUtterance = null; isSpeakingPaused = false; } };
-  utterance.onerror = () => { if (currentSpeakingBtn === btn){ btn.innerHTML = '<i class="fas fa-volume-up"></i>'; currentSpeakingBtn = null; } };
-  btn.innerHTML = '<i class="fas fa-pause"></i>'; window.speechSynthesis.speak(utterance); showToast('🔊 Reading aloud...');
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+  const voiceMap = { en:'en-US',ha:'ha-NG',ar:'ar-SA',fr:'fr-FR',yo:'yo-NG',ig:'ig-NG',sw:'sw-KE',es:'es-ES',pt:'pt-PT',de:'de-DE',zh:'zh-CN',hi:'hi-IN',ru:'ru-RU',ja:'ja-JP',tr:'tr-TR',ur:'ur-PK' };
+  utterance.lang = isLangMode ? (voiceMap[btnOrLang] || 'en-US') : 'en-NG';
+  utterance.rate = isLangMode ? 0.95 : 1.0; utterance.pitch = 1.0;
+  if (!isLangMode){ currentUtterance = utterance; currentSpeakingBtn = btnOrLang; isSpeakingPaused = false; }
+  utterance.onend = () => { if (!isLangMode && currentSpeakingBtn === btnOrLang){ btnOrLang.innerHTML = '<i class="fas fa-volume-up"></i>'; currentSpeakingBtn = null; currentUtterance = null; isSpeakingPaused = false; } };
+  utterance.onerror = () => { if (!isLangMode && currentSpeakingBtn === btnOrLang){ btnOrLang.innerHTML = '<i class="fas fa-volume-up"></i>'; currentSpeakingBtn = null; } };
+  if (!isLangMode) btnOrLang.innerHTML = '<i class="fas fa-pause"></i>';
+  window.speechSynthesis.speak(utterance); showToast('🔊 Reading aloud...');
 }
 window.speakText = speakText;
 
-function initHoldToSpeak(){ /* placeholder for hold-to-speak if needed */ }
-window.initHoldToSpeak = initHoldToSpeak;
-
+// INPUT HANDLING
 function handleInputChange(){ const input = $('messageInput'), btn = $('sendBtn'); if (!input || !btn) return; const has = input.value.trim().length > 0 || uploadedFiles.length > 0; if (isSending) btn.classList.remove('hidden'); else btn.classList.toggle('hidden', !has); input.style.height = 'auto'; const max = window.innerHeight * 0.7; input.style.height = Math.min(input.scrollHeight, max) + 'px'; input.style.overflowY = input.scrollHeight > max ? 'auto' : 'hidden'; }
 function handleKeyDown(e){ if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); if (!isSending) sendMessage(); } }
 function handleSendOrCancel(){ if (isSending) cancelRequest(); else sendMessage(); }
 function cancelRequest(){ if (currentAbortController) currentAbortController.abort(); isSending = false; }
-window.handleInputChange = handleInputChange; window.handleKeyDown = handleKeyDown; window.handleSendOrCancel = handleSendOrCancel;
+window.handleInputChange = handleInputChange; window.handleKeyDown = handleKeyDown; window.handleSendOrCancel = handleSendOrCancel; window.cancelRequest = cancelRequest;
 
 async function handleFiles(e){
   const files = Array.from(e.target.files || []); if (!files.length) return; showToast('📎 Processing '+files.length+' file(s)...');
@@ -3476,24 +3177,21 @@ async function handleFiles(e){
   }));
   updatePreview(); e.target.value = '';
 }
-window.handleFiles = handleFiles;
 function updatePreview(){ const area = $('previewArea'); area.innerHTML = ''; area.classList.toggle('show', uploadedFiles.length > 0); uploadedFiles.forEach((f, i) => { const d = document.createElement('div'); d.className = 'preview-item'; const inner = f.type === 'image' ? '<img src="'+f.dataUrl+'" alt="attachment">' : '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1a24;font-size:22px">📄<span style="font-size:9px;color:#a1a1aa;padding:0 4px;text-align:center;overflow:hidden">'+esc(f.name.slice(0,12))+'</span></div>'; d.innerHTML = inner + '<button class="remove" aria-label="Remove attachment" onclick="removeFile('+i+')">×</button>'; area.appendChild(d); }); }
-window.updatePreview = updatePreview;
 function removeFile(i){ uploadedFiles.splice(i, 1); updatePreview(); handleInputChange(); }
-window.removeFile = removeFile;
 function insertQuickPrompt(t){ $('messageInput').value = t; handleInputChange(); sendMessage(); }
 function useSuggestion(t){ insertQuickPrompt(t); }
-window.useSuggestion = useSuggestion; window.insertQuickPrompt = insertQuickPrompt;
+window.handleFiles = handleFiles; window.updatePreview = updatePreview; window.removeFile = removeFile; window.useSuggestion = useSuggestion; window.insertQuickPrompt = insertQuickPrompt;
 
+// WELCOME / NAV / MODALS
 function goToWelcome(){ window.activeChatId = null; saveChats(); renderMessages(); }
-window.goToWelcome = goToWelcome;
 function closeModal(id){ $(id)?.classList.remove('show'); }
-window.closeModal = closeModal;
 function toggleSection(h){ h.classList.toggle('open'); h.nextElementSibling.classList.toggle('open'); }
 function toggleSidebar(){ $('sidebar').classList.toggle('open'); }
 function closeSidebar(){ $('sidebar').classList.remove('open'); }
-window.toggleSection = toggleSection; window.toggleSidebar = toggleSidebar; window.closeSidebar = closeSidebar;
+window.goToWelcome = goToWelcome; window.closeModal = closeModal; window.toggleSection = toggleSection; window.toggleSidebar = toggleSidebar; window.closeSidebar = closeSidebar;
 
+// RENDER MESSAGES
 function renderMessages(){
   const area = $('messagesArea'); if (!area) return; area.innerHTML = '';
   const chat = window.chats.find(c => c.id === window.activeChatId);
@@ -3502,8 +3200,6 @@ function renderMessages(){
   chat.messages.forEach((msg, idx) => area.appendChild(buildMessageEl(msg, idx, chat.id)));
   const cs = $('chatScroll'); setTimeout(() => { cs.scrollTop = cs.scrollHeight; }, 50); highlightCodeBlocks();
 }
-window.renderMessages = renderMessages;
-
 function buildMessageEl(msg, idx, chatId){
   const el = document.createElement('div'); el.className = 'message ' + msg.role;
   const isAI = msg.role === 'ai'; const isThinking = isAI && msg.streaming === true && !msg.content;
@@ -3523,7 +3219,7 @@ function buildMessageEl(msg, idx, chatId){
     const bar = document.createElement('div'); bar.className = 'msg-action-bar';
     if (isAI) bar.innerHTML = '<button class="msg-action-btn '+(msg.feedback==='up'?'active':'')+'" aria-label="Like" onclick="handleLikeMessage('+idx+')"><i class="fas fa-thumbs-up"></i></button>'
       + '<button class="msg-action-btn '+(msg.feedback==='down'?'active':'')+'" aria-label="Dislike" onclick="handleDislikeMessage('+idx+')"><i class="fas fa-thumbs-down"></i></button>'
-      + '<button class="msg-action-btn" aria-label="Read Aloud" onclick="speakText(document.getElementById(\'msg-text-'+idx+'\').innerText, this)"><i class="fas fa-volume-up"></i></button>'
+      + '<button class="msg-action-btn" aria-label="Read Aloud" onclick="speakText(document.getElementById(\'msg-text-'+idx+'\')?.innerText || \'\', this)"><i class="fas fa-volume-up"></i></button>'
       + '<button class="msg-action-btn" aria-label="Copy" onclick="handleCopyMessage('+idx+')"><i class="fas fa-copy"></i></button>'
       + '<button class="msg-action-btn" aria-label="Regenerate" onclick="handleRegenerateMessage('+idx+')"><i class="fas fa-sync-alt"></i></button>'
       + '<button class="msg-action-btn" aria-label="Share" onclick="handleShareMessage('+idx+')"><i class="fas fa-share"></i></button>';
@@ -3536,6 +3232,7 @@ function buildMessageEl(msg, idx, chatId){
   const mdDiv = el.querySelector('.md'); if (mdDiv) mdDiv.id = 'msg-text-' + idx;
   return el;
 }
+window.renderMessages = renderMessages;
 
 function handleLikeMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; c.messages[idx].feedback = 'up'; saveChats(); renderMessages(); showToast('Thank you! ✅'); }
 function handleDislikeMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; c.messages[idx].feedback = 'down'; saveChats(); renderMessages(); $('dislikeModal').classList.add('show'); }
@@ -3548,8 +3245,8 @@ function saveEditedMessage(){ const c = window.chats.find(x => x.id === window.a
 function handleDeleteMessage(idx){ deletingMessageIdx = idx; $('deleteMessageModal').classList.add('show'); }
 function confirmDeleteMessage(){ const c = window.chats.find(x => x.id === window.activeChatId); if (c && deletingMessageIdx >= 0){ c.messages.splice(deletingMessageIdx, 1); saveChats(); renderMessages(); } closeModal('deleteMessageModal'); deletingMessageIdx = -1; }
 window.handleLikeMessage = handleLikeMessage; window.handleDislikeMessage = handleDislikeMessage; window.submitDislikeFeedback = submitDislikeFeedback; window.handleRegenerateMessage = handleRegenerateMessage; window.handleCopyMessage = handleCopyMessage; window.handleShareMessage = handleShareMessage; window.handleEditMessage = handleEditMessage; window.saveEditedMessage = saveEditedMessage; window.handleDeleteMessage = handleDeleteMessage; window.confirmDeleteMessage = confirmDeleteMessage;
-  
-// ============ API ENGINE ============
+
+// DUAL-ENGINE API (Gemini 2027 + DeepSeek + Cloudflare Proxy support)
 function parseDataUrl(dataUrl){ try { const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); return m ? {mime: m[1], base64: m[2]} : null; } catch(e){ return null; } }
 function buildMemoryContext(){ const parts = []; if (vaultMemories.length){ parts.push('<USER_VAULT>'); vaultMemories.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</USER_VAULT>'); } if (crossChatMemory.length){ parts.push('<CROSS_CHAT_MEMORY>'); crossChatMemory.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</CROSS_CHAT_MEMORY>'); } return parts.join('\n'); }
 
@@ -3560,9 +3257,7 @@ const PERSONAS = {
   comedian: "\n\n[PERSONA: Funny Nigerian comedian. Humour + pidgin while still being accurate and useful.]"
 };
 
-// Mandatory formatting so every answer finishes with Summary / Tips / Next Step
-const FORMAT_ENDING_RULE = `\n\nMANDATORY ANSWER ENDING:
-Every single response MUST end with this exact block at the bottom (never cut it off):
+const FORMAT_ENDING_RULE = `\n\nMANDATORY ANSWER ENDING (unless output is a raw video prompt/scene/lyrics/code):
 ---
 📌 SUMMARY: [1-2 clear sentences summarizing the answer]
 💡 QUICK TIPS:
@@ -3571,7 +3266,7 @@ Every single response MUST end with this exact block at the bottom (never cut it
 - ✅ [Tip 3]
 ➡️ NEXT STEP: [one concrete action the user should take right now]
 
-Never stop mid-sentence. Always finish the full answer and always include the Summary / Quick Tips / Next Step block above.`;
+Never stop mid-sentence. Always finish the full answer.`;
 
 async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal }){
   const messages = [];
@@ -3603,19 +3298,20 @@ async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal 
 }
 
 async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
-  if (!__canCallApi()) return { success:false, error:'Slow down — sending too fast.' };
+  if (!__canCallApi()) return { success:false, error:'Slow down — sending too fast. Wait a few seconds.' };
   if (typeof userText !== 'string' || !userText.trim()) return { success:false, error:'Please enter a message.' };
   if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
   chatHistory = Array.isArray(chatHistory) ? chatHistory : [];
 
   const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
   const deepseekKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || ENV_DEEPSEEK_KEY;
+  const proxyUrl = (localStorage.getItem('wk_proxy_url') || '').trim();
 
   const needsWeb = Boolean(window.searchMode || /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText));
   const preferred = localStorage.getItem('wk_model');
   const modelQueue = preferred
-    ? [preferred, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash']
-    : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash'];
+    ? [preferred, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash']
+    : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
 
   const now = new Date().toLocaleString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
   const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
@@ -3635,7 +3331,7 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
 
   const contents = [];
   history.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
-    if (!m || !['user', 'assistant', 'model'].includes(m.role)) return;
+    if (!m || !['user', 'assistant', 'model', 'ai'].includes(m.role)) return;
     const role = m.role === 'user' ? 'user' : 'model';
     const parts = [{ text: String(m.content || '').slice(0, 6000) }];
     if (role === 'user' && Array.isArray(m.attachments)){
@@ -3685,22 +3381,40 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
     }
   }
 
-  if (!apiKey) return await tryDeepSeek('Gemini API key missing.');
+  if (!apiKey && !proxyUrl) return await tryDeepSeek('Gemini API key missing.');
   let lastGeminiError = 'All Gemini models temporarily unavailable.';
 
   for (const currentModel of modelQueue){
     if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
 
-    const streamUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
-    const normalUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    // Route through Cloudflare Worker if configured, otherwise direct
+    const baseUrl = proxyUrl
+      ? proxyUrl.replace(/\/$/,'') + '/chat'
+      : null;
+
+    const directStreamUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
+    const directNormalUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
 
     for (let attempt = 0; attempt < 2; attempt++){
       try {
         // ---------- STREAMING MODE ----------
         if (typeof onChunk === 'function' && getStreamingEnabled()){
-          const opts = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(buildBody(contents)) };
-          if (signal) opts.signal = signal;
-          const res = await fetch(streamUrl, opts);
+          let res;
+          if (baseUrl){
+            res = await fetch(baseUrl, {
+              method:'POST',
+              headers:{ 'Content-Type':'application/json' },
+              body: JSON.stringify({ model: currentModel, ...buildBody(contents), stream: true }),
+              signal
+            });
+          } else {
+            res = await fetch(directStreamUrl, {
+              method:'POST',
+              headers:{ 'Content-Type':'application/json' },
+              body: JSON.stringify(buildBody(contents)),
+              signal
+            });
+          }
 
           if (!res.ok){
             let errMsg = 'HTTP ' + res.status;
@@ -3740,9 +3454,7 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
             }
           }
 
-          // ---------- SAFE AUTO-CONTINUE ONLY IF TRULY INCOMPLETE ----------
-          const needsContinue = finishReason === 'MAX_TOKENS' ||
-            (!/📌\s*SUMMARY/i.test(fullReply) && fullReply.trim().length > 60);
+          const needsContinue = finishReason === 'MAX_TOKENS' || (!/📌\s*SUMMARY/i.test(fullReply) && fullReply.trim().length > 60);
 
           if (needsContinue && fullReply.trim()){
             try {
@@ -3752,7 +3464,12 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
                 { role:'user', parts:[{ text:'Continue and COMPLETE the answer. Do not repeat what you already wrote. If anything is unfinished, finish it now and end with the mandatory 📌 SUMMARY, 💡 QUICK TIPS, and ➡️ NEXT STEP block.' }] }
               ], false);
 
-              const contRes = await fetch(streamUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(contBody), signal });
+              let contRes;
+              if (baseUrl){
+                contRes = await fetch(baseUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ model: currentModel, ...contBody, stream: true }), signal });
+              } else {
+                contRes = await fetch(directStreamUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(contBody), signal });
+              }
               if (contRes.ok){
                 const cReader = contRes.body.getReader();
                 let cBuf = '';
@@ -3785,9 +3502,22 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
         }
 
         // ---------- NON-STREAMING MODE ----------
-        const opts = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(buildBody(contents)) };
-        if (signal) opts.signal = signal;
-        const response = await fetch(normalUrl, opts);
+        let response;
+        if (baseUrl){
+          response = await fetch(baseUrl, {
+            method:'POST',
+            headers:{ 'Content-Type':'application/json' },
+            body: JSON.stringify({ model: currentModel, ...buildBody(contents), stream: false }),
+            signal
+          });
+        } else {
+          response = await fetch(directNormalUrl, {
+            method:'POST',
+            headers:{ 'Content-Type':'application/json' },
+            body: JSON.stringify(buildBody(contents)),
+            signal
+          });
+        }
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok){
@@ -3811,7 +3541,12 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
               { role:'model', parts:[{ text: reply }] },
               { role:'user', parts:[{ text:'Continue and finish the answer. Include 📌 SUMMARY, 💡 QUICK TIPS, ➡️ NEXT STEP.' }] }
             ], false);
-            const contRes = await fetch(normalUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(contBody), signal });
+            let contRes;
+            if (baseUrl){
+              contRes = await fetch(baseUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ model: currentModel, ...contBody, stream: false }), signal });
+            } else {
+              contRes = await fetch(directNormalUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(contBody), signal });
+            }
             if (contRes.ok){
               const contData = await contRes.json();
               const more = extractText(contData);
@@ -3836,67 +3571,18 @@ async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
 
   return await tryDeepSeek(lastGeminiError);
 }
-
 window.sendMessageWithFallback = sendMessageWithFallback;
-  
-// ============================================================
-// CLIPBOARD + IMAGE INTENT DETECTION (UNIFIED BLOCK)
-// ============================================================
-function wkCopyToClipboard(text) {
-  return new Promise((resolve) => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text)
-          .then(() => resolve(true))
-          .catch(() => resolve(fallbackCopy(text)));
-      } else {
-        resolve(fallbackCopy(text));
-      }
-    } catch (e) {
-      resolve(fallbackCopy(text));
-    }
-  });
-}
 
-function fallbackCopy(text) {
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    ta.remove();
-    return !!ok;
-  } catch (e) {
-    return false;
-  }
-}
-
+// IMAGE INTENT
 function isImageRequest(text) {
   if (!text) return false;
   const l = text.toLowerCase().trim();
-  if (/\b(prompt|script|scene|story|text|poem|essay|code|email|song|lyrics)\b/.test(l) &&
-      !/\b(image|picture|photo|logo)\b/.test(l)) {
-    return false;
-  }
+  if (/\b(prompt|script|scene|story|text|poem|essay|code|email|song|lyrics)\b/.test(l) && !/\b(image|picture|photo|logo)\b/.test(l)) return false;
   return /^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)/i.test(l)
     || /^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i.test(l)
     || /\b(image|picture|photo|logo)\s+of\b/i.test(l)
     || /\b(generate|create|make|draw|design)\s+(a\s+)?(photorealistic|realistic|cinematic|anime|3d|cartoon|logo)/i.test(l);
 }
-
-function isBgRemoval(text) {
-  return text && /remove\s+(the\s+)?background|background\s+removal|remove\s+bg|cut\s+out|transparent\s+background/i.test(text);
-}
-
-function detectLogoIntent(text) {
-  if (!text) return false;
-  const l = text.toLowerCase();
-  return /\b(logo|brandmark|brand\s*mark|emblem|crest|monogram|wordmark|icon\s*design|branding)\b/.test(l);
-}
-
 function extractImagePrompt(text) {
   let t = text.trim();
   t = t.replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(me\s+)?(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)\s*(of\s+)?/i, '');
@@ -3904,37 +3590,15 @@ function extractImagePrompt(text) {
   t = t.replace(/^(an?\s+)?(image|picture|photo|logo)\s+of\s+/i, '');
   return t.trim() || text;
 }
+window.isImageRequest = isImageRequest; window.extractImagePrompt = extractImagePrompt;
 
-// ============================================================
-// SINGLE ENTRY POINT — CALL THIS FROM sendMessage()
-// ============================================================
-function detectMediaIntent(text) {
-  if (isBgRemoval(text)) return { type: 'bg-removal' };
-  if (isImageRequest(text) || detectLogoIntent(text)) {
-    return {
-      type: 'image',
-      prompt: extractImagePrompt(text),
-      isLogo: detectLogoIntent(text)
-    };
-  }
-  return null;
-}
-
-// Export globally
-window.wkCopyToClipboard = wkCopyToClipboard;
-window.isImageRequest = isImageRequest;
-window.isBgRemoval = isBgRemoval;
-window.detectLogoIntent = detectLogoIntent;
-window.extractImagePrompt = extractImagePrompt;
-window.detectMediaIntent = detectMediaIntent;
-  
+// CONTINUATION
 function isContinueCommand(text){
   const t = (text || '').trim().toLowerCase();
   return /^(continue|a\s*cigaba|cigaba|carry\s*on|go\s*on|next|next\s*scene|muje\s*zuwa|wuce|ci\s*gaba|scene\s*\d+|part\s*\d+|episode\s*\d+)$/i.test(t)
     || /^(please\s+)?continue(\s+from.*)?$/i.test(t)
     || /\bcontinue\b/i.test(t) && t.length < 40;
 }
-
 function buildContinuationHint(chat){
   if (!chat || !chat.messages || !chat.messages.length) return '';
   for (let i = chat.messages.length - 1; i >= 0; i--){
@@ -3947,6 +3611,7 @@ function buildContinuationHint(chat){
   return '';
 }
 
+// SEND MESSAGE (single clean flow)
 let __sendLock = false;
 function sendMessage(){
   if (__sendLock || isSending) return; __sendLock = true;
@@ -3965,7 +3630,6 @@ function sendMessage(){
       chat.messages.push(aiMsg); saveChats(); renderMessages(); showToast('🎨 Image generated!'); return;
     }
 
-    // 🔑 Build continuation payload
     let payloadText = text;
     if (isContinueCommand(text)){
       const hint = buildContinuationHint(chat);
@@ -3974,7 +3638,6 @@ function sendMessage(){
     }
 
     const attachments = uploadedFiles.slice(); uploadedFiles = []; updatePreview();
-    // Visible bubble stays short; hidden _payload carries the continuation lock
     const userMsg = { role:'user', content: text || '📎 Attachment', _payload: payloadText, attachments, createdAt: Date.now() };
     chat.messages.push(userMsg);
     input.value = ''; input.style.height = 'auto';
@@ -3999,7 +3662,6 @@ async function triggerResponse(chat, userMsg){
     const all = $('messagesArea').querySelectorAll('.message.ai .md');
     return all.length ? all[all.length - 1] : null;
   };
-
   const onChunk = (currentText) => {
     aiMsg.content = currentText;
     const mdDiv = getLastAIMd();
@@ -4008,7 +3670,6 @@ async function triggerResponse(chat, userMsg){
 
   try {
     const history = chat.messages.filter(m => m !== aiMsg);
-    // 🔑 Send the full payload (with continuation lock) to the AI
     const outgoingText = userMsg._payload || userMsg.content;
     const result = await sendMessageWithFallback(outgoingText, history, currentAbortController.signal, onChunk);
     if (result.success) aiMsg.content = result.reply;
@@ -4025,8 +3686,8 @@ window.triggerResponse = triggerResponse;
 
 // ARTIFACTS
 let currentArtifactCode = '';
-window.openArtifact = function(code){ let cleanCode = code.replace(/^```html\n/, '').replace(/```$/, '').trim(); currentArtifactCode = cleanCode; $('artifactCodeEditor').value = cleanCode; updateArtifactPreview(cleanCode); $('artifactsPanel').classList.add('show'); };
-function updateArtifactPreview(code){ const iframe = $('artifactPreview'); const iframeDoc = iframe.contentDocument || iframe.contentWindow.document; iframeDoc.open(); iframeDoc.write(code); iframeDoc.close(); }
+window.openArtifact = function(code){ let cleanCode = String(code).replace(/^```html\n/, '').replace(/```$/, '').trim(); currentArtifactCode = cleanCode; $('artifactCodeEditor').value = cleanCode; updateArtifactPreview(cleanCode); $('artifactsPanel').classList.add('show'); };
+function updateArtifactPreview(code){ const iframe = $('artifactPreview'); if (!iframe) return; const iframeDoc = iframe.contentDocument || iframe.contentWindow.document; iframeDoc.open(); iframeDoc.write(code); iframeDoc.close(); }
 document.addEventListener('input', function(e){ if (e.target && e.target.id === 'artifactCodeEditor'){ currentArtifactCode = e.target.value; updateArtifactPreview(currentArtifactCode); } });
 window.downloadArtifact = function(){ if (!currentArtifactCode) return; const blob = new Blob([currentArtifactCode], {type:'text/html'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wiseking-artifact.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Artifact Downloaded!'); };
 
@@ -4048,13 +3709,14 @@ function downloadChatAsPDF(){
 }
 window.downloadChatAsPDF = downloadChatAsPDF;
 
-// IMPORT / EXPORT DATA
+// IMPORT / EXPORT
 function exportData(){ const data = {chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary, exportedAt: new Date().toISOString()}; const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wiseking-backup-'+Date.now()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Exported'); }
 function importData(e){ const file = e.target.files[0]; if (!file) return; const fr = new FileReader(); fr.onload = ev => { try { const data = JSON.parse(ev.target.result); if (data.chats){ window.chats = data.chats; saveChats(); renderMessages(); } if (data.vault){ vaultMemories = data.vault; saveVault(); } if (data.memory){ crossChatMemory = data.memory; saveCrossChatMemory(); } if (data.music){ musicLibrary = data.music; saveMusic(); } showToast('✅ Imported'); } catch(err){ showToast('⚠️ Invalid file'); } }; fr.readAsText(file); e.target.value = ''; }
 window.exportData = exportData; window.importData = importData;
 
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; $('installAppBtn').style.display = 'inline-flex'; });
-window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; $('installAppBtn').style.display = 'none'; showToast('✅ Installed!'); });
+// PWA
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; if ($('installAppBtn')) $('installAppBtn').style.display = 'inline-flex'; });
+window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; if ($('installAppBtn')) $('installAppBtn').style.display = 'none'; showToast('✅ Installed!'); });
 async function promptInstallApp(){ if (!deferredInstallPrompt) return showToast('Menu → "Add to Home Screen"'); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
 window.promptInstallApp = promptInstallApp;
 window.addEventListener('beforeunload', () => { try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){} });
@@ -4062,15 +3724,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // COACH
 function openCoachPanel(){ $('coachPanel').classList.add('show'); closeSidebar(); generateDailyTip(); }
-window.openCoachPanel = openCoachPanel;
 async function generateDailyTip(){ const box = $('coachDailyTip'); if (!box) return; box.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Crafting your tip...'; const pillars = ['Knowledge','Skill','Wealth','Health','Character']; const pillar = pillars[Math.floor(Math.random() * pillars.length)]; const day = new Date().toLocaleDateString('en-NG', {weekday:'long', month:'short', day:'numeric'}); const prompt = 'Give me ONE Daily Tip in this exact format:\n\n🌅 TIP OF THE DAY\nPillar: ' + pillar + '\nTip: [2–3 practical sentences for a user in Nigeria. ' + day + '.]\nAction: [one thing to do in the next 24 hours]\nBismillah. Go and become better.'; const res = await sendMessageWithFallback(prompt); if (res.success){ box.innerHTML = '<div class="md">' + renderMarkdown(res.reply) + '</div>'; highlightCodeBlocks(); } else box.innerHTML = '<span style="color:#fca5a5">⚠️ ' + esc(res.error||'Try again') + '</span>'; }
-window.generateDailyTip = generateDailyTip;
 async function coachAskPillar(pillar){ const out = $('coachAnswerOutput'); if (!out) return; out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is thinking...</div>'; const prompt = 'You are Wise King Coach. Teach me one improvement in the ' + pillar + ' pillar.\nFormat:\n🎯 PILLAR: ' + pillar + '\nINSIGHT: [2 sentences]\nTODAY\'S ACTION: [one concrete step]\nCOMMON MISTAKE: [one warning]\nKeep it short, practical, Nigeria-aware.'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
-window.coachAskPillar = coachAskPillar;
 async function generate7DayPlan(){ const goal = $('coachGoalInput').value.trim(); if (!goal) return showToast('Type your goal first'); const out = $('coachPlanOutput'); out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Building your 7-day plan...</div>'; const prompt = 'Create a 7-Day Improvement Plan for this goal: "' + goal + '".\nFormat each day:\nDAY 1 — [Theme]\n  • Action: [one clear task]\n  • Time: [minutes]\n  • Success marker: [how I know it is done]\n\n...continue for Days 2–7.\nEnd with: "Bismillah. Consistency beats intensity."'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); showToast('✅ Plan ready!'); } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
-window.generate7DayPlan = generate7DayPlan;
 async function coachAskFree(){ const q = $('coachAskInput').value.trim(); if (!q) return showToast('Type your question'); const out = $('coachAnswerOutput'); out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is answering...</div>'; const prompt = 'As Wise King Coach, answer:\n\n' + q + '\n\nFormat:\n💬 ANSWER: [clear, direct]\n💡 TIP: [one insight]\n➡️ NEXT STEP: [one action today]'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); $('coachAskInput').value = ''; } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
-window.coachAskFree = coachAskFree;
+window.openCoachPanel = openCoachPanel; window.generateDailyTip = generateDailyTip; window.coachAskPillar = coachAskPillar; window.generate7DayPlan = generate7DayPlan; window.coachAskFree = coachAskFree;
 
 // INIT
 function init(){
@@ -4078,7 +3736,7 @@ function init(){
     $('loginLogo').innerHTML = window.WK_LOGO_INLINE(84);
     $('brandLogo').innerHTML = window.WK_LOGO_INLINE(34);
     $('welcomeLogo').innerHTML = window.WK_LOGO_INLINE(96);
-    $('callCrown').innerHTML = window.WK_LOGO_INLINE(70);
+    if ($('callCrown')) $('callCrown').innerHTML = window.WK_LOGO_INLINE(70);
 
     loadVault(); loadLibrary(); loadCrossChatMemory(); loadTheme(); loadCustomPersonas();
     loadChatsFromLocalStorage();
@@ -4087,6 +3745,7 @@ function init(){
     const av = localStorage.getItem('wk_user_avatar'); if (av) applyAvatar(av); else applyAvatar(savedName || 'WK');
     const k1 = localStorage.getItem('wk_api_key'); if (k1) $('apiKeyInput').value = k1;
     const dk = localStorage.getItem('wk_deepseek_key'); if (dk) $('deepseekKeyInput').value = dk;
+    const pu = localStorage.getItem('wk_proxy_url'); if (pu && $('proxyUrlInput')) $('proxyUrlInput').value = pu;
     const rk = localStorage.getItem('wk_replicate_key'); if (rk) $('replicateKeyInput').value = rk;
     const pk = localStorage.getItem('wk_paystack_key'); if (pk) $('paystackKeyInput').value = pk;
     const m = localStorage.getItem('wk_model'); if (m) $('modelSelect').value = m;
@@ -4103,16 +3762,17 @@ const sp = $('sharePopup'); if (sp) sp.addEventListener('click', e => { if (e.ta
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 setTimeout(setupProfileButton, 400);
 setTimeout(setupProfileButton, 1200);
-
-// keep SYSTEM_PROMPT formatted
-if (typeof SYSTEM_PROMPT !== 'undefined') {
-  window.SYSTEM_PROMPT = SYSTEM_PROMPT + `\n\nFORMATTING RULES:\n1. Use ✅ green checkmarks for checklists/features.\n2. Use ### headings and **bold** for emphasis.\n3. Use fenced code blocks with language tags for code.\n4. Use inline backticks for variables/files.\n5. Keep explanations clear, structured, and professional.`;
-}
 </script>
+
+<!-- LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
 </body>
 </html>
 
-  
-
-  
-    
