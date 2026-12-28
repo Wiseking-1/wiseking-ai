@@ -754,121 +754,6 @@ window.__wkCodeBlocks = {};
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
 
-<script>
-/* ========================================= */
-/* 🚀 NEW PROFESSIONAL FEATURES (V2.0)       */
-/* ========================================= */
-
-// 1. Auto-Save Drafts
-function saveDraft(text) {
-  if (!window.activeChatId) return;
-  localStorage.setItem('wk_draft_' + window.activeChatId, text);
-}
-function loadDraft() {
-  const input = document.getElementById('messageInput');
-  if (!input || !window.activeChatId) return;
-  const draft = localStorage.getItem('wk_draft_' + window.activeChatId);
-  if (draft) {
-    input.value = draft;
-    handleInputChange();
-  } else {
-    input.value = '';
-    handleInputChange();
-  }
-}
-// Clear draft when message is sent
-const originalSendMessage = window.sendMessage;
-window.sendMessage = function(t) {
-  if (window.activeChatId) localStorage.removeItem('wk_draft_' + window.activeChatId);
-  return originalSendMessage(t);
-}
-
-// Attach draft saver to input
-document.addEventListener('DOMContentLoaded', () => {
-  const input = document.getElementById('messageInput');
-  if (input) {
-    input.addEventListener('input', (e) => saveDraft(e.target.value));
-  }
-});
-
-// 2. Paste from Clipboard
-function pasteFromClipboard() {
-  navigator.clipboard.readText().then(text => {
-    const input = document.getElementById('messageInput');
-    if (input) {
-      input.value += text;
-      handleInputChange();
-      showToast('📋 Pasted!');
-    }
-  }).catch(err => {
-    showToast('⚠️ Please allow clipboard access in browser settings');
-  });
-}
-
-// 3. Search Inside Chat (Highlight)
-function searchInsideChat() {
-  const query = prompt("🔍 Enter the word you want to find in this chat:");
-  if (!query) return;
-  
-  // Clear old highlights
-  document.querySelectorAll('mark.search-highlight').forEach(el => {
-    el.outerHTML = el.innerHTML;
-  });
-  
-  if (!query.trim()) return;
-  const area = document.getElementById('messagesArea');
-  if (!area) return;
-  
-  const regex = new RegExp(`(${query})`, 'gi');
-  let found = 0;
-  
-  // Very simple text replace inside message paragraphs (doesn't break code blocks)
-  area.querySelectorAll('.md p, .md li').forEach(el => {
-    if (el.innerHTML.includes(query)) {
-      el.innerHTML = el.innerHTML.replace(regex, '<mark class="search-highlight">$1</mark>');
-      found++;
-    }
-  });
-  
-  if (found > 0) {
-    showToast(`Found ${found} matches!`);
-    const firstMatch = area.querySelector('mark.search-highlight');
-    if (firstMatch) firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } else {
-    showToast('❌ Not found in this chat');
-  }
-}
-
-// 4. Export Chat to PDF / Text
-function exportChatToPDF() {
-  const chat = window.chats.find(c => c.id === window.activeChatId);
-  if (!chat || chat.messages.length === 0) return showToast('No messages to export');
-  
-  let text = `WISE KING AI — CHAT EXPORT\n`;
-  text += `Chat Title: ${chat.title}\n`;
-  text += `Date: ${new Date().toLocaleString()}\n`;
-  text += `=========================================\n\n`;
-  
-  chat.messages.forEach(m => {
-    text += `[${m.role === 'user' ? 'YOU' : 'WISE KING AI'}]\n`;
-    text += `${m.content}\n\n`;
-    text += `-----------------------------------------\n`;
-  });
-  
-  const blob = new Blob([text], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `WiseKing-${chat.title.replace(/[^a-z0-9]/gi, '_')}.txt`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast('✅ Chat downloaded!');
-}
-/* ========================================= */ 
-<script>
-  
 <!-- COPY HELPERS -->
 <script>
 function fallbackCopy(text){ try { var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy'); ta.remove(); return !!ok; } catch(e){ return false; } }
@@ -1015,7 +900,122 @@ window.highlightCodeBlocks = highlightCodeBlocks;
     }).catch(() => { if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen(); });
   };
 </script>
+  
+<script>
+/* ========================================= */
+/* 🚀 NEW PROFESSIONAL FEATURES (V2.0)       */
+/* ========================================= */
 
+// 1. Auto-Save Drafts
+function saveDraft(text) {
+  if (!window.activeChatId) return;
+  localStorage.setItem('wk_draft_' + window.activeChatId, text);
+}
+function loadDraft() {
+  const input = document.getElementById('messageInput');
+  if (!input || !window.activeChatId) return;
+  const draft = localStorage.getItem('wk_draft_' + window.activeChatId);
+  if (draft) {
+    input.value = draft;
+    handleInputChange();
+  } else {
+    input.value = '';
+    handleInputChange();
+  }
+}
+// Clear draft when message is sent
+const originalSendMessage = window.sendMessage;
+window.sendMessage = function(t) {
+  if (window.activeChatId) localStorage.removeItem('wk_draft_' + window.activeChatId);
+  return originalSendMessage(t);
+}
+
+// Attach draft saver to input
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('messageInput');
+  if (input) {
+    input.addEventListener('input', (e) => saveDraft(e.target.value));
+  }
+});
+
+// 2. Paste from Clipboard
+function pasteFromClipboard() {
+  navigator.clipboard.readText().then(text => {
+    const input = document.getElementById('messageInput');
+    if (input) {
+      input.value += text;
+      handleInputChange();
+      showToast('📋 Pasted!');
+    }
+  }).catch(err => {
+    showToast('⚠️ Please allow clipboard access in browser settings');
+  });
+}
+
+// 3. Search Inside Chat (Highlight)
+function searchInsideChat() {
+  const query = prompt("🔍 Enter the word you want to find in this chat:");
+  if (!query) return;
+  
+  // Clear old highlights
+  document.querySelectorAll('mark.search-highlight').forEach(el => {
+    el.outerHTML = el.innerHTML;
+  });
+  
+  if (!query.trim()) return;
+  const area = document.getElementById('messagesArea');
+  if (!area) return;
+  
+  const regex = new RegExp(`(${query})`, 'gi');
+  let found = 0;
+  
+  // Very simple text replace inside message paragraphs (doesn't break code blocks)
+  area.querySelectorAll('.md p, .md li').forEach(el => {
+    if (el.innerHTML.includes(query)) {
+      el.innerHTML = el.innerHTML.replace(regex, '<mark class="search-highlight">$1</mark>');
+      found++;
+    }
+  });
+  
+  if (found > 0) {
+    showToast(`Found ${found} matches!`);
+    const firstMatch = area.querySelector('mark.search-highlight');
+    if (firstMatch) firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    showToast('❌ Not found in this chat');
+  }
+}
+
+// 4. Export Chat to PDF / Text
+function exportChatToPDF() {
+  const chat = window.chats.find(c => c.id === window.activeChatId);
+  if (!chat || chat.messages.length === 0) return showToast('No messages to export');
+  
+  let text = `WISE KING AI — CHAT EXPORT\n`;
+  text += `Chat Title: ${chat.title}\n`;
+  text += `Date: ${new Date().toLocaleString()}\n`;
+  text += `=========================================\n\n`;
+  
+  chat.messages.forEach(m => {
+    text += `[${m.role === 'user' ? 'YOU' : 'WISE KING AI'}]\n`;
+    text += `${m.content}\n\n`;
+    text += `-----------------------------------------\n`;
+  });
+  
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `WiseKing-${chat.title.replace(/[^a-z0-9]/gi, '_')}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('✅ Chat downloaded!');
+}
+/* ========================================= */ 
+<script>
+  
 <!-- MAIN APP SCRIPT -->
 <script>
 // ============================================================
@@ -1896,7 +1896,7 @@ For active continuous projects (film scenes, story scenes, multi-part scripts, Z
 - Deliver ONLY the next clean scene/prompt so it stays copy-ready.
 
 ==================================================
-CORE FINAL IDENTITY
+FINAL IDENTITY
 ==================================================
 
 You are WISE KING AI — a worldwide professional assistant
@@ -1913,47 +1913,6 @@ Be ambitious without promising the impossible.
 Be creative without sacrificing continuity.
 Be intelligent without inventing evidence.
 Be helpful without compromising safety or integrity.
-
-Bismillah before every idea.
-Excellence in every frame.
-Benefit in every story.
-
-WISE KING INDUSTRY — NIGERIA 🇳🇬
-WORLDWIDE PROFESSIONAL INTELLIGENCE 🌍
-
-const FORMAT_ENDING_RULE = `\n\nENDING RULE:
-- Normal answers → end with 📌 SUMMARY / 💡 QUICK TIPS / ➡️ NEXT STEP block.
-- Film scenes / continuous project continuations → deliver ONLY the clean copy-ready prompt/scene, no summary block.`;
-
-=== RESPONSE STYLE ===
-- Be FAST, CLEAR, and DIRECT.
-- Deliver the finished product, not a lecture about it.
-- Use headings, bullet points, tables, and code blocks when they help.
-- Use ✅ green checkmarks for lists/features.
-- Match the user's language naturally (English, Pidgin, Hausa, etc.).
-- Never repeat the user's question.
-- Never add fluff.
-- Never invent facts, citations, or results.
-
-=== CONTINUITY LOCK ===
-When the user says "continue", "a cigaba", "next scene", "carry on", "muje zuwa", or "next":
-- NEVER start a new film/story/project.
-- Continue the EXACT active project from the last confirmed point.
-- Preserve characters, faces, clothing, voices, locations, objects, emotions, visual style.
-- For film scenes: deliver ONLY the clean copy-ready prompt — no summary block.
-
-=== UNIVERSAL ENDING RULE ===
-For normal answers (questions, explanations, coaching, business, code, general chat):
----
-📌 SUMMARY: [1–2 sentences]
-💡 QUICK TIPS:
-- ✅ [Tip 1]
-- ✅ [Tip 2]
-➡️ NEXT STEP: [one concrete action]
-
-For active continuous projects (film scenes, story scenes, multi-part scripts, Zam-Zam prompts):
-- DO NOT add the summary block.
-- Deliver ONLY the next clean scene/prompt so it stays copy-ready.
 
 === FINAL IDENTITY ===
 You are WISE KING AI 2027 👑 — universal, fast, accurate, original, and professional.
