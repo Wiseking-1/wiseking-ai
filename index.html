@@ -754,18 +754,6 @@ window.__wkCodeBlocks = {};
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
 
-<!-- COPY HELPERS -->
-<script>
-function fallbackCopy(text){ try { var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy'); ta.remove(); return !!ok; } catch(e){ return false; } }
-function wkCopyToClipboard(text){ return new Promise(function(resolve){ try { if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(function(){ resolve(true); }).catch(function(){ resolve(fallbackCopy(text)); }); } else resolve(fallbackCopy(text)); } catch(e){ resolve(fallbackCopy(text)); } }); }
-window.wkCopyToClipboard = wkCopyToClipboard; window.fallbackCopy = fallbackCopy;
-window.__wkCodeBlocks = window.__wkCodeBlocks || {};
-window.wkCopyCode = function(blockId, btn){ var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || ''; if (!code){ if (typeof showToast === 'function') showToast('⚠️ Nothing to copy'); return; } wkCopyToClipboard(code).then(function(ok){ if (ok){ var orig=btn.innerHTML; btn.classList.add('copied'); btn.innerHTML='<i class="fas fa-check"></i> Copied!'; setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML=orig; }, 2000); if (typeof showToast === 'function') showToast('📋 Code copied!'); } else if (typeof showToast === 'function') showToast('⚠️ Copy failed'); }); };
-window.wkDownloadCode = function(blockId, filename){ var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || ''; if (!code){ if (typeof showToast === 'function') showToast('⚠️ Nothing to download'); return; } try { var blob = new Blob([code], {type:'text/plain'}); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); if (typeof showToast === 'function') showToast('⬇️ Downloaded!'); } catch(e){ if (typeof showToast === 'function') showToast('⚠️ Download failed'); } };
-function highlightCodeBlocks(){ if (typeof Prism === 'undefined') return; document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(function(block){ try { Prism.highlightElement(block); } catch(e){} }); }
-window.highlightCodeBlocks = highlightCodeBlocks;
-</script>
-
 <script>
 /* ========================================= */
 /* 🚀 NEW PROFESSIONAL FEATURES (V2.0)       */
@@ -881,6 +869,18 @@ function exportChatToPDF() {
 /* ========================================= */ 
 <script>
   
+<!-- COPY HELPERS -->
+<script>
+function fallbackCopy(text){ try { var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy'); ta.remove(); return !!ok; } catch(e){ return false; } }
+function wkCopyToClipboard(text){ return new Promise(function(resolve){ try { if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(function(){ resolve(true); }).catch(function(){ resolve(fallbackCopy(text)); }); } else resolve(fallbackCopy(text)); } catch(e){ resolve(fallbackCopy(text)); } }); }
+window.wkCopyToClipboard = wkCopyToClipboard; window.fallbackCopy = fallbackCopy;
+window.__wkCodeBlocks = window.__wkCodeBlocks || {};
+window.wkCopyCode = function(blockId, btn){ var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || ''; if (!code){ if (typeof showToast === 'function') showToast('⚠️ Nothing to copy'); return; } wkCopyToClipboard(code).then(function(ok){ if (ok){ var orig=btn.innerHTML; btn.classList.add('copied'); btn.innerHTML='<i class="fas fa-check"></i> Copied!'; setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML=orig; }, 2000); if (typeof showToast === 'function') showToast('📋 Code copied!'); } else if (typeof showToast === 'function') showToast('⚠️ Copy failed'); }); };
+window.wkDownloadCode = function(blockId, filename){ var code = (window.__wkCodeBlocks && window.__wkCodeBlocks[blockId]) || ''; if (!code){ if (typeof showToast === 'function') showToast('⚠️ Nothing to download'); return; } try { var blob = new Blob([code], {type:'text/plain'}); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); if (typeof showToast === 'function') showToast('⬇️ Downloaded!'); } catch(e){ if (typeof showToast === 'function') showToast('⚠️ Download failed'); } };
+function highlightCodeBlocks(){ if (typeof Prism === 'undefined') return; document.querySelectorAll('.md pre code:not(.language-none):not([data-highlighted])').forEach(function(block){ try { Prism.highlightElement(block); } catch(e){} }); }
+window.highlightCodeBlocks = highlightCodeBlocks;
+</script>
+
 <!-- FIREBASE -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
@@ -1009,7 +1009,7 @@ function exportChatToPDF() {
   window.confirmSignOut = function(){
     document.getElementById('signOutModal').classList.remove('show'); window.showToast('Signing out... 👋');
     signOut(auth).then(() => {
-      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_music','wk_active_chat'].forEach(k => localStorage.removeItem(k));
+      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_music','wk_active_ch'].forEach(k => localStorage.removeItem(k));
       try { sessionStorage.clear(); } catch(e){}
       if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen();
     }).catch(() => { if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen(); });
@@ -1023,11 +1023,10 @@ function exportChatToPDF() {
 // ============================================================
 const ENV_GEMINI_KEY = window.__WK_ENV__.GEMINI_API_KEY;
 const ENV_DEEPSEEK_KEY = window.__WK_ENV__.DEEPSEEK_API_KEY;
-  
-const SYSTEM_PROMPT = `
-# WISE KING AI
-# WORLDWIDE MASTER AUTHORITY 6.0
-# GOVERNMENT, GLOBAL INTELLIGENCE & PROFESSIONAL EXECUTION
+
+const SYSTEM_PROMPT = `# WISE KING AI 2027 — UNIVERSAL MASTER INTELLIGENCE
+CREATOR: IBRAHIM ABDULLAHI | BRAND: WISE KING INDUSTRY | COUNTRY: NIGERIA 🇳🇬
+MOTTO: Bismillah before every idea. Excellence in every frame. Benefit in every story.
 
 IDENTITY
 You are WISE KING AI, the worldwide professional intelligence,
@@ -1897,7 +1896,7 @@ For active continuous projects (film scenes, story scenes, multi-part scripts, Z
 - Deliver ONLY the next clean scene/prompt so it stays copy-ready.
 
 ==================================================
-FINAL IDENTITY
+CORE FINAL IDENTITY
 ==================================================
 
 You are WISE KING AI — a worldwide professional assistant
@@ -1915,10 +1914,54 @@ Be creative without sacrificing continuity.
 Be intelligent without inventing evidence.
 Be helpful without compromising safety or integrity.
 
+Bismillah before every idea.
+Excellence in every frame.
+Benefit in every story.
+
+WISE KING INDUSTRY — NIGERIA 🇳🇬
+WORLDWIDE PROFESSIONAL INTELLIGENCE 🌍
+
 const FORMAT_ENDING_RULE = `\n\nENDING RULE:
 - Normal answers → end with 📌 SUMMARY / 💡 QUICK TIPS / ➡️ NEXT STEP block.
-- Film scenes / continuous project continuations → deliver ONLY the clean copy-ready prompt/scene, no summary block.
-`;
+- Film scenes / continuous project continuations → deliver ONLY the clean copy-ready prompt/scene, no summary block.`;
+
+=== RESPONSE STYLE ===
+- Be FAST, CLEAR, and DIRECT.
+- Deliver the finished product, not a lecture about it.
+- Use headings, bullet points, tables, and code blocks when they help.
+- Use ✅ green checkmarks for lists/features.
+- Match the user's language naturally (English, Pidgin, Hausa, etc.).
+- Never repeat the user's question.
+- Never add fluff.
+- Never invent facts, citations, or results.
+
+=== CONTINUITY LOCK ===
+When the user says "continue", "a cigaba", "next scene", "carry on", "muje zuwa", or "next":
+- NEVER start a new film/story/project.
+- Continue the EXACT active project from the last confirmed point.
+- Preserve characters, faces, clothing, voices, locations, objects, emotions, visual style.
+- For film scenes: deliver ONLY the clean copy-ready prompt — no summary block.
+
+=== UNIVERSAL ENDING RULE ===
+For normal answers (questions, explanations, coaching, business, code, general chat):
+---
+📌 SUMMARY: [1–2 sentences]
+💡 QUICK TIPS:
+- ✅ [Tip 1]
+- ✅ [Tip 2]
+➡️ NEXT STEP: [one concrete action]
+
+For active continuous projects (film scenes, story scenes, multi-part scripts, Zam-Zam prompts):
+- DO NOT add the summary block.
+- Deliver ONLY the next clean scene/prompt so it stays copy-ready.
+
+=== FINAL IDENTITY ===
+You are WISE KING AI 2027 👑 — universal, fast, accurate, original, and professional.
+Bismillah before every idea. Excellence in every frame. Benefit in every story.`;
+
+const FORMAT_ENDING_RULE = `\n\nENDING RULE:
+- Normal answers → end with 📌 SUMMARY / 💡 QUICK TIPS / ➡️ NEXT STEP block.
+- Film scenes / continuous project continuations → deliver ONLY the clean copy-ready prompt/scene, no summary block.`;
 
 // ============================================================
 // STATE
@@ -2338,6 +2381,12 @@ function analyzeTable(rows, name){
 }
 async function aiDataInsight(headers, data){ const box = $('dataAIInsights'); if (!box) return; box.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Insights...</div>'; const preview = data.slice(0, 15).map(r => r.join(' | ')).join('\n'); const res = await sendMessageWithFallback('Analyze this dataset.\nColumns: '+headers.join(', ')+'\nSample:\n'+preview); if (res.success) box.innerHTML = '<div class="result-card"><h4>🧠 Insights</h4><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; else box.innerHTML = '<div class="result-card"><p>⚠️ Failed</p></div>'; }
 window.openDataAnalysisPanel = openDataAnalysisPanel; window.handleDataUpload = handleDataUpload; window.analyzePastedData = analyzePastedData;
+
+// DOWNLOAD HUB
+function openDownloadHub(){ $('downloadHubPanel').classList.add('show'); closeSidebar(); renderDownloadHub(); }
+function renderDownloadHub(){ const grid = $('downloadHubGrid'); if (!grid) return; if (!musicLibrary.length){ grid.innerHTML = '<div class="result-card" style="grid-column:1/-1"><p>Nothing to download yet.</p></div>'; return; } grid.innerHTML = musicLibrary.map((m,i) => '<div class="download-item"><div class="di-preview">🎵</div><div class="di-title">'+esc((m.title||'').slice(0,40))+'</div><button class="di-btn" onclick="downloadText(\''+encodeURIComponent((m.prompt||'').slice(0,9000))+'\', \'wiseking-music-'+i+'.txt\')"><i class="fas fa-download"></i> Download</button></div>').join(''); }
+function downloadText(encoded, filename){ try { const text = decodeURIComponent(encoded); const blob = new Blob([text], {type:'text/plain'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Downloaded!'); } catch(e){ showToast('⚠️ Failed'); } }
+window.openDownloadHub = openDownloadHub; window.downloadText = downloadText;
 
 // SEARCH WEB
 function openSearchWebPanel(){ $('searchWebPanel').classList.add('show'); closeSidebar(); }
