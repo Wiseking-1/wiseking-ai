@@ -52,10 +52,24 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.chat
 .brand-logo{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
 .welcome-logo{width:96px!important;height:96px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
 .login-logo{width:84px!important;height:84px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
-.ai-orb{position:fixed;bottom:100px;right:20px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d67b,#b8942f 55%,#5c4228 100%);box-shadow:0 0 28px rgba(212,175,55,.65),inset 0 -6px 14px rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;cursor:pointer;z-index:70;animation:orbFloat 3.2s ease-in-out infinite;border:2px solid rgba(245,214,123,.5)}
-.ai-orb::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--accent);animation:pulseRing 2.2s ease-out infinite;opacity:.6}
-.ai-orb i{color:#1a1408;font-size:22px;position:relative;z-index:1}
+.ai-orb{
+  position:fixed;bottom:210px;right:18px;width:60px;height:60px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#f5d67b,#b8942f 55%,#5c4228 100%);
+  box-shadow:0 0 26px rgba(212,175,55,.6),inset 0 -6px 14px rgba(0,0,0,.35);
+  display:none;align-items:center;justify-content:center;cursor:grab;z-index:70;
+  animation:orbFloat 3.2s ease-in-out infinite;border:2px solid rgba(245,214,123,.5);
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  transition:opacity .2s, box-shadow .2s;
+}
+.ai-orb:active{cursor:grabbing;animation:none;transform:scale(1.06)}
+.ai-orb::before{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:2px solid var(--accent);animation:pulseRing 2.2s ease-out infinite;opacity:.55;pointer-events:none;
+}
+.ai-orb i{color:#1a1408;font-size:21px;position:relative;z-index:1;pointer-events:none}
 .ai-orb.show{display:flex}
+.ai-orb.dragging{animation:none;opacity:.9;box-shadow:0 0 40px rgba(245,214,123,.9)}
+.ai-orb.hide-while-typing{opacity:0;pointer-events:none}  
 #loginScreen{position:fixed;inset:0;background:radial-gradient(circle at 15% 15%,rgba(212,175,55,.16) 0%,transparent 55%),radial-gradient(circle at 85% 85%,rgba(111,191,115,.10) 0%,transparent 55%),var(--bg-primary);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px;overflow-y:auto}
 #loginScreen.hidden{opacity:0;pointer-events:none;display:none}
 .login-card{width:100%;max-width:440px;background:linear-gradient(180deg,var(--bg-secondary),var(--bg-elevated));border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:38px 34px;box-shadow:var(--shadow-lg);animation:slideUp .5s;text-align:center;margin:auto;position:relative;overflow:hidden}
@@ -1050,9 +1064,15 @@ function handleProfilePhotoUpload(e){
 }
 window.handleProfilePhotoUpload = handleProfilePhotoUpload;
 
-function orbQuickAction(){ createNewChat(); $('messageInput')?.focus(); showToast('👑 New chat ready'); }
+function orbQuickAction(){
+  const orb = document.getElementById('aiOrb');
+  if (orb) orb.classList.remove('hide-while-typing');
+  const inp = document.getElementById('messageInput');
+  if (inp) inp.focus();
+  showToast('👑 Ready — type or drag the crown');
+}
 window.orbQuickAction = orbQuickAction;
-
+  
 function renderMarkdown(src){
   let s = String(src || '');
   const SENTINEL = '\u0001WKCB' + Math.random().toString(36).slice(2,6) + '\u0001';
@@ -1851,11 +1871,114 @@ window.addEventListener('pagehide', () => { try { localStorage.setItem('wk_chats
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){} } });
 setInterval(() => { try { if (Array.isArray(window.chats)) localStorage.setItem('wk_chats_backup', JSON.stringify(window.chats)); } catch(e){} }, 15000);
 
+// ============================================================
+// FLOATING CROWN ORB — DRAGGABLE + AUTO-HIDE WHILE TYPING
+// ============================================================
+let orbMoved = false, orbStartX = 0, orbStartY = 0, orbOriginX = 0, orbOriginY = 0, orbDownTime = 0;
+
+function initOrbDrag(){
+  const orb = document.getElementById('aiOrb');
+  if (!orb || orb._dragBound) return;
+  orb._dragBound = true;
+
+  try {
+    const sx = localStorage.getItem('wk_orb_x');
+    const sy = localStorage.getItem('wk_orb_y');
+    if (sx !== null && sy !== null){
+      const x = parseFloat(sx), y = parseFloat(sy);
+      if (!isNaN(x) && !isNaN(y)){
+        orb.style.left = x + 'px'; orb.style.top = y + 'px';
+        orb.style.right = 'auto'; orb.style.bottom = 'auto';
+      }
+    }
+  } catch(e){}
+
+  const getPoint = (ev) => {
+    if (ev.touches && ev.touches[0]) return { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+    if (ev.changedTouches && ev.changedTouches[0]) return { x: ev.changedTouches[0].clientX, y: ev.changedTouches[0].clientY };
+    return { x: ev.clientX, y: ev.clientY };
+  };
+
+  const onDown = (ev) => {
+    const p = getPoint(ev);
+    const rect = orb.getBoundingClientRect();
+    orbMoved = false;
+    orbStartX = p.x; orbStartY = p.y;
+    orbOriginX = rect.left; orbOriginY = rect.top;
+    orbDownTime = Date.now();
+    orb.classList.add('dragging');
+    document.addEventListener('mousemove', onMove, { passive:false });
+    document.addEventListener('touchmove', onMove, { passive:false });
+    document.addEventListener('mouseup', onUp);
+    document.addEventListener('touchend', onUp);
+  };
+
+  const onMove = (ev) => {
+    const p = getPoint(ev);
+    const dx = p.x - orbStartX, dy = p.y - orbStartY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) orbMoved = true;
+    if (ev.cancelable) ev.preventDefault();
+    const size = orb.offsetWidth || 60;
+    let nx = orbOriginX + dx, ny = orbOriginY + dy;
+    nx = Math.max(6, Math.min(window.innerWidth - size - 6, nx));
+    ny = Math.max(6, Math.min(window.innerHeight - size - 6, ny));
+    orb.style.left = nx + 'px'; orb.style.top = ny + 'px';
+    orb.style.right = 'auto'; orb.style.bottom = 'auto';
+  };
+
+  const onUp = () => {
+    orb.classList.remove('dragging');
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    document.removeEventListener('touchend', onUp);
+    try {
+      const rect = orb.getBoundingClientRect();
+      localStorage.setItem('wk_orb_x', Math.round(rect.left));
+      localStorage.setItem('wk_orb_y', Math.round(rect.top));
+    } catch(e){}
+    const held = Date.now() - orbDownTime;
+    if (!orbMoved && held < 400) orbQuickAction();
+  };
+
+  orb.addEventListener('mousedown', onDown);
+  orb.addEventListener('touchstart', onDown, { passive:true });
+
+  window.addEventListener('resize', () => {
+    const rect = orb.getBoundingClientRect();
+    const size = orb.offsetWidth || 60;
+    let nx = Math.max(6, Math.min(window.innerWidth - size - 6, rect.left));
+    let ny = Math.max(6, Math.min(window.innerHeight - size - 6, rect.top));
+    orb.style.left = nx + 'px'; orb.style.top = ny + 'px';
+    orb.style.right = 'auto'; orb.style.bottom = 'auto';
+  });
+}
+
+// Auto-hide orb while typing so it never blocks the send button
+(function(){
+  const _origHandleInputChange = handleInputChange;
+  handleInputChange = function(){
+    _origHandleInputChange();
+    const orb = document.getElementById('aiOrb');
+    const inp = document.getElementById('messageInput');
+    if (orb && inp){
+      const typing = inp.value.trim().length > 0;
+      orb.classList.toggle('hide-while-typing', typing);
+    }
+  };
+  window.handleInputChange = handleInputChange;
+})();
+
+setTimeout(initOrbDrag, 300);
+setTimeout(initOrbDrag, 1200);
+  
 function init(){
   try {
     if ($('loginLogo')) $('loginLogo').innerHTML = window.WK_LOGO_INLINE(84);
     if ($('brandLogo')) $('brandLogo').innerHTML = window.WK_LOGO_INLINE(34);
     if ($('welcomeLogo')) $('welcomeLogo').innerHTML = window.WK_LOGO_INLINE(96);
+    if ($('aiOrb')) $('aiOrb').classList.add('show');
+    initOrbDrag();    
     loadVault(); loadLibrary(); loadCrossChatMemory(); loadTheme(); loadCustomPersonas();
     loadChatsFromLocalStorage();
     const savedName = localStorage.getItem('wk_user_name'); if (savedName){ $('sidebarName').textContent = savedName; if ($('pmName')) $('pmName').textContent = savedName; }
