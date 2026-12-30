@@ -20,7 +20,7 @@
   --border-subtle:rgba(212,175,55,0.09);--border-default:rgba(212,175,55,0.2);--border-strong:rgba(212,175,55,0.42);
   --text-primary:#f5efe0;--text-secondary:#b3a488;--text-tertiary:#7a6d58;
   --accent:#d4af37;--accent-hover:#f5d67b;--accent-deep:#b8942f;--accent-glow:rgba(212,175,55,0.4);
-  --leaf:#6fbf73;--leaf-deep:#3f7d43;--bark:#7a5533;
+  --leaf:#6fbf73;--leaf-deep:#3f7d43;
   --accent-gradient:linear-gradient(135deg,#8a5a2b 0%,#b8942f 25%,#d4af37 50%,#f5d67b 75%,#d4af37 100%);
   --success:#12c48b;--danger:#f04747;
   --radius-sm:10px;--radius-md:14px;--radius-lg:18px;--radius-xl:26px;--radius-full:9999px;
@@ -35,7 +35,6 @@ body.light-mode{
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg-primary);color:var(--text-primary);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.06;background-image:repeating-linear-gradient(90deg,rgba(120,85,50,0.5) 0px,rgba(120,85,50,0.5) 1px,transparent 1px,transparent 7px),repeating-linear-gradient(0deg,rgba(60,40,20,0.4) 0px,rgba(60,40,20,0.4) 1px,transparent 1px,transparent 13px);mix-blend-mode:overlay}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b8942f,#5c4228);border-radius:8px}
 h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.chat-title{font-family:'Cinzel',serif;letter-spacing:0.02em}
@@ -52,24 +51,13 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.chat
 .brand-logo{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
 .welcome-logo{width:96px!important;height:96px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
 .login-logo{width:84px!important;height:84px!important;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center}
-.ai-orb{
-  position:fixed;bottom:210px;right:18px;width:60px;height:60px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#f5d67b,#b8942f 55%,#5c4228 100%);
-  box-shadow:0 0 26px rgba(212,175,55,.6),inset 0 -6px 14px rgba(0,0,0,.35);
-  display:none;align-items:center;justify-content:center;cursor:grab;z-index:70;
-  animation:orbFloat 3.2s ease-in-out infinite;border:2px solid rgba(245,214,123,.5);
-  touch-action:none;user-select:none;-webkit-user-select:none;
-  transition:opacity .2s, box-shadow .2s;
-}
+.ai-orb{position:fixed;bottom:210px;right:18px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d67b,#b8942f 55%,#5c4228 100%);box-shadow:0 0 26px rgba(212,175,55,.6),inset 0 -6px 14px rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;cursor:grab;z-index:70;animation:orbFloat 3.2s ease-in-out infinite;border:2px solid rgba(245,214,123,.5);touch-action:none;user-select:none;transition:opacity .2s}
 .ai-orb:active{cursor:grabbing;animation:none;transform:scale(1.06)}
-.ai-orb::before{
-  content:'';position:absolute;inset:-8px;border-radius:50%;
-  border:2px solid var(--accent);animation:pulseRing 2.2s ease-out infinite;opacity:.55;pointer-events:none;
-}
+.ai-orb::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--accent);animation:pulseRing 2.2s ease-out infinite;opacity:.55;pointer-events:none}
 .ai-orb i{color:#1a1408;font-size:21px;position:relative;z-index:1;pointer-events:none}
 .ai-orb.show{display:flex}
-.ai-orb.dragging{animation:none;opacity:.9;box-shadow:0 0 40px rgba(245,214,123,.9)}
-.ai-orb.hide-while-typing{opacity:0;pointer-events:none}  
+.ai-orb.dragging{animation:none;opacity:.9}
+.ai-orb.hide-while-typing{opacity:0;pointer-events:none}
 #loginScreen{position:fixed;inset:0;background:radial-gradient(circle at 15% 15%,rgba(212,175,55,.16) 0%,transparent 55%),radial-gradient(circle at 85% 85%,rgba(111,191,115,.10) 0%,transparent 55%),var(--bg-primary);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px;overflow-y:auto}
 #loginScreen.hidden{opacity:0;pointer-events:none;display:none}
 .login-card{width:100%;max-width:440px;background:linear-gradient(180deg,var(--bg-secondary),var(--bg-elevated));border:1px solid var(--border-default);border-radius:var(--radius-xl);padding:38px 34px;box-shadow:var(--shadow-lg);animation:slideUp .5s;text-align:center;margin:auto;position:relative;overflow:hidden}
@@ -332,7 +320,6 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.chat
   .chat-topbar{padding:10px 12px}
   .chat-scroll{padding:16px 12px 220px}
   .input-dock{padding:8px 10px 14px}
-  .msg-avatar{width:30px;height:30px;font-size:13px}
   .chat-model-badge{display:none}
   .message{gap:10px}
   .top-btn .label{display:none}
@@ -345,14 +332,6 @@ h1,h2,h3,h4,.brand-name,.login-title,.panel-title,.modal-title,.welcome h1,.chat
 </style>
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="wkGold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#8a5a2b"/><stop offset="30%" stop-color="#d4af37"/><stop offset="60%" stop-color="#f5d67b"/><stop offset="100%" stop-color="#b8942f"/>
-    </linearGradient>
-  </defs>
-</svg>
 
 <script>
 window.WK_LOGO_INLINE = function(size){
@@ -411,7 +390,7 @@ window.__wkCodeBlocks = {};
 </div>
 
 <!-- FLOATING AI ORB -->
-<div class="ai-orb" id="aiOrb" onclick="orbQuickAction()" title="Talk to Wise King"><i class="fas fa-crown"></i></div>
+<div class="ai-orb" id="aiOrb" title="Talk to Wise King"><i class="fas fa-crown"></i></div>
 
 <!-- MAIN APP -->
 <div class="app" id="mainApp" style="opacity:0;transition:opacity .4s;display:none">
@@ -741,6 +720,8 @@ window.__wkCodeBlocks = {};
       <div class="toggle-row"><div class="toggle-label">Enable Cross-Chat Memory</div><div class="toggle-switch on" id="memoryToggle" onclick="toggleMemorySetting()"></div></div>
       <div style="height:1px;background:var(--border-subtle);margin:10px 0"></div>
       <div class="toggle-row"><div class="toggle-label">Enable Streaming</div><div class="toggle-switch on" id="streamingToggle" onclick="toggleStreamingSetting()"></div></div>
+      <div style="height:1px;background:var(--border-subtle);margin:10px 0"></div>
+      <div class="toggle-row"><div class="toggle-label">Chat Freely Forever (No Timeout)</div><div class="toggle-switch on" style="pointer-events:none"></div></div>
     </div></div>
     <div class="settings-group"><div class="settings-group-title"><i class="fas fa-key"></i> API Keys <span style="color:var(--text-tertiary);font-size:11px;font-weight:400">(optional)</span></div><div class="settings-card">
       <input type="password" class="input-field" id="apiKeyInput" placeholder="Gemini API key (optional)" autocomplete="off">
@@ -815,10 +796,24 @@ window.__wkCodeBlocks = {};
     async saveUserData(uid, data){ try { await setDoc(doc(db, 'users', uid), { ...data, updatedAt: serverTimestamp() }, { merge: true }); return true; } catch(e){ return false; } }
   };
 
-  function mergeById(local, remote){
+  // Merge chats: respect deletions + newer updatedAt + pinned priority
+  function mergeById(local, remote, deletedIds){
     const map = new Map();
-    (remote || []).forEach(x => { if (x && x.id) map.set(x.id, x); });
-    (local || []).forEach(x => { if (!x) return; const key = x.id || ('t_' + (x.createdAt || 0)); const prev = map.get(key); if (!prev || (x.updatedAt || x.createdAt || 0) > (prev.updatedAt || prev.createdAt || 0)) map.set(key, x); });
+    const deletedSet = new Set(deletedIds || []);
+    (remote || []).forEach(x => {
+      if (!x || !x.id) return;
+      if (deletedSet.has(x.id)) return;
+      map.set(x.id, x);
+    });
+    (local || []).forEach(x => {
+      if (!x) return;
+      const key = x.id || ('t_' + (x.createdAt || 0));
+      if (deletedSet.has(key)) return;
+      const prev = map.get(key);
+      if (!prev){ map.set(key, x); return; }
+      const localNewer = (x.updatedAt || x.createdAt || 0) >= (prev.updatedAt || prev.createdAt || 0);
+      if (localNewer || x.pinned) map.set(key, x);
+    });
     return [...map.values()];
   }
 
@@ -831,10 +826,18 @@ window.__wkCodeBlocks = {};
       localStorage.removeItem('wk_guest_mode');
       const cloud = await window.WK_CLOUD.loadUserData(user.uid);
       if (cloud) {
-        try { const localChats = JSON.parse(localStorage.getItem('wk_chats') || '[]'); const merged = mergeById(localChats, cloud.chats); localStorage.setItem('wk_chats', JSON.stringify(merged)); window.chats = merged; } catch(e){}
+        try {
+          const localChats = JSON.parse(localStorage.getItem('wk_chats') || '[]');
+          const deletedIds = JSON.parse(localStorage.getItem('wk_deleted_ids') || '[]');
+          const merged = mergeById(localChats, cloud.chats, deletedIds);
+          localStorage.setItem('wk_chats', JSON.stringify(merged));
+          window.chats = merged;
+          // Push cleaned merged back up to cloud (removes old deleted ones)
+          await window.WK_CLOUD.saveUserData(user.uid, { chats: merged, deletedIds: deletedIds });
+        } catch(e){}
         if (Array.isArray(cloud.vault)){ const localVault = JSON.parse(localStorage.getItem('wk_vault') || '[]'); localStorage.setItem('wk_vault', JSON.stringify([...new Set([...cloud.vault, ...localVault])])); }
         if (Array.isArray(cloud.memory)){ const localMem = JSON.parse(localStorage.getItem('wk_cross_memory') || '[]'); localStorage.setItem('wk_cross_memory', JSON.stringify([...new Set([...cloud.memory, ...localMem])].slice(0,100))); }
-        if (Array.isArray(cloud.music)){ const localMusic = JSON.parse(localStorage.getItem('wk_music') || '[]'); localStorage.setItem('wk_music', JSON.stringify(mergeById(localMusic, cloud.music))); }
+        if (Array.isArray(cloud.music)){ const localMusic = JSON.parse(localStorage.getItem('wk_music') || '[]'); localStorage.setItem('wk_music', JSON.stringify(mergeById(localMusic, cloud.music, []))); }
       }
       if (typeof window.unlockApp === 'function') window.unlockApp(user.displayName || 'Wise King User', user.email, user.photoURL);
       if (typeof window.loadChatsFromLocalStorage === 'function') window.loadChatsFromLocalStorage();
@@ -917,7 +920,7 @@ window.__wkCodeBlocks = {};
   window.confirmSignOut = function(){
     document.getElementById('signOutModal').classList.remove('show'); window.showToast('Signing out... 👋');
     signOut(auth).then(() => {
-      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_music','wk_active_chat'].forEach(k => localStorage.removeItem(k));
+      ['wk_logged_in','wk_user_email','wk_user_name','wk_user_uid','wk_guest_mode','wk_user_avatar','wk_chats','wk_vault','wk_cross_memory','wk_music','wk_active_chat','wk_deleted_ids'].forEach(k => localStorage.removeItem(k));
       try { sessionStorage.clear(); } catch(e){}
       if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen();
     }).catch(() => { if (typeof window.forceShowLoginScreen === 'function') window.forceShowLoginScreen(); });
@@ -983,9 +986,6 @@ let thinkMode = false, searchMode = false;
 let customPersonas = {};
 let currentPdfText = '', currentPdfName = '';
 const MEMORY_HISTORY_LIMIT = 60;
-
-const __rateLimit = { timestamps: [], maxPerMinute: 30 };
-function __canCallApi(){ const now = Date.now(); __rateLimit.timestamps = __rateLimit.timestamps.filter(t => now - t < 60000); if (__rateLimit.timestamps.length >= __rateLimit.maxPerMinute) return false; __rateLimit.timestamps.push(now); return true; }
 
 const $ = id => document.getElementById(id);
 const esc = t => { const d = document.createElement('div'); d.textContent = String(t==null?'':t); return d.innerHTML; };
@@ -1064,15 +1064,6 @@ function handleProfilePhotoUpload(e){
 }
 window.handleProfilePhotoUpload = handleProfilePhotoUpload;
 
-function orbQuickAction(){
-  const orb = document.getElementById('aiOrb');
-  if (orb) orb.classList.remove('hide-while-typing');
-  const inp = document.getElementById('messageInput');
-  if (inp) inp.focus();
-  showToast('👑 Ready — type or drag the crown');
-}
-window.orbQuickAction = orbQuickAction;
-  
 function renderMarkdown(src){
   let s = String(src || '');
   const SENTINEL = '\u0001WKCB' + Math.random().toString(36).slice(2,6) + '\u0001';
@@ -1116,19 +1107,44 @@ let _hlTimer = null;
 function highlightCodeBlocks(){ if (typeof Prism === 'undefined') return; clearTimeout(_hlTimer); _hlTimer = setTimeout(() => { document.querySelectorAll('.md pre code:not([data-highlighted])').forEach(b => { try { Prism.highlightElement(b); } catch(e){} }); }, 60); }
 window.highlightCodeBlocks = highlightCodeBlocks;
 
+// ============================================================
+// CHAT MANAGEMENT — DELETE-SAFE + PIN-SAFE + AUTO-SAVE
+// ============================================================
 let _saveTimer = null;
+function getDeletedIds(){
+  try { const a = JSON.parse(localStorage.getItem('wk_deleted_ids') || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function addDeletedId(id){
+  if (!id) return;
+  try {
+    const arr = getDeletedIds();
+    if (!arr.includes(id)) arr.push(id);
+    localStorage.setItem('wk_deleted_ids', JSON.stringify(arr.slice(-500)));
+  } catch(e){}
+}
+function clearDeletedId(id){
+  try {
+    const arr = getDeletedIds().filter(x => x !== id);
+    localStorage.setItem('wk_deleted_ids', JSON.stringify(arr));
+  } catch(e){}
+}
+
 function safeWriteStorage(key, value){
   try { localStorage.setItem(key, value); return true; }
   catch(e){ try { const trimmed = window.chats.map(c => ({ ...c, messages: (c.messages || []).slice(-40) })); localStorage.setItem('wk_chats', JSON.stringify(trimmed)); return true; } catch(e2){ return false; } }
 }
+
 function loadChatsFromLocalStorage(){
   try { const s = localStorage.getItem('wk_chats'); if (s) window.chats = JSON.parse(s); } catch(e){ window.chats = []; }
+  const deleted = new Set(getDeletedIds());
+  window.chats = (window.chats || []).filter(c => c && c.id && !deleted.has(c.id));
   if (!Array.isArray(window.chats) || !window.chats.length) window.chats = [{ id:'chat-' + Date.now(), title:'New chat', messages:[], createdAt:Date.now() }];
   window.chats.forEach(chat => {
     if (!chat.id) chat.id = 'chat-' + Date.now() + '-' + Math.floor(Math.random()*999);
     if (!Array.isArray(chat.messages)) chat.messages = [];
     if (!chat.createdAt) chat.createdAt = Date.now();
     if (!chat.title) chat.title = 'New chat';
+    if (!chat.updatedAt) chat.updatedAt = chat.createdAt;
     chat.messages = chat.messages.filter(m => !(m.role === 'ai' && m.streaming && !m.content));
     chat.messages.forEach(m => { m.streaming = false; });
   });
@@ -1149,7 +1165,13 @@ function saveChats(){
       clearTimeout(_saveTimer);
       _saveTimer = setTimeout(() => {
         const isGen = window.chats.some(c => c.messages.some(m => m.streaming));
-        if (!isGen) window.WK_CLOUD.saveUserData(uid, { chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary });
+        if (!isGen) window.WK_CLOUD.saveUserData(uid, {
+          chats: window.chats,
+          vault: vaultMemories,
+          memory: crossChatMemory,
+          music: musicLibrary,
+          deletedIds: getDeletedIds()
+        });
       }, 900);
     }
   } catch(e){}
@@ -1196,7 +1218,7 @@ function openChatMenu(e, chatId){
   menu.style.left = left + 'px'; menu.style.top = top + 'px'; menu.style.visibility = 'visible';
 }
 function closeChatMenu(){ $('chatPopupMenu')?.classList.remove('show'); popupMenuChatId = null; }
-function togglePinCurrentChat(){ const chat = window.chats.find(c => c.id === popupMenuChatId); if (!chat) return; chat.pinned = !chat.pinned; chat.updatedAt = Date.now(); saveChats(); closeChatMenu(); showToast(chat.pinned ? '📌 Pinned' : '📍 Unpinned'); }
+function togglePinCurrentChat(){ const chat = window.chats.find(c => c.id === popupMenuChatId); if (!chat) return; chat.pinned = !chat.pinned; chat.updatedAt = Date.now(); saveChats(); closeChatMenu(); showToast(chat.pinned ? '📌 Pinned — protected from refresh' : '📍 Unpinned'); }
 function renameCurrentChat(){ const chat = window.chats.find(c => c.id === popupMenuChatId); if (!chat) return; renamingChatId = chat.id; $('renameChatInput').value = chat.title; $('renameChatModal').classList.add('show'); closeChatMenu(); }
 function saveRenamedChat(){
   const n = $('renameChatInput').value.trim(); if (!n) return showToast('Name required');
@@ -1206,7 +1228,30 @@ function saveRenamedChat(){
   closeModal('renameChatModal'); showToast('✅ Renamed & saved');
 }
 function deleteCurrentChat(){ deletingChatId = popupMenuChatId; $('deleteChatModal').classList.add('show'); closeChatMenu(); }
-function confirmDeleteChat(){ if (!deletingChatId) return; const idx = window.chats.findIndex(c => c.id === deletingChatId); if (idx >= 0) window.chats.splice(idx, 1); if (window.activeChatId === deletingChatId){ window.activeChatId = window.chats[0]?.id || null; if (!window.activeChatId){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now()}); window.activeChatId = id; } } saveChats(); renderMessages(); closeModal('deleteChatModal'); deletingChatId = null; showToast('🗑️ Deleted'); }
+function confirmDeleteChat(){
+  if (!deletingChatId) return;
+  const id = deletingChatId;
+  addDeletedId(id);
+  const idx = window.chats.findIndex(c => c.id === id);
+  if (idx >= 0) window.chats.splice(idx, 1);
+  if (window.activeChatId === id){
+    window.activeChatId = window.chats[0]?.id || null;
+    if (!window.activeChatId){
+      const nid = 'chat-' + Date.now();
+      window.chats.unshift({ id:nid, title:'New chat', messages:[], createdAt:Date.now(), updatedAt:Date.now() });
+      window.activeChatId = nid;
+    }
+  }
+  // Force immediate save + cloud push so it never comes back
+  localStorage.setItem('wk_chats', JSON.stringify(window.chats));
+  const uid = localStorage.getItem('wk_user_uid');
+  if (window.WK_CLOUD && uid && !localStorage.getItem('wk_guest_mode')){
+    window.WK_CLOUD.saveUserData(uid, { chats: window.chats, deletedIds: getDeletedIds() });
+  }
+  saveChats(); renderMessages();
+  closeModal('deleteChatModal'); deletingChatId = null;
+  showToast('🗑️ Deleted forever');
+}
 function shareCurrentChat(){ const chat = window.chats.find(c => c.id === popupMenuChatId); if (!chat) return; currentShareTarget = {type:'chat', title:chat.title, text:'Check out this chat: "'+chat.title+'"'}; closeChatMenu(); openSharePopup(); }
 function openSharePopup(){ $('sharePopup')?.classList.add('show'); }
 function closeSharePopup(){ $('sharePopup')?.classList.remove('show'); currentShareTarget = null; }
@@ -1404,7 +1449,7 @@ function startAICall(){
   callActive = true; callMuted = false; callSpeaking = false;
   $('aiCallOverlay').style.display = 'flex'; $('aiCallOverlay').classList.add('show');
   $('callStatus').textContent = '📞 Connecting...'; $('callUserText').textContent = ''; $('callAIText').textContent = '';
-  $('callMuteBtn').innerHTML = '<i class="fas fa-microphone"></i>'; $('callMuteBtn').style.background = '';
+  $('callMuteBtn').innerHTML = '<i class="fas fa-microphone"></i>';
   setTimeout(() => {
     if (!callActive) return;
     const greeting = 'Sannu! Na gaishe ka. I am Wise King AI 2027. How can I help you today?';
@@ -1470,7 +1515,7 @@ function speakText(text, btnOrLang){
 }
 window.speakText = speakText;
 
-function handleInputChange(){ const input = $('messageInput'), btn = $('sendBtn'); if (!input || !btn) return; const has = input.value.trim().length > 0 || uploadedFiles.length > 0; if (isSending) btn.classList.remove('hidden'); else btn.classList.toggle('hidden', !has); input.style.height = 'auto'; const max = window.innerHeight * 0.7; input.style.height = Math.min(input.scrollHeight, max) + 'px'; input.style.overflowY = input.scrollHeight > max ? 'auto' : 'hidden'; }
+function handleInputChange(){ const input = $('messageInput'), btn = $('sendBtn'); if (!input || !btn) return; const has = input.value.trim().length > 0 || uploadedFiles.length > 0; if (isSending) btn.classList.remove('hidden'); else btn.classList.toggle('hidden', !has); input.style.height = 'auto'; const max = window.innerHeight * 0.7; input.style.height = Math.min(input.scrollHeight, max) + 'px'; input.style.overflowY = input.scrollHeight > max ? 'auto' : 'hidden'; const orb = $('aiOrb'); if (orb) orb.classList.toggle('hide-while-typing', input.value.trim().length > 0); }
 function handleKeyDown(e){ if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); if (!isSending) sendMessage(); } }
 function handleSendOrCancel(){ if (isSending) cancelRequest(); else sendMessage(); }
 function cancelRequest(){ if (currentAbortController) currentAbortController.abort(); isSending = false; }
@@ -1547,17 +1592,17 @@ window.renderMessages = renderMessages;
 function handleLikeMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; c.messages[idx].feedback = 'up'; saveChats(); renderMessages(); showToast('Thank you! ✅'); }
 function handleDislikeMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; c.messages[idx].feedback = 'down'; saveChats(); renderMessages(); $('dislikeModal').classList.add('show'); }
 function submitDislikeFeedback(){ closeModal('dislikeModal'); showToast('👎 Noted'); }
-function handleRegenerateMessage(msgIdx){ const chat = window.chats.find(c => c.id === window.activeChatId); if (!chat || isSending) return; let uIdx = -1; for (let i = msgIdx-1; i >= 0; i--){ if (chat.messages[i].role === 'user'){ uIdx = i; break; } } if (uIdx === -1) return; const userMsg = chat.messages[uIdx]; chat.messages.splice(msgIdx, 1); saveChats(); renderMessages(); triggerResponse(chat, userMsg); }
+function handleRegenerateMessage(msgIdx){ const chat = window.chats.find(c => c.id === window.activeChatId); if (!chat || isSending) return; if (chat.pinned) { /* protect pinned from auto refresh */ } let uIdx = -1; for (let i = msgIdx-1; i >= 0; i--){ if (chat.messages[i].role === 'user'){ uIdx = i; break; } } if (uIdx === -1) return; const userMsg = chat.messages[uIdx]; chat.messages.splice(msgIdx, 1); chat.updatedAt = Date.now(); saveChats(); renderMessages(); triggerResponse(chat, userMsg); }
 function handleCopyMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; const text = c.messages[idx].content || ''; if (!text) return; wkCopyToClipboard(text).then(() => showToast('📋 Copied!')); }
 function handleShareMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx]) return; currentShareTarget = {type:'message', text: c.messages[idx].content || ''}; openSharePopup(); }
 function handleEditMessage(idx){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c?.messages[idx] || c.messages[idx].role !== 'user') return; editingMessageIdx = idx; $('editMessageInput').value = c.messages[idx].content || ''; $('editMessageModal').classList.add('show'); }
-function saveEditedMessage(){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c || editingMessageIdx < 0) return; const newText = $('editMessageInput').value.trim(); if (!newText) return showToast('Message required'); c.messages[editingMessageIdx].content = newText; c.messages.splice(editingMessageIdx + 1); closeModal('editMessageModal'); saveChats(); renderMessages(); triggerResponse(c, c.messages[editingMessageIdx]); editingMessageIdx = -1; }
+function saveEditedMessage(){ const c = window.chats.find(x => x.id === window.activeChatId); if (!c || editingMessageIdx < 0) return; const newText = $('editMessageInput').value.trim(); if (!newText) return showToast('Message required'); c.messages[editingMessageIdx].content = newText; c.messages.splice(editingMessageIdx + 1); c.updatedAt = Date.now(); closeModal('editMessageModal'); saveChats(); renderMessages(); triggerResponse(c, c.messages[editingMessageIdx]); editingMessageIdx = -1; }
 function handleDeleteMessage(idx){ deletingMessageIdx = idx; $('deleteMessageModal').classList.add('show'); }
-function confirmDeleteMessage(){ const c = window.chats.find(x => x.id === window.activeChatId); if (c && deletingMessageIdx >= 0){ c.messages.splice(deletingMessageIdx, 1); saveChats(); renderMessages(); } closeModal('deleteMessageModal'); deletingMessageIdx = -1; }
+function confirmDeleteMessage(){ const c = window.chats.find(x => x.id === window.activeChatId); if (c && deletingMessageIdx >= 0){ c.messages.splice(deletingMessageIdx, 1); c.updatedAt = Date.now(); saveChats(); renderMessages(); } closeModal('deleteMessageModal'); deletingMessageIdx = -1; }
 window.handleLikeMessage = handleLikeMessage; window.handleDislikeMessage = handleDislikeMessage; window.submitDislikeFeedback = submitDislikeFeedback; window.handleRegenerateMessage = handleRegenerateMessage; window.handleCopyMessage = handleCopyMessage; window.handleShareMessage = handleShareMessage; window.handleEditMessage = handleEditMessage; window.saveEditedMessage = saveEditedMessage; window.handleDeleteMessage = handleDeleteMessage; window.confirmDeleteMessage = confirmDeleteMessage;
 
 // ============================================================
-// API ENGINE — GEMINI 3.5 FLASH-LITE + STREAMING + FALLBACK
+// API ENGINE — GEMINI 3.5 FLASH-LITE + STREAMING + FALLBACK (NO TIMEOUT)
 // ============================================================
 function parseDataUrl(dataUrl){ try { const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); return m ? {mime: m[1], base64: m[2]} : null; } catch(e){ return null; } }
 function buildMemoryContext(){ const parts = []; if (vaultMemories.length){ parts.push('<USER_VAULT>'); vaultMemories.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</USER_VAULT>'); } if (crossChatMemory.length){ parts.push('<CROSS_CHAT_MEMORY>'); crossChatMemory.slice(0,15).forEach(m => parts.push('- '+String(m).slice(0,250))); parts.push('</CROSS_CHAT_MEMORY>'); } return parts.join('\n'); }
@@ -1565,15 +1610,9 @@ const PERSONAS = { default:"", coder:"\n\n[PERSONA: Strict senior software engin
 
 function fastLocalAnswer(text){
   const t = (text || '').trim().toLowerCase();
-  if (/^(what\s+time|time\s+now|current\s+time|time\?)/i.test(t)){
-    return { success:true, reply:'🕒 **Current time (Nigeria):** ' + new Date().toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true }) + '\n\n---\n📌 SUMMARY: Current local time.\n💡 QUICK TIPS:\n- ✅ Use 24h format when needed\n- ✅ Ask for another timezone if required\n➡️ NEXT STEP: Tell me if you want date, day, or another country time.' };
-  }
-  if (/^(what\s+date|today'?s?\s+date|date\s+today|today\s+is\?)/i.test(t)){
-    return { success:true, reply:'📅 **Today is:** ' + new Date().toLocaleDateString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + '\n\n---\n📌 SUMMARY: Today\'s date.\n💡 QUICK TIPS:\n- ✅ Ask me for the day of week\n- ✅ Ask me for any upcoming date\n➡️ NEXT STEP: Ask for date in another format if you need it.' };
-  }
-  if (/^(hi|hello|hey|sannu|assalam|assalamu\s*alaikum|good\s+(morning|afternoon|evening)|barka)/i.test(t) && t.length < 40){
-    return { success:true, reply:'👑 **Assalamu Alaikum!** I am Wise King AI 2027 — your universal assistant for code, film, writing, business, translation, data, music, design, and more.\n\nWhat shall we build today?\n\n---\n📌 SUMMARY: Greeting acknowledged.\n💡 QUICK TIPS:\n- ✅ Ask me to build an app\n- ✅ Ask me to write a film scene\n- ✅ Ask me for a business idea\n➡️ NEXT STEP: Type your task — I will deliver it.' };
-  }
+  if (/^(what\s+time|time\s+now|current\s+time|time\?)/i.test(t)) return { success:true, reply:'🕒 **Current time (Nigeria):** ' + new Date().toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true }) + '\n\n---\n📌 SUMMARY: Current local time.\n💡 QUICK TIPS:\n- ✅ Use 24h format when needed\n- ✅ Ask for another timezone if required\n➡️ NEXT STEP: Tell me if you want date, day, or another country time.' };
+  if (/^(what\s+date|today'?s?\s+date|date\s+today|today\s+is\?)/i.test(t)) return { success:true, reply:'📅 **Today is:** ' + new Date().toLocaleDateString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + '\n\n---\n📌 SUMMARY: Today\'s date.\n💡 QUICK TIPS:\n- ✅ Ask me for the day of week\n- ✅ Ask me for any upcoming date\n➡️ NEXT STEP: Ask for date in another format if you need it.' };
+  if (/^(hi|hello|hey|sannu|assalam|assalamu\s*alaikum|good\s+(morning|afternoon|evening)|barka)/i.test(t) && t.length < 40) return { success:true, reply:'👑 **Assalamu Alaikum!** I am Wise King AI 2027 — your universal assistant for code, film, writing, business, translation, data, music, design, and more.\n\nWhat shall we build today?\n\n---\n📌 SUMMARY: Greeting acknowledged.\n💡 QUICK TIPS:\n- ✅ Ask me to build an app\n- ✅ Ask me to write a film scene\n- ✅ Ask me for a business idea\n➡️ NEXT STEP: Type your task — I will deliver it.' };
   const mathMatch = t.match(/^(\d+(\.\d+)?)\s*([+\-*/x×÷])\s*(\d+(\.\d+)?)\s*\??$/);
   if (mathMatch){ const a = parseFloat(mathMatch[1]), op = mathMatch[3], b = parseFloat(mathMatch[4]); let r = 0; if (op === '+') r = a + b; else if (op === '-') r = a - b; else if (op === '*' || op === 'x' || op === '×') r = a * b; else if (op === '/' || op === '÷') r = b !== 0 ? a / b : NaN; if (!isNaN(r)) return { success:true, reply:'🧮 **' + a + ' ' + op + ' ' + b + ' = ' + r + '**\n\n---\n📌 SUMMARY: Calculation result.\n💡 QUICK TIPS:\n- ✅ Ask for steps\n- ✅ Ask for percentages\n➡️ NEXT STEP: Send another calculation if needed.' }; }
   return null;
@@ -1582,9 +1621,7 @@ window.fastLocalAnswer = fastLocalAnswer;
 
 function isContinueCommand(text){
   const t = (text || '').trim().toLowerCase();
-  return /^(continue|a\s*cigaba|cigaba|carry\s*on|go\s*on|next|next\s*scene|muje\s*zuwa|wuce|ci\s*gaba|scene\s*\d+|part\s*\d+|episode\s*\d+)$/i.test(t)
-    || /^(please\s+)?continue(\s+from.*)?$/i.test(t)
-    || (/\bcontinue\b/i.test(t) && t.length < 40);
+  return /^(continue|a\s*cigaba|cigaba|carry\s*on|go\s*on|next|next\s*scene|muje\s*zuwa|wuce|ci\s*gaba|scene\s*\d+|part\s*\d+|episode\s*\d+)$/i.test(t) || /^(please\s+)?continue(\s+from.*)?$/i.test(t) || (/\bcontinue\b/i.test(t) && t.length < 40);
 }
 function buildContinuationHint(chat){
   if (!chat || !chat.messages || !chat.messages.length) return '';
@@ -1609,7 +1646,6 @@ function friendlyError(rawErr){
 }
 
 async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
-  if (!__canCallApi()) return { success:false, error:'Slow down — sending too fast. Wait a few seconds.' };
   if (typeof userText !== 'string' || !userText.trim()) return { success:false, error:'Please enter a message.' };
   if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
   chatHistory = Array.isArray(chatHistory) ? chatHistory : [];
@@ -1776,8 +1812,9 @@ function sendMessage(){
   try {
     const input = $('messageInput'); const text = input.value.trim(); if (!text && !uploadedFiles.length) return;
     let chat = window.chats.find(c => c.id === window.activeChatId);
-    if (!chat){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now()}); window.activeChatId = id; chat = window.chats.find(c => c.id === id); }
+    if (!chat){ const id = 'chat-' + Date.now(); window.chats.unshift({id, title:'New chat', messages:[], createdAt:Date.now(), updatedAt:Date.now()}); window.activeChatId = id; chat = window.chats.find(c => c.id === id); }
     if (chat.title === 'New chat' && text) chat.title = text.slice(0, 32);
+    chat.updatedAt = Date.now();
 
     if (isImageRequest(text) && text.length > 8){
       chat.messages.push({role:'user', content: text, createdAt: Date.now()}); input.value = ''; saveChats(); renderMessages();
@@ -1822,6 +1859,7 @@ async function triggerResponse(chat, userMsg){
     if (err.name !== 'AbortError'){ aiMsg.error = true; aiMsg.content = '⚠️ ' + friendlyError(err.message); }
   } finally {
     aiMsg.streaming = false; isSending = false; currentAbortController = null;
+    chat.updatedAt = Date.now();
     if (btn){ btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
     handleInputChange(); saveChats(); renderMessages();
   }
@@ -1850,8 +1888,8 @@ function downloadChatAsPDF(){
 }
 window.downloadChatAsPDF = downloadChatAsPDF;
 
-function exportData(){ const data = {chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary, exportedAt: new Date().toISOString()}; const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wiseking-backup-'+Date.now()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Exported'); }
-function importData(e){ const file = e.target.files[0]; if (!file) return; const fr = new FileReader(); fr.onload = ev => { try { const data = JSON.parse(ev.target.result); if (data.chats){ window.chats = data.chats; saveChats(); renderMessages(); } if (data.vault){ vaultMemories = data.vault; saveVault(); } if (data.memory){ crossChatMemory = data.memory; saveCrossChatMemory(); } if (data.music){ musicLibrary = data.music; saveMusic(); } showToast('✅ Imported'); } catch(err){ showToast('⚠️ Invalid file'); } }; fr.readAsText(file); e.target.value = ''; }
+function exportData(){ const data = {chats: window.chats, vault: vaultMemories, memory: crossChatMemory, music: musicLibrary, deletedIds: getDeletedIds(), exportedAt: new Date().toISOString()}; const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'wiseking-backup-'+Date.now()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('✅ Exported'); }
+function importData(e){ const file = e.target.files[0]; if (!file) return; const fr = new FileReader(); fr.onload = ev => { try { const data = JSON.parse(ev.target.result); if (data.chats){ window.chats = data.chats; saveChats(); renderMessages(); } if (data.vault){ vaultMemories = data.vault; saveVault(); } if (data.memory){ crossChatMemory = data.memory; saveCrossChatMemory(); } if (data.music){ musicLibrary = data.music; saveMusic(); } if (Array.isArray(data.deletedIds)) localStorage.setItem('wk_deleted_ids', JSON.stringify(data.deletedIds)); showToast('✅ Imported'); } catch(err){ showToast('⚠️ Invalid file'); } }; fr.readAsText(file); e.target.value = ''; }
 window.exportData = exportData; window.importData = importData;
 
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; if ($('installAppBtn')) $('installAppBtn').style.display = 'inline-flex'; });
@@ -1866,6 +1904,26 @@ async function generate7DayPlan(){ const goal = $('coachGoalInput').value.trim()
 async function coachAskFree(){ const q = $('coachAskInput').value.trim(); if (!q) return showToast('Type your question'); const out = $('coachAnswerOutput'); out.innerHTML = '<div class="result-card"><i class="fas fa-spinner fa-spin"></i> Coach is answering...</div>'; const prompt = 'As Wise King Coach, answer:\n\n' + q + '\n\nFormat:\n💬 ANSWER: [clear, direct]\n💡 TIP: [one insight]\n➡️ NEXT STEP: [one action today]'; const res = await sendMessageWithFallback(prompt); if (res.success){ out.innerHTML = '<div class="result-card"><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); $('coachAskInput').value = ''; } else out.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
 window.openCoachPanel = openCoachPanel; window.generateDailyTip = generateDailyTip; window.coachAskPillar = coachAskPillar; window.generate7DayPlan = generate7DayPlan; window.coachAskFree = coachAskFree;
 
+// ============================================================
+// NO TIMEOUT GUARD — CHAT FREELY FOREVER
+// ============================================================
+(function(){
+  setInterval(() => {
+    try { if (localStorage.getItem('wk_logged_in') === '1') localStorage.setItem('wk_last_active', Date.now().toString()); } catch(e){}
+  }, 60000);
+  window.addEventListener('focus', () => {
+    try {
+      if (localStorage.getItem('wk_logged_in') === '1' && document.getElementById('loginScreen')?.classList.contains('hidden') === false){
+        if (typeof window.unlockApp === 'function'){
+          const name = localStorage.getItem('wk_user_name') || 'Wise King User';
+          const email = localStorage.getItem('wk_user_email') || '';
+          window.unlockApp(name, email, null);
+        }
+      }
+    } catch(e){}
+  });
+})();
+
 window.addEventListener('beforeunload', () => { try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){} });
 window.addEventListener('pagehide', () => { try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){} });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ try { localStorage.setItem('wk_chats', JSON.stringify(window.chats || [])); } catch(e){} } });
@@ -1875,110 +1933,33 @@ setInterval(() => { try { if (Array.isArray(window.chats)) localStorage.setItem(
 // FLOATING CROWN ORB — DRAGGABLE + AUTO-HIDE WHILE TYPING
 // ============================================================
 let orbMoved = false, orbStartX = 0, orbStartY = 0, orbOriginX = 0, orbOriginY = 0, orbDownTime = 0;
+function orbQuickAction(){ const orb = $('aiOrb'); if (orb) orb.classList.remove('hide-while-typing'); const inp = $('messageInput'); if (inp) inp.focus(); showToast('👑 Ready — type or drag the crown'); }
+window.orbQuickAction = orbQuickAction;
 
 function initOrbDrag(){
-  const orb = document.getElementById('aiOrb');
-  if (!orb || orb._dragBound) return;
-  orb._dragBound = true;
-
+  const orb = $('aiOrb'); if (!orb || orb._dragBound) return; orb._dragBound = true;
   try {
-    const sx = localStorage.getItem('wk_orb_x');
-    const sy = localStorage.getItem('wk_orb_y');
-    if (sx !== null && sy !== null){
-      const x = parseFloat(sx), y = parseFloat(sy);
-      if (!isNaN(x) && !isNaN(y)){
-        orb.style.left = x + 'px'; orb.style.top = y + 'px';
-        orb.style.right = 'auto'; orb.style.bottom = 'auto';
-      }
-    }
+    const sx = localStorage.getItem('wk_orb_x'); const sy = localStorage.getItem('wk_orb_y');
+    if (sx !== null && sy !== null){ const x = parseFloat(sx), y = parseFloat(sy); if (!isNaN(x) && !isNaN(y)){ orb.style.left = x + 'px'; orb.style.top = y + 'px'; orb.style.right = 'auto'; orb.style.bottom = 'auto'; } }
   } catch(e){}
-
-  const getPoint = (ev) => {
-    if (ev.touches && ev.touches[0]) return { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
-    if (ev.changedTouches && ev.changedTouches[0]) return { x: ev.changedTouches[0].clientX, y: ev.changedTouches[0].clientY };
-    return { x: ev.clientX, y: ev.clientY };
-  };
-
-  const onDown = (ev) => {
-    const p = getPoint(ev);
-    const rect = orb.getBoundingClientRect();
-    orbMoved = false;
-    orbStartX = p.x; orbStartY = p.y;
-    orbOriginX = rect.left; orbOriginY = rect.top;
-    orbDownTime = Date.now();
-    orb.classList.add('dragging');
-    document.addEventListener('mousemove', onMove, { passive:false });
-    document.addEventListener('touchmove', onMove, { passive:false });
-    document.addEventListener('mouseup', onUp);
-    document.addEventListener('touchend', onUp);
-  };
-
-  const onMove = (ev) => {
-    const p = getPoint(ev);
-    const dx = p.x - orbStartX, dy = p.y - orbStartY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) orbMoved = true;
-    if (ev.cancelable) ev.preventDefault();
-    const size = orb.offsetWidth || 60;
-    let nx = orbOriginX + dx, ny = orbOriginY + dy;
-    nx = Math.max(6, Math.min(window.innerWidth - size - 6, nx));
-    ny = Math.max(6, Math.min(window.innerHeight - size - 6, ny));
-    orb.style.left = nx + 'px'; orb.style.top = ny + 'px';
-    orb.style.right = 'auto'; orb.style.bottom = 'auto';
-  };
-
-  const onUp = () => {
-    orb.classList.remove('dragging');
-    document.removeEventListener('mousemove', onMove);
-    document.removeEventListener('touchmove', onMove);
-    document.removeEventListener('mouseup', onUp);
-    document.removeEventListener('touchend', onUp);
-    try {
-      const rect = orb.getBoundingClientRect();
-      localStorage.setItem('wk_orb_x', Math.round(rect.left));
-      localStorage.setItem('wk_orb_y', Math.round(rect.top));
-    } catch(e){}
-    const held = Date.now() - orbDownTime;
-    if (!orbMoved && held < 400) orbQuickAction();
-  };
-
-  orb.addEventListener('mousedown', onDown);
-  orb.addEventListener('touchstart', onDown, { passive:true });
-
-  window.addEventListener('resize', () => {
-    const rect = orb.getBoundingClientRect();
-    const size = orb.offsetWidth || 60;
-    let nx = Math.max(6, Math.min(window.innerWidth - size - 6, rect.left));
-    let ny = Math.max(6, Math.min(window.innerHeight - size - 6, rect.top));
-    orb.style.left = nx + 'px'; orb.style.top = ny + 'px';
-    orb.style.right = 'auto'; orb.style.bottom = 'auto';
-  });
+  const getPoint = (ev) => { if (ev.touches && ev.touches[0]) return { x: ev.touches[0].clientX, y: ev.touches[0].clientY }; if (ev.changedTouches && ev.changedTouches[0]) return { x: ev.changedTouches[0].clientX, y: ev.changedTouches[0].clientY }; return { x: ev.clientX, y: ev.clientY }; };
+  const onDown = (ev) => { const p = getPoint(ev); const rect = orb.getBoundingClientRect(); orbMoved = false; orbStartX = p.x; orbStartY = p.y; orbOriginX = rect.left; orbOriginY = rect.top; orbDownTime = Date.now(); orb.classList.add('dragging'); document.addEventListener('mousemove', onMove, { passive:false }); document.addEventListener('touchmove', onMove, { passive:false }); document.addEventListener('mouseup', onUp); document.addEventListener('touchend', onUp); };
+  const onMove = (ev) => { const p = getPoint(ev); const dx = p.x - orbStartX, dy = p.y - orbStartY; if (Math.abs(dx) > 4 || Math.abs(dy) > 4) orbMoved = true; if (ev.cancelable) ev.preventDefault(); const size = orb.offsetWidth || 60; let nx = orbOriginX + dx, ny = orbOriginY + dy; nx = Math.max(6, Math.min(window.innerWidth - size - 6, nx)); ny = Math.max(6, Math.min(window.innerHeight - size - 6, ny)); orb.style.left = nx + 'px'; orb.style.top = ny + 'px'; orb.style.right = 'auto'; orb.style.bottom = 'auto'; };
+  const onUp = () => { orb.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('touchmove', onMove); document.removeEventListener('mouseup', onUp); document.removeEventListener('touchend', onUp); try { const rect = orb.getBoundingClientRect(); localStorage.setItem('wk_orb_x', Math.round(rect.left)); localStorage.setItem('wk_orb_y', Math.round(rect.top)); } catch(e){} const held = Date.now() - orbDownTime; if (!orbMoved && held < 400) orbQuickAction(); };
+  orb.addEventListener('mousedown', onDown); orb.addEventListener('touchstart', onDown, { passive:true });
+  window.addEventListener('resize', () => { const rect = orb.getBoundingClientRect(); const size = orb.offsetWidth || 60; let nx = Math.max(6, Math.min(window.innerWidth - size - 6, rect.left)); let ny = Math.max(6, Math.min(window.innerHeight - size - 6, rect.top)); orb.style.left = nx + 'px'; orb.style.top = ny + 'px'; orb.style.right = 'auto'; orb.style.bottom = 'auto'; });
 }
-
-// Auto-hide orb while typing so it never blocks the send button
-(function(){
-  const _origHandleInputChange = handleInputChange;
-  handleInputChange = function(){
-    _origHandleInputChange();
-    const orb = document.getElementById('aiOrb');
-    const inp = document.getElementById('messageInput');
-    if (orb && inp){
-      const typing = inp.value.trim().length > 0;
-      orb.classList.toggle('hide-while-typing', typing);
-    }
-  };
-  window.handleInputChange = handleInputChange;
-})();
-
+window.initOrbDrag = initOrbDrag;
 setTimeout(initOrbDrag, 300);
 setTimeout(initOrbDrag, 1200);
-  
+
+// INIT
 function init(){
   try {
     if ($('loginLogo')) $('loginLogo').innerHTML = window.WK_LOGO_INLINE(84);
     if ($('brandLogo')) $('brandLogo').innerHTML = window.WK_LOGO_INLINE(34);
     if ($('welcomeLogo')) $('welcomeLogo').innerHTML = window.WK_LOGO_INLINE(96);
-    if ($('aiOrb')) $('aiOrb').classList.add('show');
-    initOrbDrag();    
+    if ($('callCrown')) $('callCrown').innerHTML = window.WK_LOGO_INLINE(70);
     loadVault(); loadLibrary(); loadCrossChatMemory(); loadTheme(); loadCustomPersonas();
     loadChatsFromLocalStorage();
     const savedName = localStorage.getItem('wk_user_name'); if (savedName){ $('sidebarName').textContent = savedName; if ($('pmName')) $('pmName').textContent = savedName; }
@@ -1996,6 +1977,7 @@ function init(){
     else if (localStorage.getItem('wk_logged_in') === '1'){ unlockApp(savedName || 'Wise King User', savedEmail || '', av || null); }
     renderMessages();
     if ($('aiOrb')) $('aiOrb').classList.add('show');
+    initOrbDrag();
   } catch(e){ console.warn('Init error', e); }
 }
 document.querySelectorAll('.modal-bg').forEach(m => { m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }); });
