@@ -405,8 +405,6 @@ window.__wkCodeBlocks = {};
     </div>
     <div class="sidebar-scrollable">
       <button class="nav-btn" onclick="openCoachPanel()"><span class="nav-icon" style="color:#f5d67b"><i class="fas fa-lightbulb"></i></span>Coach 💡</button>
-      <button class="nav-btn" onclick="openImagesPanel()"><span class="nav-icon gradient-8"><i class="fas fa-image"></i></span>Images</button>
-      <button class="nav-btn" onclick="openVideosPanel()"><span class="nav-icon gradient-9"><i class="fas fa-video"></i></span>Videos</button>
       <button class="nav-btn" onclick="openMusicPanel()"><span class="nav-icon gradient-8"><i class="fas fa-music"></i></span>Music<span class="nav-badge" id="musicCountBadge">0</span></button>
       <button class="nav-btn" onclick="openPdfChatPanel()"><span class="nav-icon gradient-9"><i class="fas fa-file-pdf"></i></span>PDF Chat</button>
       <button class="nav-btn" onclick="openTranslatePanel()"><span class="nav-icon gradient-3"><i class="fas fa-language"></i></span>Translate</button>
@@ -549,26 +547,6 @@ window.__wkCodeBlocks = {};
   </div>
 </div>
 
-<!-- IMAGES -->
-<div class="full-panel" id="imagesPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-image"></i> Images</div><button class="btn ghost" onclick="closePanel('imagesPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner">
-    <input type="text" class="search-big" id="imagesPromptInput" placeholder="Describe your image..." onkeydown="if(event.key==='Enter')generateImageFromPanel()">
-    <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="generateImageFromPanel()"><i class="fas fa-wand-magic-sparkles"></i> Generate Image</button>
-    <div id="imagesPanelResults"></div>
-  </div></div>
-</div>
-
-<!-- VIDEOS -->
-<div class="full-panel" id="videosPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-video"></i> Videos</div><button class="btn ghost" onclick="closePanel('videosPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner">
-    <input type="text" class="search-big" id="videosPromptInput" placeholder="Describe your video scene...">
-    <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="generateVideoFromPanel()"><i class="fas fa-clapperboard"></i> Generate Video Prompt</button>
-    <div id="videoPanelResults"></div>
-  </div></div>
-</div>
-
 <!-- MUSIC -->
 <div class="full-panel" id="musicPanel">
   <div class="panel-header"><div class="panel-title"><i class="fas fa-music"></i> AI Music Studio 🎵</div><button class="btn ghost" onclick="closePanel('musicPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
@@ -625,12 +603,6 @@ window.__wkCodeBlocks = {};
     <button class="btn accent" style="width:100%;justify-content:center;margin-bottom:16px" onclick="analyzePastedData()"><i class="fas fa-chart-bar"></i> Analyze Data</button>
     <div id="dataAnalysisResults"></div>
   </div></div>
-</div>
-
-<!-- DOWNLOAD HUB -->
-<div class="full-panel" id="downloadHubPanel">
-  <div class="panel-header"><div class="panel-title"><i class="fas fa-cloud-arrow-down"></i> Downloads Hub 2027 📥</div><button class="btn ghost" onclick="closePanel('downloadHubPanel')"><i class="fas fa-arrow-left"></i> Back</button></div>
-  <div class="panel-body"><div class="panel-inner"><div class="download-grid" id="downloadHubGrid"></div></div></div>
 </div>
 
 <!-- PRICING -->
@@ -958,7 +930,96 @@ window.applyAvatar = applyAvatar;
 
 function handleProfilePhotoUpload(e){ const f = e.target.files[0]; if (!f) return; if (!f.type.startsWith('image/')) return showToast('⚠️ Select an image'); if (f.size > 5*1024*1024) return showToast('⚠️ Max 5MB'); const fr = new FileReader(); fr.onload = ev => { try { localStorage.setItem('wk_user_avatar', ev.target.result); applyAvatar(ev.target.result); showToast('✅ Photo updated!'); } catch(err) { showToast('⚠️ Storage full'); } }; fr.readAsDataURL(f); e.target.value = ''; }
 window.handleProfilePhotoUpload = handleProfilePhotoUpload;
+  
+// ============================================================
+// CLIPBOARD + IMAGE INTENT DETECTION (UNIFIED BLOCK)
+// ============================================================
+function wkCopyToClipboard(text) {
+  return new Promise((resolve) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => resolve(true))
+          .catch(() => resolve(fallbackCopy(text)));
+      } else {
+        resolve(fallbackCopy(text));
+      }
+    } catch (e) {
+      resolve(fallbackCopy(text));
+    }
+  });
+}
 
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function isImageRequest(text) {
+  if (!text) return false;
+  const l = text.toLowerCase().trim();
+  if (/\b(prompt|script|scene|story|text|poem|essay|code|email|song|lyrics)\b/.test(l) &&
+      !/\b(image|picture|photo|logo)\b/.test(l)) {
+    return false;
+  }
+  return /^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)/i.test(l)
+    || /^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i.test(l)
+    || /\b(image|picture|photo|logo)\s+of\b/i.test(l)
+    || /\b(generate|create|make|draw|design)\s+(a\s+)?(photorealistic|realistic|cinematic|anime|3d|cartoon|logo)/i.test(l);
+}
+
+function isBgRemoval(text) {
+  return text && /remove\s+(the\s+)?background|background\s+removal|remove\s+bg|cut\s+out|transparent\s+background/i.test(text);
+}
+
+function detectLogoIntent(text) {
+  if (!text) return false;
+  const l = text.toLowerCase();
+  return /\b(logo|brandmark|brand\s*mark|emblem|crest|monogram|wordmark|icon\s*design|branding)\b/.test(l);
+}
+
+function extractImagePrompt(text) {
+  let t = text.trim();
+  t = t.replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(me\s+)?(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)\s*(of\s+)?/i, '');
+  t = t.replace(/^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i, '');
+  t = t.replace(/^(an?\s+)?(image|picture|photo|logo)\s+of\s+/i, '');
+  return t.trim() || text;
+}
+
+// ============================================================
+// SINGLE ENTRY POINT — CALL THIS FROM sendMessage()
+// ============================================================
+function detectMediaIntent(text) {
+  if (isBgRemoval(text)) return { type: 'bg-removal' };
+  if (isImageRequest(text) || detectLogoIntent(text)) {
+    return {
+      type: 'image',
+      prompt: extractImagePrompt(text),
+      isLogo: detectLogoIntent(text)
+    };
+  }
+  return null;
+}
+
+// Export globally
+window.wkCopyToClipboard = wkCopyToClipboard;
+window.isImageRequest = isImageRequest;
+window.isBgRemoval = isBgRemoval;
+window.detectLogoIntent = detectLogoIntent;
+window.extractImagePrompt = extractImagePrompt;
+window.detectMediaIntent = detectMediaIntent;
+  
 function renderMarkdown(src){
   let s = String(src || '');
   const SENTINEL = '\u0001WKCB' + Math.random().toString(36).slice(2,6) + '\u0001';
@@ -1111,13 +1172,6 @@ function deleteMusicItem(i){ musicLibrary.splice(i,1); saveMusic(); renderMusicL
 function loadLibrary(){ loadMusic(); loadVault(); loadCrossChatMemory(); }
 window.openVault = openVault; window.addVaultMemory = addVaultMemory; window.deleteVaultMemory = deleteVaultMemory; window.openMemoryPanel = openMemoryPanel; window.deleteMemoryItem = deleteMemoryItem; window.openMusicPanel = openMusicPanel; window.deleteMusicItem = deleteMusicItem; window.loadLibrary = loadLibrary; window.closePanel = function(id){ $(id)?.classList.remove('show'); };
 
-// IMAGES + VIDEOS PANELS
-function openImagesPanel(){ $('imagesPanel').classList.add('show'); closeSidebar(); }
-function generateImageFromPanel(){ const inp = $('imagesPromptInput'); const prompt = inp?.value.trim(); if (!prompt) return showToast('Describe the image'); const box = $('imagesPanelResults'); box.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Generating image...</div>'; const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random()*999999)}`; box.innerHTML = `<div class="result-card"><h4>🎨 Generated</h4><img src="${url}" style="max-width:100%;border-radius:12px;margin-top:8px;"><br><a href="${url}" target="_blank" download class="btn solid" style="margin-top:8px"><i class="fas fa-download"></i> Download</a></div>`; showToast('🎨 Image ready!'); }
-function openVideosPanel(){ $('videosPanel').classList.add('show'); closeSidebar(); }
-async function generateVideoFromPanel(){ const prompt = $('videosPromptInput')?.value.trim(); if (!prompt) return showToast('Describe the scene'); const box = $('videoPanelResults'); box.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Building cinematic prompt...</div>'; const res = await sendMessageWithFallback('Create a complete, copy-ready Zam-Zam cinematic master prompt for a 10-second AI video scene: ' + prompt + '\nFormat: ACTION FIRST → MOVEMENT/REACTION → SHORT DIALOGUE → NATURAL ENDING. Include visual, camera, lighting, voice, lip-sync, SFX, music.'); if (res.success){ box.innerHTML = '<div class="result-card"><h4>🎬 Video Prompt</h4><div class="md">' + renderMarkdown(res.reply) + '</div></div>'; highlightCodeBlocks(); showToast('✅ Prompt ready'); } else box.innerHTML = '<div class="result-card"><p>⚠️ ' + esc(res.error||'Failed') + '</p></div>'; }
-window.openImagesPanel = openImagesPanel; window.generateImageFromPanel = generateImageFromPanel; window.openVideosPanel = openVideosPanel; window.generateVideoFromPanel = generateVideoFromPanel;
-
 async function generateMusicFromPanel(){ const input = $('musicInput').value.trim(); if (!input) return showToast('Enter music style'); const genre = $('musicGenre').value, mood = $('musicMood').value; const results = $('musicPanelResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Crafting...</div>'; const res = await sendMessageWithFallback('Create a detailed music production prompt.\n\nINPUT:\n'+input+'\n'+(genre?'GENRE: '+genre:'')+'\n'+(mood?'MOOD: '+mood:'')); if (res.success){ results.innerHTML = '<div class="music-card"><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; musicLibrary.unshift({title:'Music Prompt', genre, mood, prompt:res.reply, createdAt:Date.now()}); saveMusic(); renderMusicLibrary(); highlightCodeBlocks(); showToast('✅ Ready!'); } else results.innerHTML = '<div class="result-card"><p>⚠️ '+esc(res.error||'Failed')+'</p></div>'; }
 async function generateLyricsFromPanel(){ const input = $('musicInput').value.trim(); if (!input) return showToast('Describe topic'); const genre = $('musicGenre').value || 'Afrobeat'; const results = $('musicPanelResults'); results.innerHTML = '<div class="gen-image-loading"><i class="fas fa-spinner fa-spin"></i><br>Writing...</div>'; const res = await sendMessageWithFallback('Write full song lyrics about: "'+input+'". Genre: '+genre); if (res.success){ results.innerHTML = '<div class="music-card"><div class="md">'+renderMarkdown(res.reply)+'</div></div>'; highlightCodeBlocks(); showToast('✅ Lyrics ready!'); } else results.innerHTML = '<div class="result-card"><p>⚠️ '+esc(res.error||'Failed')+'</p></div>'; }
 window.generateMusicFromPanel = generateMusicFromPanel; window.generateLyricsFromPanel = generateLyricsFromPanel;
@@ -1241,141 +1295,154 @@ async function callDeepSeekFallback({ deepseekKey, systemText, contents, signal 
   const data = await res.json(); const reply = data?.choices?.[0]?.message?.content || '';
   return reply.trim() ? { success:true, reply } : { success:false, error:'Empty response' };
 }
+async function sendMessageWithFallback(userText, chatHistory, signal, onChunk) {
+  if (!__canCallApi()) return { success: false, error: 'Slow down — sending too fast.' };
+  chatHistory = chatHistory || [];
 
-async function sendMessageWithFallback(userText, chatHistory, signal, onChunk){
-  if (typeof userText !== 'string' || !userText.trim()) return { success:false, error:'Please enter a message.' };
-  if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
-  chatHistory = Array.isArray(chatHistory) ? chatHistory : [];
+  const apiKey = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
+  const deepseekKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || (typeof ENV_DEEPSEEK_KEY === 'string' ? ENV_DEEPSEEK_KEY.trim() : '');
 
-  if (!window.searchMode && userText.length < 60 && !/📌 SUMMARY/i.test(userText)){
-    const fast = fastLocalAnswer(userText);
-    if (fast) return fast;
-  }
-
-  const key1 = (localStorage.getItem('wk_api_key') || '').trim() || ENV_GEMINI_KEY;
-  const key2 = (localStorage.getItem('wk_api_key_2') || '').trim();
-  const apiKeys = [key1, key2].filter(Boolean);
-  const deepseekKey = (localStorage.getItem('wk_deepseek_key') || '').trim() || ENV_DEEPSEEK_KEY;
-
-  if (!apiKeys.length && !deepseekKey) return { success:false, error:'API key missing. Add your Gemini key in Settings.' };
-
-  const preferred = localStorage.getItem('wk_model');
-  const modelQueue = preferred ? [preferred, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'] : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'];
   const needsWeb = Boolean(window.searchMode || /(latest|news|current|today|who is|what is happening|weather|price of|search|google)/i.test(userText));
-  const now = new Date().toLocaleString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+
+  // ONLY TWO FASTEST MODELS — no long waits
+  const modelQueue = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+
+  const now = new Date().toLocaleString('en-NG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
   const memoryBlock = getMemoryEnabled() ? buildMemoryContext() : '';
   const activePersona = localStorage.getItem('wk_persona') || 'default';
   let personaBlock = PERSONAS[activePersona] || '';
-  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) personaBlock = `\n\n[PERSONA: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
-  const systemText = SYSTEM_PROMPT + personaBlock + FORMAT_ENDING_RULE + (memoryBlock ? '\n\n' + memoryBlock : '');
+  if (activePersona.startsWith('custom_') && customPersonas[activePersona]) {
+    personaBlock = `\n\n[IMPORTANT PERSONA OVERRIDE: You are "${customPersonas[activePersona].name}". ${customPersonas[activePersona].prompt}]`;
+  }
 
-  const history = [...chatHistory];
-  const lastMsg = history[history.length - 1];
-  const currentAlreadyInHistory = lastMsg?.role === 'user' && lastMsg.content === userText;
-  const currentAttachments = currentAlreadyInHistory && Array.isArray(lastMsg.attachments) ? lastMsg.attachments : [];
-  if (currentAlreadyInHistory) history.pop();
-
+  const systemText = (typeof SYSTEM_PROMPT !== 'undefined' ? SYSTEM_PROMPT : '') + personaBlock + (memoryBlock ? '\n\n' + memoryBlock : '');
   const contents = [];
-  history.slice(-MEMORY_HISTORY_LIMIT).forEach(m => { if (!m || !['user', 'assistant', 'model', 'ai'].includes(m.role)) return; const role = m.role === 'user' ? 'user' : 'model'; const parts = [{ text: String(m.content || '').slice(0, 6000) }]; if (role === 'user' && Array.isArray(m.attachments)){ m.attachments.forEach(att => { if (att.type === 'image' && att.dataUrl){ const parsed = parseDataUrl(att.dataUrl); if (parsed) parts.push({ inlineData:{ mimeType: parsed.mime, data: parsed.base64 } }); } else if (att.text) parts.push({ text: '\n[Attached: ' + (att.name || 'File') + ']\n' + att.text.slice(0, 30000) }); }); } contents.push({ role, parts }); });
+
+  chatHistory.slice(-MEMORY_HISTORY_LIMIT).forEach(m => {
+    const role = m.role === 'user' ? 'user' : 'model';
+    const parts = [{ text: (m.content || '').slice(0, 6000) }];
+    if (m.role === 'user' && Array.isArray(m.attachments)) {
+      m.attachments.forEach(att => {
+        if (att.type === 'image' && att.dataUrl) {
+          const p = parseDataUrl(att.dataUrl);
+          if (p) parts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
+        } else if (att.text) parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+      });
+    }
+    contents.push({ role, parts });
+  });
 
   const currentParts = [{ text: '[Today is ' + now + ']\n\nUser: ' + userText }];
-  currentAttachments.forEach(att => { if (att.type === 'image' && att.dataUrl){ const parsed = parseDataUrl(att.dataUrl); if (parsed) currentParts.push({ inlineData:{ mimeType: parsed.mime, data: parsed.base64 } }); } else if (att.text) currentParts.push({ text: '\n[Attached: ' + (att.name || 'File') + ']\n' + att.text.slice(0, 30000) }); });
-  contents.push({ role:'user', parts: currentParts });
+  const lastMsg = chatHistory[chatHistory.length - 1];
+  if (lastMsg?.role === 'user' && Array.isArray(lastMsg.attachments)) {
+    lastMsg.attachments.forEach(att => {
+      if (att.type === 'image' && att.dataUrl) {
+        const p = parseDataUrl(att.dataUrl);
+        if (p) currentParts.push({ inlineData: { mimeType: p.mime, data: p.base64 } });
+      } else if (att.text) parts.push({ text: '\n[Attached: ' + att.name + ']\n' + att.text.slice(0, 30000) });
+    });
+  }
+  contents.push({ role: 'user', parts: currentParts });
 
   const generationConfig = { maxOutputTokens: 8192, temperature: 0.7, topP: 0.95 };
-  const buildBody = (targetContents, enableSearch = needsWeb) => { const payload = { systemInstruction:{ parts:[{ text: systemText }] }, contents: targetContents, generationConfig }; if (enableSearch) payload.tools = [{ googleSearch: {} }]; return payload; };
-  const extractText = data => (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+  const tools = needsWeb ? [{ googleSearch: {} }] : undefined;
 
-  let lastError = '';
-  let triedAny = false;
+  const buildBody = (targetContents) => {
+    const payload = { systemInstruction: { parts: [{ text: systemText }] }, contents: targetContents, generationConfig };
+    if (tools) payload.tools = tools;
+    return payload;
+  };
 
-  for (const apiKey of apiKeys){
-    for (const currentModel of modelQueue){
-      if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError');
-      const streamUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
-      const normalUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
+  const extractText = (data) => (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
 
-      for (let attempt = 0; attempt < 3; attempt++){
-        triedAny = true;
-        try {
-          if (typeof onChunk === 'function' && getStreamingEnabled()){
-            if (attempt > 0 && typeof onChunk === 'function') onChunk('⏳ Google busy — retrying automatically...');
-            const opts = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(buildBody(contents)) };
-            if (signal) opts.signal = signal;
-            const res = await fetch(streamUrl, opts);
-
-            if (!res.ok){
-              let errMsg = 'HTTP ' + res.status; try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
-              lastError = errMsg;
-              if (res.status === 429){
-                const waitMs = 3000 * (attempt + 1);
-                if (typeof onChunk === 'function') onChunk('⏳ Google rate limit — waiting ' + Math.round(waitMs/1000) + 's then retrying...');
-                await new Promise(r => setTimeout(r, waitMs));
-                continue;
-              }
-              if (res.status === 404 || res.status === 503) break;
-              if ([408,425,500,502,504].includes(res.status) && attempt === 0){ await new Promise(r => setTimeout(r, 1500)); continue; }
-              return { success:false, error: friendlyError(errMsg) };
-            }
-
-            const reader = res.body.getReader(); const decoder = new TextDecoder('utf-8');
-            let fullReply = '', buffer = '', finishReason = null;
-            while (true){
-              const { done, value } = await reader.read(); if (done) break;
-              buffer += decoder.decode(value, { stream: true });
-              const lines = buffer.split('\n'); buffer = lines.pop() || '';
-              for (const line of lines){
-                const trimmed = line.trim(); if (!trimmed.startsWith('data:')) continue;
-                const dataStr = trimmed.slice(5).trim(); if (!dataStr || dataStr === '[DONE]') continue;
-                try {
-                  const parsed = JSON.parse(dataStr);
-                  const cand = parsed?.candidates?.[0];
-                  if (cand?.finishReason) finishReason = cand.finishReason;
-                  const chunk = extractText(parsed);
-                  if (chunk){ fullReply += chunk; onChunk(fullReply); }
-                } catch(e){}
-              }
-            }
-            if (fullReply.trim()) return { success:true, reply: fullReply.trim(), provider:'gemini', model: currentModel };
-            break;
-          }
-
-          const opts = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(buildBody(contents)) };
-          if (signal) opts.signal = signal;
-          const response = await fetch(normalUrl, opts);
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok){
-            lastError = data?.error?.message || 'Gemini HTTP ' + response.status;
-            if (response.status === 429){ const waitMs = 3000 * (attempt + 1); await new Promise(r => setTimeout(r, waitMs)); continue; }
-            if ([404, 503].includes(response.status)) break;
-            if ([408,425,500,502,504].includes(response.status) && attempt === 0){ await new Promise(r => setTimeout(r, 1500)); continue; }
-            return { success:false, error: friendlyError(lastError) };
-          }
-          let reply = extractText(data);
-          if (!reply){ lastError = 'Empty response'; break; }
-          return { success:true, reply, provider:'gemini', model: currentModel };
-        } catch(error){
-          if (error.name === 'AbortError' || signal?.aborted) throw error;
-          lastError = error.message || 'Network error';
-          if (attempt < 2){ await new Promise(r => setTimeout(r, 1500 * (attempt + 1))); continue; }
-          break;
-        }
-      }
+  async function tryDeepSeek(geminiError) {
+    if (!deepseekKey) return { success: false, error: geminiError };
+    try {
+      const dsRes = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal });
+      if (dsRes.success) return { success: true, reply: dsRes.reply, provider: 'deepseek' };
+      return { success: false, error: geminiError + ' | DeepSeek failed: ' + dsRes.error };
+    } catch (dsErr) {
+      if (dsErr.name === 'AbortError') throw dsErr;
+      return { success: false, error: geminiError };
     }
   }
 
-  // DeepSeek fallback if configured
-  if (deepseekKey){
+  // Try each model with REAL-TIME STREAMING
+  for (const currentModel of modelQueue) {
+    const streamUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
+    const normalUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(currentModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
+
     try {
-      const ds = await callDeepSeekFallback({ deepseekKey, systemText, contents, signal });
-      if (ds?.success && ds.reply?.trim()) return { success:true, reply: ds.reply.trim(), provider:'deepseek' };
-    } catch(e){}
+      // If we have onChunk (streaming UI), use real streaming
+      if (typeof onChunk === 'function') {
+        const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(contents)) };
+        if (signal) opts.signal = signal;
+
+        const res = await fetch(streamUrl, opts);
+
+        if (!res.ok) {
+          if (res.status === 503 || res.status === 429 || res.status === 404) continue;
+          let errMsg = 'HTTP ' + res.status;
+          try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
+          return await tryDeepSeek(errMsg);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let fullReply = '';
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const dataStr = trimmed.slice(5).trim();
+            if (!dataStr || dataStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(dataStr);
+              const chunkText = extractText(parsed);
+              if (chunkText) {
+                fullReply += chunkText;
+                onChunk(fullReply); // Update UI instantly!
+              }
+            } catch(e) {}
+          }
+        }
+
+        if (fullReply.trim()) return { success: true, reply: fullReply, provider: 'gemini', model: currentModel };
+      }
+
+      // Fallback: non-streaming if onChunk not available
+      const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(contents)) };
+      if (signal) opts.signal = signal;
+      const res = await fetch(normalUrl, opts);
+
+      if (!res.ok) {
+        if (res.status === 503 || res.status === 429 || res.status === 404) continue;
+        let errMsg = 'HTTP ' + res.status;
+        try { const j = await res.json(); errMsg = j.error?.message || errMsg; } catch(e){}
+        return await tryDeepSeek(errMsg);
+      }
+
+      const data = await res.json();
+      const reply = extractText(data);
+      if (reply.trim()) return { success: true, reply, provider: 'gemini', model: currentModel };
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      continue;
+    }
   }
 
-  return { success:false, error: friendlyError(lastError) };
+  return await tryDeepSeek('All Gemini models busy.');
 }
 window.sendMessageWithFallback = sendMessageWithFallback;
-
+  
 function isImageRequest(text){ if (!text) return false; const l = text.toLowerCase().trim(); if (/\b(prompt|script|scene|story|text|poem|essay|code|email|song|lyrics)\b/.test(l) && !/\b(image|picture|photo|logo)\b/.test(l)) return false; return /^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)/i.test(l) || /\b(image|picture|photo|logo)\s+of\b/i.test(l) || /\b(generate|create|make|draw|design)\s+(a\s+)?(photorealistic|realistic|cinematic|anime|3d|cartoon|logo)/i.test(l); }
 function extractImagePrompt(text){ let t = text.trim(); t = t.replace(/^(please\s+)?(can you\s+|could you\s+)?(create|generate|make|draw|paint|render|design|show me|give me)\s+(me\s+)?(an?\s+)?(image|picture|photo|artwork|illustration|drawing|painting|portrait|wallpaper|logo)\s*(of\s+)?/i, ''); t = t.replace(/^(please\s+)?(create|generate|make|draw|paint|render|design)\s+(me\s+)?(an?\s+)?/i, ''); t = t.replace(/^(an?\s+)?(image|picture|photo|logo)\s+of\s+/i, ''); return t.trim() || text; }
 window.isImageRequest = isImageRequest; window.extractImagePrompt = extractImagePrompt;
@@ -1412,34 +1479,48 @@ function sendMessage(){
 }
 window.sendMessage = sendMessage;
 
-async function triggerResponse(chat, userMsg){
+async function triggerResponse(chat, userMsg) {
   isSending = true;
-  const btn = $('sendBtn');
-  if (btn){ btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
+  const btn = document.getElementById('sendBtn');
+  if (btn) { btn.classList.remove('hidden'); btn.classList.add('stop'); btn.innerHTML = '<i class="fas fa-stop"></i>'; }
   currentAbortController = new AbortController();
-  const aiMsg = { role:'ai', content:'', createdAt:Date.now(), streaming:true };
-  chat.messages.push(aiMsg); renderMessages();
 
-  const getLastAIMd = () => { const all = $('messagesArea').querySelectorAll('.message.ai .md'); return all.length ? all[all.length - 1] : null; };
-  const onChunk = (currentText) => { aiMsg.content = currentText; const mdDiv = getLastAIMd(); if (mdDiv){ mdDiv.innerHTML = renderMarkdown(currentText); const cs = $('chatScroll'); if (cs) cs.scrollTop = cs.scrollHeight; } };
+  const aiMsg = { role: 'ai', content: '', createdAt: Date.now(), streaming: true };
+  chat.messages.push(aiMsg);
+  renderMessages();
+
+  // Live update callback
+  const onChunk = (currentText) => {
+    aiMsg.content = currentText;
+    const chatArea = document.getElementById('messagesArea');
+    const mdDivs = chatArea.querySelectorAll('.message.ai .md');
+    if (mdDivs.length > 0) {
+      const lastDiv = mdDivs[mdDivs.length - 1];
+      lastDiv.innerHTML = renderMarkdown(currentText);
+      const cs = document.getElementById('chatScroll');
+      if (cs) cs.scrollTop = cs.scrollHeight;
+    }
+  };
 
   try {
     const history = chat.messages.filter(m => m !== aiMsg);
-    const outgoingText = userMsg._payload || userMsg.content;
-    const result = await sendMessageWithFallback(outgoingText, history, currentAbortController.signal, onChunk);
+    const result = await sendMessageWithFallback(userMsg.content, history, currentAbortController.signal, onChunk);
     if (result.success) aiMsg.content = result.reply;
     else { aiMsg.error = true; aiMsg.content = '⚠️ ' + (result.error || 'Failed to get response'); }
-  } catch(err){
-    if (err.name !== 'AbortError'){ aiMsg.error = true; aiMsg.content = '⚠️ ' + friendlyError(err.message); }
+  } catch(err) {
+    if (err.name !== 'AbortError') { aiMsg.error = true; aiMsg.content = '⚠️ ' + (err.message || 'Connection error'); }
   } finally {
-    aiMsg.streaming = false; isSending = false; currentAbortController = null;
-    chat.updatedAt = Date.now();
-    if (btn){ btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
-    handleInputChange(); saveChats(); renderMessages();
+    aiMsg.streaming = false;
+    isSending = false;
+    currentAbortController = null;
+    if (btn) { btn.classList.remove('stop'); btn.innerHTML = '<i class="fas fa-arrow-up"></i>'; }
+    handleInputChange();
+    saveChats();
+    renderMessages();
   }
 }
 window.triggerResponse = triggerResponse;
-
+  
 let currentArtifactCode = '';
 window.openArtifact = function(code){ let cleanCode = String(code).replace(/^```html\n/, '').replace(/```$/, '').trim(); currentArtifactCode = cleanCode; $('artifactCodeEditor').value = cleanCode; updateArtifactPreview(cleanCode); $('artifactsPanel').classList.add('show'); };
 function updateArtifactPreview(code){ const iframe = $('artifactPreview'); if (!iframe) return; const iframeDoc = iframe.contentDocument || iframe.contentWindow.document; iframeDoc.open(); iframeDoc.write(code); iframeDoc.close(); }
